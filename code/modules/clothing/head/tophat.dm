@@ -11,7 +11,7 @@
 	COOLDOWN_DECLARE(rabbit_cooldown)
 
 /obj/item/clothing/head/hats/tophat/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
-	if(!istype(tool, /obj/item/gun/magic/wand))
+	if(!istype(tool, /obj/item/gun/magic/wand) && !istype(tool, /obj/item/spell_focus))
 		return ..()
 
 	abracadabra(tool, user)
