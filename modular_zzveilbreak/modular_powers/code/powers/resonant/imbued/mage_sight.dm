@@ -4,7 +4,7 @@
 	\nIf you both share a path and the target has at least one magical power in that path, you will see orange-colored aura on them instead, verifying that you both share at least one path. If the target is immune to resonant scrying or magic, you won't detect anything.\
 	\nHas a 30 second cooldown."
 	security_record_text = "Subject can identify other magic-using individuals."
-	value = 2
+	value = 1
 	magic_flags = POWER_MAGIC_STANDARD | POWER_MAGIC_SCRYING
 
 	required_powers = list(/datum/power/imbued_root/enchanted)
@@ -150,13 +150,17 @@
 		return FALSE
 	return !!power_type.magic_flags
 
-/// Whether the target can cast standard spell actions.
+/// Whether the target has a special-type action (and it is magical)
 /datum/action/cooldown/power/imbued/mage_sight/proc/has_spell_type_action(mob/living/target_mob)
 	if(!length(target_mob?.actions))
 		return FALSE
 
 	for(var/datum/action/cooldown/action_datum as anything in target_mob.actions)
-		if(istype(action_datum, /datum/action/cooldown/spell))
+		if(!istype(action_datum, /datum/action/cooldown/spell))
+			continue
+
+		var/datum/action/cooldown/spell/spell_action = action_datum
+		if(spell_action.antimagic_flags != NONE) // we check if it has antimagic flags as to filter some non-magical spells like genemodded.
 			return TRUE
 
 	return FALSE

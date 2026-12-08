@@ -10,6 +10,13 @@
 #define POWER_PRIORITY_BASIC "Basic"
 #define POWER_PRIORITY_ADVANCED "Advanced"
 
+/// Sources used when recording which preference-selected powers were granted to a mob.
+#define POWER_SOURCE_ROUNDSTART "roundstart"
+#define POWER_SOURCE_LATEJOIN "latejoin"
+#define POWER_SOURCE_GHOST_ROLE "ghost_role"
+#define POWER_SOURCE_ADMIN "admin"
+#define POWER_SOURCE_OTHER "other"
+
 #define POWER_ARCHETYPE_SORCEROUS "Sorcerous"
 #define POWER_ARCHETYPE_RESONANT "Resonant"
 #define POWER_ARCHETYPE_MORTAL "Mortal"
@@ -69,6 +76,15 @@
 #define COMSIG_IMBUED_ENCHANTED_RECOVERY_MODIFIERS "imbued_enchanted_recovery_modifiers"
 /// Sent by thaumaturge get_affinity for external affinity riders: (datum/action/cooldown/power/thaumaturge/action)
 #define COMSIG_THAUMATURGE_AFFINITY_QUERY "thaumaturge_affinity_query"
+/// Fired when a healing power collects modifiers for a snapshotted mob-healing calculation.
+#define COMSIG_POWER_HEALING_MODIFIERS "power_healing_modifiers"
+/// Fired on an atom when a Psyker uses Manipulate on it.
+#define COMSIG_ATOM_PSYKER_MANIPULATE "atom_psyker_manipulate"
+	#define COMPONENT_PSYKER_MANIPULATE_HANDLED (1<<0)
+/// Returned by dual-wield style attacks when an offhand strike was already claimed.
+#define OFFHAND_ATTACK_CLAIMED "offhand_attack_claimed"
+/// Trait to indicate the mob is wearing sunglasses (based on aesthetics).
+#define TRAIT_WEARING_SUNGLASSES "sunglasses"
 
 
 
@@ -85,6 +101,8 @@
 #define POWER_PROCESSES (1<<1)
 /// This power is has a visual aspect in that it changes how the player looks. Used in generating dummies.
 #define POWER_CHANGES_APPEARANCE (1<<2)
+/// This power either has healing mechanics which scale with power healing modifiers or provides those modifiers.
+#define POWER_HEALING (1<<3)
 
 /// Security record categories for powers.
 #define CAT_POWER_ALL 0
@@ -288,9 +306,17 @@
 
 // Standard stress threshold value for the Psyker's organ.
 #define PSYKER_STRESS_STANDARD_THRESHOLD 100
+// Standard stress cap for psyker organs.
+#define PSYKER_ORGAN_BASE_THRESHOLD 75
+// Multiplier added to a Psyker organ's stress threshold for each point invested in the Psyker path.
+#define PSYKER_STRESS_THRESHOLD_MULTIPLIER_PER_POINT 0.05
 
 // Standard stress recovery per second before modifiers.
 #define PSYKER_STRESS_RECOVERY 1
+
+/// Fired by a Chemotropic gland to collect extra stress recovery rates.
+/// Args: (obj/item/organ/resonant/psyker/chemotropic/chemotropic_organ, list/recovery_candidates)
+#define COMSIG_PSYKER_CHEMOTROPIC_RECOVERY_CANDIDATES "psyker_chemotropic_recovery_candidates"
 
 // How much meditate recovers.
 #define PSYKER_STRESS_MEDITATION_POWER 10
@@ -314,7 +340,7 @@
 #define PSYKER_EVENT_RARITY_VERYRARE 10
 
 // Standard messages for Psyker Events
-#define PSYKER_EVENT_CATASTROPHIC_STANDARD_MESSAGE "As you strain your psychic powers past the breaking point, you are suddenly hit with a strange sense of clarity; as well as a feeling that something is very wrong."
+#define PSYKER_EVENT_CATASTROPHIC_STANDARD_MESSAGE "You are suddenly hit with a strange sense of clarity, yet also a strange underlying feeling that something is very wrong."
 
 // The trait for Psyker's Levitate power.
 #define TRAIT_PSYKER_LEVITATE_FLIGHT "psyker_levitate_flight"
@@ -358,6 +384,37 @@
 
 // Trait that lets you use the riftwalker mechanic.
 #define TRAIT_IMBUED_RIFTWALKER "riftwalker"
+// Trait that lets you see the riftwalker mechanic.
+#define TRAIT_IMBUED_RIFTWALKER_SIGHT_ONLY "riftwalker_sight_only"
+// Chance for a standard rift pair to yield a bluespace anomaly core when displaced.
+#define RIFTWALKER_STANDARD_RIFT_BLUESPACE_CORE_CHANCE 15
+// Chance for a red rift pair to yield a bluespace anomaly core when displaced.
+#define RIFTWALKER_RED_RIFT_BLUESPACE_CORE_CHANCE 30
+
+/// Fired by /datum/power/theologist/divine_protection to collect additive block chance modifiers.
+#define COMSIG_THEOLOGIST_DIVINE_PROTECTION_MODIFIERS "theologist_divine_protection_modifiers"
+/// Fired by /datum/action/cooldown/power/theologist/theologist_root/twisted to collect conversion divider modifiers.
+#define COMSIG_THEOLOGIST_TWISTED_CONVERSION_MODIFIERS "theologist_twisted_conversion_modifiers"
+/// Fired by /datum/action/cooldown/power/cultivator/alignment to collect armor rating modifiers.
+#define COMSIG_CULTIVATOR_MODIFY_ALIGNMENT_ARMOR "cultivator_modify_alignment_armor"
+
+/// Fired before a raking claw applies damage to a living target.
+#define COMSIG_RAKING_CLAW_MODIFY_ATTACK "raking_claw_modify_attack"
+/// Fired after a raking claw applies damage to a living target.
+#define COMSIG_RAKING_CLAW_AFTER_DAMAGE "raking_claw_after_damage"
+/// Fired after a raking claw finishes butchering a living mob.
+#define COMSIG_RAKING_CLAW_BUTCHERED "raking_claw_butchered"
+
+/// Collects additional independent block chances for an active Focused Block.
+#define COMSIG_POWERS_FOCUSED_BLOCK_BONUS_BLOCK "powers_focused_block_bonus_block"
+/// Collects defensive armor penetration for an active Focused Block.
+#define COMSIG_POWERS_FOCUSED_BLOCK_BONUS_ARMOUR_PENETRATION "powers_focused_block_bonus_armour_penetration"
+/// Queries whether an active Focused Block should decay during its current tick.
+#define COMSIG_POWERS_FOCUSED_BLOCK_SHOULD_DECAY "powers_focused_block_should_decay"
+/// Fired when Focused Block itself successfully blocks an attack.
+#define COMSIG_POWERS_FOCUSED_BLOCK_SUCCESSFUL_BLOCK "powers_focused_block_successful_block"
+/// Queries whether a successful Focused Block should avoid its shield damage or chance-loss cost.
+#define COMSIG_POWERS_FOCUSED_BLOCK_PREVENT_BLOCK_COST "powers_focused_block_prevent_block_cost"
 
 /mob/living/proc/can_hear()
 	return !HAS_TRAIT(src, TRAIT_DEAF)
