@@ -8,6 +8,7 @@
 
 	action_path = /datum/action/cooldown/power/thaumaturge/summon_light
 	required_powers = list(/datum/power/thaumaturge_root)
+	required_allow_subtypes = TRUE
 
 /datum/action/cooldown/power/thaumaturge/summon_light
 	name = "Summon Light"
