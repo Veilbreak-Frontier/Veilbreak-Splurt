@@ -2,36 +2,62 @@
 	. = ..()
 	if(. != ELEMENT_INCOMPATIBLE)
 		RegisterSignal(target, COMSIG_MOVABLE_PRE_IMPACT, PROC_REF(on_pre_impact))
+		RegisterSignal(target, COMSIG_MOVABLE_MOVED, PROC_REF(on_throw_moved))
 
 /datum/element/mob_holder/micro/Detach(datum/source, force)
-	UnregisterSignal(source, COMSIG_MOVABLE_PRE_IMPACT)
+	UnregisterSignal(source, list(COMSIG_MOVABLE_PRE_IMPACT, COMSIG_MOVABLE_MOVED))
 	return ..()
 
-/datum/element/mob_holder/micro/proc/on_pre_impact(mob/living/carbon/source, atom/hit_atom, datum/thrownthing/throwingdatum)
-	SIGNAL_HANDLER
-
-	if(!ishuman(hit_atom) || hit_atom == source || source.buckled || istype(source.loc, /obj/item/mob_holder))
-		return
-	var/mob/living/carbon/human/catcher = hit_atom
-	if(!catcher.can_catch_item(try_offhand = TRUE))
-		return
+/datum/element/mob_holder/micro/proc/try_catch_thrown_micro(mob/living/carbon/source, mob/living/carbon/human/catcher, datum/thrownthing/throwingdatum)
+	if(!istype(source) || !ishuman(catcher) || catcher == source)
+		return FALSE
+	if(throwingdatum?.thrower == catcher && throwingdatum.dist_travelled <= 1)
+		return FALSE
+	if(source.buckled || istype(source.loc, /obj/item/mob_holder))
+		return FALSE
+	if(catcher.incapacitated || !catcher.throw_mode || HAS_TRAIT(catcher, TRAIT_HANDS_BLOCKED))
+		return FALSE
+	if(catcher.get_active_held_item() && catcher.get_inactive_held_item())
+		return FALSE
 	if(!HAS_TRAIT(source, TRAIT_CAN_BE_PICKED_UP) && COMPARE_SIZES_WITH_LIMBLOSS(catcher, source) < 2.0)
-		return
+		return FALSE
 
-	var/obj/item/mob_holder/micro/holder = new(get_turf(source), source, worn_state, alt_worn, right_hand, left_hand, inv_slots)
-	if(!holder)
-		return
-	if(!catcher.put_in_hands(holder))
-		holder.release(display_messages = FALSE)
-		return
+	source.drop_all_held_items()
+	mob_pickup_micro(source, catcher)
+	if(!istype(source.loc, /obj/item/mob_holder))
+		return FALSE
 
+	if(throwingdatum)
+		throwingdatum.thrownthing = null
+	source.throwing = null
 	catcher.throw_mode_off(THROW_MODE_TOGGLE)
 	catcher.visible_message(
 		span_warning("[catcher] catches [source] mid-air!"),
 		span_notice("You catch [source] mid-air!"),
 	)
 	to_chat(source, span_notice("[catcher] catches you mid-air!"))
-	return COMPONENT_MOVABLE_IMPACT_NEVERMIND
+	return TRUE
+
+/datum/element/mob_holder/micro/proc/on_throw_moved(mob/living/carbon/source, atom/old_loc, dir, forced, list/old_locs)
+	SIGNAL_HANDLER
+
+	if(!source.throwing || !isturf(source.loc))
+		return
+	for(var/mob/living/carbon/human/catcher in source.loc)
+		if(try_catch_thrown_micro(source, catcher, source.throwing))
+			return
+
+/datum/element/mob_holder/micro/proc/on_pre_impact(mob/living/carbon/source, atom/hit_atom, datum/thrownthing/throwingdatum)
+	SIGNAL_HANDLER
+
+	if(ishuman(hit_atom))
+		if(try_catch_thrown_micro(source, hit_atom, throwingdatum))
+			return COMPONENT_MOVABLE_IMPACT_NEVERMIND
+		return
+	if(isturf(hit_atom))
+		for(var/mob/living/carbon/human/catcher in hit_atom)
+			if(try_catch_thrown_micro(source, catcher, throwingdatum))
+				return COMPONENT_MOVABLE_IMPACT_NEVERMIND
 
 /datum/element/mob_holder/micro/on_resize(mob/living/micro, new_size, old_size)
 	var/obj/item/mob_holder/holder = micro.loc
@@ -92,3 +118,4 @@
 	source.drop_all_held_items()
 	mob_pickup_micro(source, user)
 	return CLICK_ACTION_SUCCESS
+
