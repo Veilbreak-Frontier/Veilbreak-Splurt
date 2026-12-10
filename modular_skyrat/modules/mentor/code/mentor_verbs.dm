@@ -1,6 +1,7 @@
 GLOBAL_LIST_INIT(mentor_verbs, list(
 	/client/proc/cmd_mentor_say,
-	/client/proc/cmd_mentor_dementor
+	/client/proc/cmd_mentor_dementor,
+	/client/proc/cmd_mentor_mouse, // VEILBREAK EDIT ADDITION - mentor mouse
 	))
 GLOBAL_PROTECT(mentor_verbs)
 
