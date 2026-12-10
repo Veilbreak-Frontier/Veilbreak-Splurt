@@ -3129,14 +3129,10 @@
 /obj/structure/railing{
 	dir = 8
 	},
-/obj/machinery/modular_computer/preset/civilian{
-	dir = 4;
-	icon = 'icons/obj/fluff/map_previews.dmi';
-	icon_state = "/obj/machinery/computer/pod/old";
-	icon_state_powered = "/obj/machinery/computer/pod/old";
-	icon_state_unpowered = "/obj/machinery/computer/pod/old"
-	},
 /obj/structure/window/reinforced/spawner/directional/north,
+/obj/machinery/modular_computer/preset/civilian{
+	dir = 4
+	},
 /turf/open/floor/wood,
 /area/station/hallway/primary/central)
 "bJP" = (
@@ -6439,15 +6435,11 @@
 	dir = 4
 	},
 /obj/structure/table/wood,
-/obj/machinery/modular_computer/preset/civilian{
-	dir = 8;
-	icon = 'icons/obj/fluff/map_previews.dmi';
-	icon_state = "/obj/machinery/computer/pod/old";
-	icon_state_powered = "/obj/machinery/computer/pod/old";
-	icon_state_unpowered = "/obj/machinery/computer/pod/old"
-	},
 /obj/structure/window/reinforced/spawner/directional/north,
 /obj/structure/window/reinforced/spawner/directional/south,
+/obj/machinery/modular_computer/preset/civilian{
+	dir = 8
+	},
 /turf/open/floor/wood,
 /area/station/hallway/primary/central)
 "dmO" = (
@@ -8132,14 +8124,10 @@
 	dir = 4
 	},
 /obj/structure/table/wood,
-/obj/machinery/modular_computer/preset/civilian{
-	dir = 8;
-	icon = 'icons/obj/fluff/map_previews.dmi';
-	icon_state = "/obj/machinery/computer/pod/old";
-	icon_state_powered = "/obj/machinery/computer/pod/old";
-	icon_state_unpowered = "/obj/machinery/computer/pod/old"
-	},
 /obj/structure/window/reinforced/spawner/directional/north,
+/obj/machinery/modular_computer/preset/civilian{
+	dir = 8
+	},
 /turf/open/floor/wood,
 /area/station/hallway/primary/central)
 "eiE" = (
@@ -18715,14 +18703,10 @@
 	dir = 8
 	},
 /obj/structure/table/wood,
-/obj/machinery/modular_computer/preset/civilian{
-	dir = 4;
-	icon = 'icons/obj/fluff/map_previews.dmi';
-	icon_state = "/obj/machinery/computer/pod/old";
-	icon_state_powered = "/obj/machinery/computer/pod/old";
-	icon_state_unpowered = "/obj/machinery/computer/pod/old"
-	},
 /obj/structure/window/reinforced/spawner/directional/north,
+/obj/machinery/modular_computer/preset/civilian{
+	dir = 4
+	},
 /turf/open/floor/wood,
 /area/station/hallway/primary/central)
 "jKm" = (
@@ -32335,15 +32319,11 @@
 	dir = 8
 	},
 /obj/structure/table/wood,
-/obj/machinery/modular_computer/preset/civilian{
-	dir = 4;
-	icon = 'icons/obj/fluff/map_previews.dmi';
-	icon_state = "/obj/machinery/computer/pod/old";
-	icon_state_powered = "/obj/machinery/computer/pod/old";
-	icon_state_unpowered = "/obj/machinery/computer/pod/old"
-	},
 /obj/structure/window/reinforced/spawner/directional/north,
 /obj/structure/window/reinforced/spawner/directional/south,
+/obj/machinery/modular_computer/preset/civilian{
+	dir = 4
+	},
 /turf/open/floor/wood,
 /area/station/hallway/primary/central)
 "qef" = (
@@ -48065,14 +48045,10 @@
 /obj/structure/railing{
 	dir = 4
 	},
-/obj/machinery/modular_computer/preset/civilian{
-	dir = 8;
-	icon = 'icons/obj/fluff/map_previews.dmi';
-	icon_state = "/obj/machinery/computer/pod/old";
-	icon_state_powered = "/obj/machinery/computer/pod/old";
-	icon_state_unpowered = "/obj/machinery/computer/pod/old"
-	},
 /obj/structure/window/reinforced/spawner/directional/north,
+/obj/machinery/modular_computer/preset/civilian{
+	dir = 8
+	},
 /turf/open/floor/wood,
 /area/station/hallway/primary/central)
 "xLz" = (
