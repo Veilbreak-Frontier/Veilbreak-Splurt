@@ -33,7 +33,7 @@
 		return FALSE
 	if(source.buckled || istype(source.loc, /obj/item/mob_holder))
 		return FALSE
-	if(catcher.incapacitated() || !catcher.throw_mode || HAS_TRAIT(catcher, TRAIT_HANDS_BLOCKED))
+	if(catcher.incapacitated || !catcher.throw_mode || HAS_TRAIT(catcher, TRAIT_HANDS_BLOCKED))
 		return FALSE
 	if(catcher.get_active_held_item() && catcher.get_inactive_held_item())
 		return FALSE
@@ -106,7 +106,7 @@
 		examine_list += span_notice("Looks like [source.p_they(FALSE)] can be picked up using <b>Alt+Click and grab intent</b>!")
 
 /datum/element/mob_holder/micro/mob_try_pickup_micro(mob/living/carbon/source, mob/living/carbon/user)
-	if(!ishuman(user) || !user.Adjacent(source) || user.incapacitated())
+	if(!ishuman(user) || !user.Adjacent(source) || user.incapacitated)
 		return FALSE
 	if(!(resolve_intent_name(user) == "grab"))
 		return FALSE
