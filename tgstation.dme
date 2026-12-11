@@ -11689,6 +11689,7 @@
 #include "modular_zzveilbreak\code\modules\loadout\donator_public.dm"
 #include "modular_zzveilbreak\code\modules\machinery\flatpacker_override.dm"
 #include "modular_zzveilbreak\code\modules\mentor\mentor_mouse.dm"
+#include "modular_zzveilbreak\code\modules\mining\equipment\mining_tools.dm"
 #include "modular_zzveilbreak\code\modules\mob\living\basic\bots\_bots.dm"
 #include "modular_zzveilbreak\code\modules\mob\living\basic\lavaland\node_drone\node_drone.dm"
 #include "modular_zzveilbreak\code\modules\mob\living\basic\slime\slime_types_special.dm"
