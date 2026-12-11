@@ -11660,6 +11660,7 @@
 #include "modular_zzveilbreak\code\modules\cargo\exports\xenobio.dm"
 #include "modular_zzveilbreak\code\modules\client\prefs_savefile.dm"
 #include "modular_zzveilbreak\code\modules\client\preferences\ignite_incantation.dm"
+#include "modular_zzveilbreak\code\modules\clothing\storage\wallets.dm"
 #include "modular_zzveilbreak\code\modules\custom\optic_puzzle.dm"
 #include "modular_zzveilbreak\code\modules\custom\path_unseen_puzzle.dm"
 #include "modular_zzveilbreak\code\modules\customization\body_marking_conflict_resolver.dm"
