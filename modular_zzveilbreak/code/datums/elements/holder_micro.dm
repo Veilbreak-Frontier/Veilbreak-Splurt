@@ -73,8 +73,17 @@
 	if(!source.throwing || !isturf(source.loc))
 		return
 	for(var/mob/living/carbon/human/catcher in source.loc)
+		if(catcher.density && !(source.pass_flags & PASSMOB))
+			continue
 		if(try_catch_thrown_micro(source, catcher, source.throwing))
 			return
+
+/mob/living/carbon/throw_impact(atom/hit_atom, datum/thrownthing/throwingdatum)
+	if(istype(loc, /obj/item/mob_holder))
+		return TRUE
+	. = ..()
+	if(istype(loc, /obj/item/mob_holder))
+		return TRUE
 
 /datum/element/mob_holder/micro/proc/on_pre_impact(mob/living/carbon/source, atom/hit_atom, datum/thrownthing/throwingdatum)
 	SIGNAL_HANDLER
