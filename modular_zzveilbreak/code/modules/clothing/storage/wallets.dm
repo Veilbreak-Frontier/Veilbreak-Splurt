@@ -28,7 +28,6 @@
 		/obj/item/dualsaber,
 		/obj/item/shield,
 		/obj/item/throwing_star,
-		/obj/item/tongue_spike,
 		/obj/item/razor/straightrazor,
 		/obj/item/straight_razor,
 		/obj/item/spess_knife,
