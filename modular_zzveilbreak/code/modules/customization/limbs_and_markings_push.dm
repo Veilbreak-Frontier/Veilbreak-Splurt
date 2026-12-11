@@ -7,8 +7,9 @@ It also safely overrides get_ui_data() to guarantee marking options populate int
 	var/mob/living/carbon/human/H = user
 	if(!istype(H))
 		return
+	H.dna.body_markings = LAZYCOPY(preferences.body_markings)
 	H.dna.species.body_markings = LAZYCOPY(preferences.body_markings)
-	H.update_body_parts(update_limb_data = TRUE)
+	H.update_body(is_creating = TRUE)
 
 /datum/preference_middleware/limbs_and_markings/get_ui_data(mob/user)
 	if(!GLOB.body_marking_conflicts_resolved)
