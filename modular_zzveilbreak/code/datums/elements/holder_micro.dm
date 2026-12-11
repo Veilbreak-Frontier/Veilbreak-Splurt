@@ -3,19 +3,21 @@
 	if(. != ELEMENT_INCOMPATIBLE)
 		RegisterSignal(target, COMSIG_MOVABLE_PRE_IMPACT, PROC_REF(on_pre_impact))
 		RegisterSignal(target, COMSIG_MOVABLE_MOVED, PROC_REF(on_throw_moved))
+		RegisterSignal(target, COMSIG_ATOM_PREHITBY, PROC_REF(on_catcher_prehitby))
 
 /datum/element/mob_holder/micro/Detach(datum/source, force)
-	UnregisterSignal(source, list(COMSIG_MOVABLE_PRE_IMPACT, COMSIG_MOVABLE_MOVED))
+	UnregisterSignal(source, list(COMSIG_MOVABLE_PRE_IMPACT, COMSIG_MOVABLE_MOVED, COMSIG_ATOM_PREHITBY))
 	return ..()
 
 /datum/element/mob_holder/micro/proc/try_catch_thrown_micro(mob/living/carbon/source, mob/living/carbon/human/catcher, datum/thrownthing/throwingdatum)
 	if(!istype(source) || !ishuman(catcher) || catcher == source)
 		return FALSE
-	if(throwingdatum?.thrower == catcher && throwingdatum.dist_travelled <= 1)
+	var/atom/thrower_atom = throwingdatum?.thrower?.resolve()
+	if(thrower_atom == catcher && throwingdatum.dist_travelled <= 1)
 		return FALSE
 	if(source.buckled || istype(source.loc, /obj/item/mob_holder))
 		return FALSE
-	if(catcher.incapacitated || !catcher.throw_mode || HAS_TRAIT(catcher, TRAIT_HANDS_BLOCKED))
+	if(catcher.incapacitated() || !catcher.throw_mode || HAS_TRAIT(catcher, TRAIT_HANDS_BLOCKED))
 		return FALSE
 	if(catcher.get_active_held_item() && catcher.get_inactive_held_item())
 		return FALSE
@@ -24,11 +26,14 @@
 
 	source.drop_all_held_items()
 	mob_pickup_micro(source, catcher)
-	if(!istype(source.loc, /obj/item/mob_holder))
+	var/obj/item/mob_holder/holder = source.loc
+	if(!istype(holder) || holder.loc != catcher)
+		if(istype(holder))
+			holder.release(display_messages = FALSE)
 		return FALSE
 
-	if(throwingdatum)
-		throwingdatum.thrownthing = null
+	if(throwingdatum && !QDELETED(throwingdatum))
+		qdel(throwingdatum)
 	source.throwing = null
 	catcher.throw_mode_off(THROW_MODE_TOGGLE)
 	catcher.visible_message(
@@ -37,6 +42,13 @@
 	)
 	to_chat(source, span_notice("[catcher] catches you mid-air!"))
 	return TRUE
+
+/datum/element/mob_holder/micro/proc/on_catcher_prehitby(mob/living/carbon/human/catcher, atom/movable/hitting_atom, datum/thrownthing/throwingdatum)
+	SIGNAL_HANDLER
+
+	if(istype(hitting_atom, /mob/living/carbon))
+		if(try_catch_thrown_micro(hitting_atom, catcher, throwingdatum))
+			return COMSIG_HIT_PREVENTED
 
 /datum/element/mob_holder/micro/proc/on_throw_moved(mob/living/carbon/source, atom/old_loc, dir, forced, list/old_locs)
 	SIGNAL_HANDLER
@@ -77,7 +89,7 @@
 		examine_list += span_notice("Looks like [source.p_they(FALSE)] can be picked up using <b>Alt+Click and grab intent</b>!")
 
 /datum/element/mob_holder/micro/mob_try_pickup_micro(mob/living/carbon/source, mob/living/carbon/user)
-	if(!ishuman(user) || !user.Adjacent(source) || user.incapacitated)
+	if(!ishuman(user) || !user.Adjacent(source) || user.incapacitated())
 		return FALSE
 	if(!(resolve_intent_name(user) == "grab"))
 		return FALSE
@@ -118,4 +130,3 @@
 	source.drop_all_held_items()
 	mob_pickup_micro(source, user)
 	return CLICK_ACTION_SUCCESS
-
