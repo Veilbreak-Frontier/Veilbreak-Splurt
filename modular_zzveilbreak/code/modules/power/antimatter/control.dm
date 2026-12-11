@@ -31,10 +31,18 @@
 
 	var/stored_power = 0//Power to deploy per tick
 
+	var/obj/item/radio/radio
+	var/radio_key = /obj/item/encryptionkey/headset_eng
+	COOLDOWN_DECLARE(radio_warning_cd)
+
 /obj/machinery/power/am_control_unit/Initialize(mapload)
 	. = ..()
 	linked_shielding = list()
 	linked_cores = list()
+	radio = new(src)
+	radio.keyslot = new radio_key
+	radio.set_listening(FALSE)
+	radio.recalculateChannels()
 
 
 /obj/machinery/power/am_control_unit/Destroy()
@@ -42,6 +50,7 @@
 		AMS.control_unit = null
 		qdel(AMS)
 	QDEL_NULL(fueljar)
+	QDEL_NULL(radio)
 	return ..()
 
 /obj/machinery/power/am_control_unit/process()
@@ -57,9 +66,10 @@
 	if(machine_stat & (NOPOWER|BROKEN) || !active)
 		return
 
-	if(!fueljar)
+	if(!fueljar || fueljar.fuel <= 0)
 		toggle_power()
 		playsound(src.loc, 'sound/machines/buzz/buzz-two.ogg', 50, 0)
+		radio?.talk_into(src, "Antimatter fuel depleted; shutting down reactor.", RADIO_CHANNEL_ENGINEERING)
 		return
 
 	add_avail(stored_power)
@@ -89,11 +99,25 @@
 			core_damage = 20
 		if(core_damage == 0)
 			return
+		var/min_core_stability = 100
 		for(var/obj/machinery/am_shielding/AMS in linked_cores)
 			AMS.stability -= core_damage
+			min_core_stability = min(min_core_stability, max(0, AMS.stability))
 			AMS.check_stability(1)
 		playsound(src.loc, 'sound/effects/bang.ogg', 50, 1)
+		alert_condition("core", min_core_stability)
 	return
+
+/obj/machinery/power/am_control_unit/proc/alert_condition(component_name, integrity_percent)
+	if(!radio || integrity_percent > 95 || !COOLDOWN_FINISHED(src, radio_warning_cd))
+		return
+	var/is_emergency = integrity_percent <= 25
+	COOLDOWN_START(src, radio_warning_cd, is_emergency ? 7.5 SECONDS : 15 SECONDS)
+	playsound(src, is_emergency ? 'sound/machines/engine_alert/engine_alert1.ogg' : 'sound/machines/terminal/terminal_alert.ogg', 75)
+	if(is_emergency)
+		radio.talk_into(src, "ANTIMATTER CONTAINMENT BREACH IMMINENT! [capitalize(component_name)] Integrity: [round(integrity_percent, 0.01)]%", null)
+	else
+		radio.talk_into(src, "Danger! Antimatter [component_name] stability faltering! Integrity: [round(integrity_percent, 0.01)]%", RADIO_CHANNEL_ENGINEERING)
 
 
 /obj/machinery/power/am_control_unit/emp_act(severity)
@@ -103,6 +127,7 @@
 	if(active)
 		toggle_power()
 	stability -= rand(round(severity/5),round(severity/3))
+	check_stability()
 
 /obj/machinery/power/am_control_unit/blob_act()
 	stability -= 20
@@ -231,6 +256,8 @@
 /obj/machinery/power/am_control_unit/proc/check_stability()
 	if(stability <= 0)
 		qdel(src)
+		return
+	alert_condition("control unit", stability)
 	return
 
 /obj/machinery/power/am_control_unit/proc/toggle_power(powerfail = 0)
