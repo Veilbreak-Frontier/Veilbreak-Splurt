@@ -1,13 +1,29 @@
 /datum/element/mob_holder/micro/Attach(datum/target, worn_state, alt_worn, right_hand, left_hand, inv_slots = NONE, proctype, escape_on_find)
 	. = ..()
 	if(. != ELEMENT_INCOMPATIBLE)
-		RegisterSignal(target, COMSIG_MOVABLE_PRE_IMPACT, PROC_REF(on_pre_impact))
-		RegisterSignal(target, COMSIG_MOVABLE_MOVED, PROC_REF(on_throw_moved))
+		RegisterSignal(target, COMSIG_MOVABLE_POST_THROW, PROC_REF(on_post_throw))
+		RegisterSignal(target, COMSIG_MOVABLE_THROW_LANDED, PROC_REF(on_throw_landed))
 		RegisterSignal(target, COMSIG_ATOM_PREHITBY, PROC_REF(on_catcher_prehitby))
 
 /datum/element/mob_holder/micro/Detach(datum/source, force)
-	UnregisterSignal(source, list(COMSIG_MOVABLE_PRE_IMPACT, COMSIG_MOVABLE_MOVED, COMSIG_ATOM_PREHITBY))
+	UnregisterSignal(source, list(
+		COMSIG_MOVABLE_POST_THROW,
+		COMSIG_MOVABLE_THROW_LANDED,
+		COMSIG_MOVABLE_PRE_IMPACT,
+		COMSIG_MOVABLE_MOVED,
+		COMSIG_ATOM_PREHITBY,
+		COMSIG_MOB_RESIZED,
+	))
 	return ..()
+
+/datum/element/mob_holder/micro/proc/on_post_throw(mob/living/carbon/source, datum/thrownthing/throwingdatum, spin)
+	SIGNAL_HANDLER
+	RegisterSignal(source, COMSIG_MOVABLE_PRE_IMPACT, PROC_REF(on_pre_impact), override = TRUE)
+	RegisterSignal(source, COMSIG_MOVABLE_MOVED, PROC_REF(on_throw_moved), override = TRUE)
+
+/datum/element/mob_holder/micro/proc/on_throw_landed(mob/living/carbon/source, datum/thrownthing/throwingdatum)
+	SIGNAL_HANDLER
+	UnregisterSignal(source, list(COMSIG_MOVABLE_PRE_IMPACT, COMSIG_MOVABLE_MOVED))
 
 /datum/element/mob_holder/micro/proc/try_catch_thrown_micro(mob/living/carbon/source, mob/living/carbon/human/catcher, datum/thrownthing/throwingdatum)
 	if(!istype(source) || !ishuman(catcher) || catcher == source)
@@ -32,6 +48,7 @@
 			holder.release(display_messages = FALSE)
 		return FALSE
 
+	UnregisterSignal(source, list(COMSIG_MOVABLE_PRE_IMPACT, COMSIG_MOVABLE_MOVED))
 	if(throwingdatum && !QDELETED(throwingdatum))
 		qdel(throwingdatum)
 	source.throwing = null
