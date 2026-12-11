@@ -161,7 +161,7 @@
 /obj/item/storage/bag/quiver/lesser/security/armory
 
 /obj/item/storage/bag/quiver/lesser/security/armory/PopulateContents()
-	var/static/items_inside = list(
+	var/list/items_inside = list(
 		/obj/item/ammo_casing/arrow/blunt = 3,
 		/obj/item/ammo_casing/arrow = 6,
 		/obj/item/ammo_casing/arrow/taser = 1
@@ -181,11 +181,11 @@
 /obj/item/storage/bag/quiver/lesser/security/lethal
 
 /obj/item/storage/bag/quiver/lesser/security/lethal/PopulateContents()
-	var/static/list/static_items = list(
+	var/list/static_items = list(
 		/obj/item/ammo_casing/arrow = 9
 	)
 	/// Typepath -> Weight
-	var/static/list/bonus_items = list(
+	var/list/bonus_items = list(
 		/obj/item/ammo_casing/arrow/sticky = 10,
 		/obj/item/ammo_casing/arrow/poison = 10,
 		/obj/item/ammo_casing/arrow/plastic = 6,

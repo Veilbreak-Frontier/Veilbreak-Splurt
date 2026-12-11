@@ -303,7 +303,7 @@
 	slot_flags = ITEM_SLOT_LPOCKET|ITEM_SLOT_RPOCKET|ITEM_SLOT_BELT
 
 /obj/item/storage/bag/quiver/lesser/security/PopulateContents()
-	var/static/items_inside = list(
+	var/list/items_inside = list(
 		/obj/item/ammo_casing/arrow/blunt = 7,
 		/obj/item/ammo_casing/arrow/taser = 3
 	)
