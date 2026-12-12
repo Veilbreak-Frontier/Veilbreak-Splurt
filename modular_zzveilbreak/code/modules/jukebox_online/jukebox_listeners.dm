@@ -5,7 +5,7 @@
 	listeners.Cut()
 	listener_containers.Cut()
 	for(var/atom/container as anything in container_refs.Copy())
-		UnregisterSignal(container, COMSIG_MOVABLE_MOVED)
+		UnregisterSignal(container, list(COMSIG_MOVABLE_MOVED, COMSIG_QDELETING))
 	container_refs.Cut()
 	for(var/mob/pending as anything in pending_listeners.Copy())
 		remove_pending_listener(pending)
@@ -67,7 +67,6 @@
 	RegisterSignal(new_listener, COMSIG_MOB_LOGOUT, PROC_REF(listener_logout))
 	RegisterSignals(new_listener, list(
 		COMSIG_MOVABLE_MOVED,
-		COMSIG_ATOM_CONTAINERED,
 		COMSIG_MOB_JUKEBOX_PREFERENCE_APPLIED,
 	), PROC_REF(listener_moved))
 	RegisterSignals(new_listener, list(SIGNAL_ADDTRAIT(TRAIT_DEAF), SIGNAL_REMOVETRAIT(TRAIT_DEAF)), PROC_REF(listener_deaf))
@@ -174,7 +173,6 @@
 		COMSIG_MOB_LOGOUT,
 		COMSIG_QDELETING,
 		COMSIG_MOVABLE_MOVED,
-		COMSIG_ATOM_CONTAINERED,
 		COMSIG_MOB_JUKEBOX_PREFERENCE_APPLIED,
 		SIGNAL_ADDTRAIT(TRAIT_DEAF),
 		SIGNAL_REMOVETRAIT(TRAIT_DEAF),
