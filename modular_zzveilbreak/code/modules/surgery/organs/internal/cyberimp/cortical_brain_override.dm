@@ -10,7 +10,7 @@
 	if(character_setup)
 		return
 	var/obj/item/organ/brain/old_brain = human_holder.get_organ_slot(ORGAN_SLOT_BRAIN)
-	if(isprotean(human_holder) || HAS_TRAIT(human_holder, TRAIT_HOLOSYNTH) || istype(old_brain, /obj/item/organ/brain/protean) || istype(old_brain, /obj/item/organ/brain/synth))
+	if(isprotean(human_holder) || HAS_TRAIT(human_holder, TRAIT_ROBOTIC_DNA_ORGANS) || istype(old_brain, /obj/item/organ/brain/protean) || istype(old_brain, /obj/item/organ/brain/synth))
 		if(istype(old_brain, /obj/item/organ/brain/synth))
 			var/obj/item/organ/brain/synth/synth_brain = old_brain
 			if(synth_brain.internal_computer)
@@ -46,12 +46,10 @@
 
 /obj/item/organ/brain/cybernetic/cortical/module/on_mob_insert(mob/living/carbon/human/brain_owner, special, movement_flags)
 	if(istype(brain_owner))
-		suicided = brain_owner.suicided
+		suicided = HAS_TRAIT(brain_owner, TRAIT_SUICIDED)
 	return ..()
 
 /obj/item/organ/brain/cybernetic/cortical/module/emp_act(severity)
-	if(emp_proof)
-		return EMP_PROTECT_SELF
 	if(owner && owner.stat != DEAD)
 		to_chat(owner, span_warning("Your cortical persocom module glitches briefly from the electromagnetic pulse!"))
 	return EMP_PROTECT_SELF
