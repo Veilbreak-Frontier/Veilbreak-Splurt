@@ -16,27 +16,26 @@
 	return jukebox?.parent_atom || src
 
 /datum/online_jukebox_ui/ui_state(mob/user)
-	return isobserver(user) ? GLOB.default_state : GLOB.physical_state
+	return isAdminGhostAI(user) ? GLOB.admin_state : GLOB.physical_state
 
 /datum/online_jukebox_ui/ui_status(mob/user, datum/ui_state/state)
+	if(isAdminGhostAI(user))
+		return UI_INTERACTIVE
 	if(isobserver(user))
-		return ..()
+		return UI_CLOSE
 	var/obj/machinery/jukebox/online/parent_obj = jukebox?.parent_atom
-	if(istype(parent_obj) && (!parent_obj.anchored || !parent_obj.allowed(user)))
+	if(istype(parent_obj) && !parent_obj.anchored)
 		return UI_CLOSE
 	return ..()
 
 /datum/online_jukebox_ui/ui_interact(mob/user, datum/tgui/ui)
-	if(!isobserver(user))
+	if(!isAdminGhostAI(user))
+		if(isobserver(user))
+			return
 		var/obj/machinery/jukebox/online/parent_obj = jukebox?.parent_atom
-		if(istype(parent_obj))
-			if(!parent_obj.anchored)
-				parent_obj.balloon_alert(user, "must be anchored!")
-				return
-			if(!parent_obj.allowed(user))
-				parent_obj.balloon_alert(user, "access denied!")
-				user.playsound_local(parent_obj, 'sound/machines/compiler/compiler-failure.ogg', 20, TRUE)
-				return
+		if(istype(parent_obj) && !parent_obj.anchored)
+			parent_obj.balloon_alert(user, "must be anchored!")
+			return
 
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
@@ -53,13 +52,12 @@
 		return TRUE
 
 	var/mob/user = ui.user
-	if(isobserver(user))
+	var/is_admin_ghost = isAdminGhostAI(user)
+	if(isobserver(user) && !is_admin_ghost)
 		return FALSE
 
 	var/obj/machinery/jukebox/online/parent_obj = jukebox.parent_atom
-	if(istype(parent_obj))
-		if(!parent_obj.allowed(user))
-			return FALSE
+	if(istype(parent_obj) && !is_admin_ghost)
 		if((action in list("play_online", "download_url", "play_library")) && !parent_obj.anchored)
 			jukebox.set_status_message("The jukebox must be anchored to play music!")
 			return TRUE

@@ -4,6 +4,7 @@
 	desc = "A network-linked music player capable of streaming tracks from the station audio library."
 	icon_state = "jukebox"
 	base_icon_state = "jukebox"
+	req_access = null
 	var/datum/online_jukebox/online_component
 
 /obj/machinery/jukebox/online/Initialize(mapload)
@@ -33,9 +34,6 @@
 	return CONTEXTUAL_SCREENTIP_SET
 
 /obj/machinery/jukebox/online/attack_hand_secondary(mob/user, list/modifiers)
-	if(!allowed(user))
-		balloon_alert(user, "access denied!")
-		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 	if(online_component?.playing_online)
 		online_component.stop_music()
 		balloon_alert(user, "playback stopped")
@@ -66,7 +64,7 @@
 	return online_component?.ui?.ui_status(user, state) || UI_CLOSE
 
 /obj/machinery/jukebox/online/ui_state(mob/user)
-	return isobserver(user) ? GLOB.default_state : GLOB.physical_state
+	return isAdminGhostAI(user) ? GLOB.admin_state : GLOB.physical_state
 
 /obj/machinery/jukebox/online/ui_interact(mob/user, datum/tgui/ui)
 	return online_component?.ui?.ui_interact(user, ui)
