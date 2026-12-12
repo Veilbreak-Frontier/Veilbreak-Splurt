@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><base href="../../../../../"><link rel="stylesheet" href="dmdoc.css"><title>modular_zubbers/code/datums/components/vore/TESTING.md - /tg/ Station 13</title></head><body><header><a href="index.html">/tg/ Station 13</a> - <a href="index.html#modules">Modules</a> - <a href="index.html#types">Types</a></header><main><h1>NPC / Object Vore — Testing Checklist <aside>modular_zubbers/code/datums/components/vore/TESTING.md</aside> <a href="https://github.com/Veilbreak-Frontier/Veilbreak-Splurt/blob/24c92200b708d82d42ed7743aac854ec74a8e428/modular_zubbers/code/datums/components/vore/TESTING.md"><img src="git.png" width="16" height="16" title="modular_zubbers/code/datums/components/vore/TESTING.md"></a></h1><table class="summary" cellspacing="0"><tr><td colspan="2"><p>This covers the feature set added for &quot;Enable Mechanical Vore for NPCs&quot;:</p>
+<ul>
+<li>NPCs (simple animals / basic mobs) can be vored as prey and act as preds.</li>
+<li>Objects (<code>/obj/item</code>) can be swallowed and held (object vore).</li>
+<li>Three config flags gate the behaviour (all enabled by default in <code>config/bubbers/vore_config.txt</code>):
+<ul>
+<li><code>VORE_NPC_VORE</code></li>
+<li><code>VORE_NPC_DIGEST</code></li>
+<li><code>VORE_OBJECT_VORE</code></li>
+</ul>
+</li>
+</ul>
+<h2 id="0-compile">0. Compile</h2>
+<p>The code must compile before any of this is meaningful.</p>
+<pre><code class="language-bat">BUILD.cmd
+</code></pre>
+<p><code>BUILD.cmd</code> uses the bun/OpenDream toolchain. Plain <code>dm.exe</code> is <strong>not</strong> a supported build
+path for this codebase (it emits <code>#warn &quot;Building with Dream Maker is no longer supported&quot;</code>).</p>
+<h2 id="1-unit-tests">1. Unit tests</h2>
+<p>Run the unit test suite (or focus the vore tests) and confirm:</p>
+<ul>
+<li><code>vore_npc_component</code> — <code>ensure_npc_vore_component()</code> grants a component when <code>VORE_NPC_VORE</code> is on, and not when it is off.</li>
+<li><code>vore_npc_blacklist</code> — the blacklist typecache contains the expected types.</li>
+<li><code>vore_npc_negative_affect</code> — a mindless NPC is digestible only when both <code>VORE_NPC_VORE</code> and <code>VORE_NPC_DIGEST</code> are on.</li>
+</ul>
+<h2 id="2-manual-in-game-scenarios">2. Manual in-game scenarios</h2>
+<p>Set up: enable the vore preference on a test character, then spawn a simple animal
+(e.g. <code>/mob/living/basic/mouse</code>, <code>/mob/living/basic/pig</code>).</p>
+<table><thead><tr><th>#</th><th>Scenario</th><th>Steps</th><th>Expected</th></tr></thead><tbody>
+<tr><td>1</td><td>NPC as prey (safe)</td><td>Aggressively grab NPC, activate Vore Mode, click yourself</td><td>NPC enters belly, can be ejected, takes no damage</td></tr>
+<tr><td>2</td><td>NPC as prey (digest)</td><td>Set belly mode to Digest (brute/burn &gt; 0), repeat #1</td><td>NPC takes damage, eventually melts, pred gains nutrition; <code>qdel</code> path (not cryopod)</td></tr>
+<tr><td>3</td><td>NPC as pred</td><td>Aggressively grab a player, click the NPC</td><td>Player ends up inside the NPC's belly</td></tr>
+<tr><td>4</td><td>Object vore</td><td>In Vore Mode, click an item on the ground</td><td>Item enters belly, appears in panel, eject via panel → Eject</td></tr>
+<tr><td>5</td><td>Object blacklist</td><td>Try to vore a nuke disk</td><td>Rejected (&quot;You can't vore ...&quot;)</td></tr>
+<tr><td>6</td><td>Logged-off player protection</td><td>Have a player log out leaving a body, try to vore it</td><td>Rejected (&quot;isn't logged on&quot;)</td></tr>
+<tr><td>7</td><td>Possessed NPC digest protection</td><td>Ghost-possess a critter, vore it, set Digest</td><td>Held but not digested (has a <code>mind</code>)</td></tr>
+<tr><td>8</td><td>NPC blacklist</td><td>Try to vore a boss / construct / tree / shade</td><td>Rejected, no component granted</td></tr>
+<tr><td>9</td><td>NPC belly theming</td><td>Make a pig an NPC pred</td><td>Its belly is named &quot;pig stomach&quot;</td></tr>
+</tbody></table>
+<h2 id="3-config-flag-gating">3. Config flag gating</h2>
+<p>Comment out each flag in <code>config/bubbers/vore_config.txt</code> (restart between changes) and re-test:</p>
+<ul>
+<li><code>VORE_NPC_VORE</code> off → #1/#3 fail.</li>
+<li><code>VORE_NPC_DIGEST</code> off → #2 no longer digests.</li>
+<li><code>VORE_OBJECT_VORE</code> off → #4 fails (&quot;You can't vore objects.&quot;).</li>
+</ul>
+<h2 id="4-logging">4. Logging</h2>
+<p>After voring an NPC or object, check the attack/victim logs (admin &quot;Show Player Logs&quot; or
+<code>data/logs/</code>). Expect <code>&quot;vored &lt;target&gt;&quot;</code> (LOG_ATTACK) and <code>&quot;was vored by &lt;player&gt;&quot;</code> (LOG_VICTIM).</p></td></tr></table></main><footer>tgstation.dme <a href="https://github.com/Veilbreak-Frontier/Veilbreak-Splurt/tree/24c92200b708d82d42ed7743aac854ec74a8e428">24c9220</a> (master) — <a href="https://github.com/SpaceManiac/SpacemanDMM/blob/master/crates/dmdoc/README.md">dmdoc 1.11.0</a></footer></body></html>
