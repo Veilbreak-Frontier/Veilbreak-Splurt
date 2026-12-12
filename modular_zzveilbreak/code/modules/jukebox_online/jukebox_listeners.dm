@@ -1,4 +1,4 @@
-// Manages spatial hearing, listener registration, muting, and client reconnect updates for /datum/online_jukebox using BYOND 516 sound.atom.
+// Manages spatial hearing, listener registration, muting, and client reconnect updates for /datum/online_jukebox.
 /datum/online_jukebox/proc/unlisten_all()
 	for(var/mob/listening as anything in listeners.Copy())
 		deregister_listener(listening)
@@ -14,11 +14,6 @@
 /datum/online_jukebox/proc/update_all()
 	for(var/mob/listening as anything in listeners.Copy())
 		update_listener(listening)
-
-/datum/online_jukebox/proc/check_all_ranges()
-	for(var/mob/listening as anything in listeners.Copy())
-		if(isnull(listening?.client) || !is_in_range(listening))
-			deregister_listener(listening)
 
 /datum/online_jukebox/proc/is_in_range(mob/listener)
 	var/turf/sound_turf = get_turf(parent_atom)
@@ -81,6 +76,7 @@
 		listeners[new_listener] |= SOUND_MUTE
 
 	update_listener(new_listener)
+	listeners[new_listener] |= SOUND_UPDATE
 
 /datum/online_jukebox/proc/track_listener_containers(mob/listener)
 	untrack_listener_containers(listener)
@@ -120,8 +116,8 @@
 /datum/online_jukebox/proc/container_moved(atom/movable/source, ...)
 	SIGNAL_HANDLER
 	for(var/mob/nested_mob in source.get_all_contents_type(/mob))
-		if((nested_mob in listeners) && !is_in_range(nested_mob))
-			deregister_listener(nested_mob)
+		if(nested_mob in listeners)
+			update_listener(nested_mob)
 
 /datum/online_jukebox/proc/listener_deleted(mob/source)
 	SIGNAL_HANDLER
@@ -143,10 +139,8 @@
 	SIGNAL_HANDLER
 	if(!(source in listeners))
 		return
-	if(!is_in_range(source))
-		deregister_listener(source)
-		return
 	track_listener_containers(source)
+	update_listener(source)
 
 /datum/online_jukebox/proc/listener_pref_changed(mob/source)
 	SIGNAL_HANDLER
@@ -196,6 +190,14 @@
 		deregister_listener(listener)
 		return
 
+	active_song_sound.status = listeners[listener] || NONE
+
+	var/turf/sound_turf = get_turf(parent_atom)
+	var/turf/listener_turf = get_turf(listener)
+
+	active_song_sound.x = sound_turf.x - listener_turf.x
+	active_song_sound.z = sound_turf.y - listener_turf.y
+
 	var/pref_volume = listener.client.prefs?.read_preference(/datum/preference/numeric/volume/sound_jukebox)
 	if(!pref_volume || (listeners[listener] & SOUND_MUTE))
 		if(!pref_volume)
@@ -205,23 +207,12 @@
 		unmute_listener(listener, ONLINE_JUKE_MUTE_PREF)
 		active_song_sound.volume = volume * (pref_volume / 100)
 
-	var/is_first_play = !(listeners[listener] & SOUND_UPDATE)
-	if(is_first_play)
-		active_song_sound.file = active_sound_file
-		active_song_sound.atom = parent_atom
-		if(track_start_time)
-			var/elapsed_ticks = world.time - track_start_time
-			if(sound_loops && online_track_duration > 0)
-				elapsed_ticks %= online_track_duration
-			if(elapsed_ticks > 0)
-				active_song_sound.offset = elapsed_ticks / 10
-		active_song_sound.status = SOUND_STREAM | (listeners[listener] || NONE)
-		listeners[listener] |= SOUND_UPDATE
-	else
-		active_song_sound.file = null
-		active_song_sound.status = SOUND_STREAM | (listeners[listener] || NONE)
+	if(!(listeners[listener] & SOUND_UPDATE) && track_start_time)
+		var/elapsed_ticks = world.time - track_start_time
+		if(sound_loops && online_track_duration > 0)
+			elapsed_ticks %= online_track_duration
+		if(elapsed_ticks > 0)
+			active_song_sound.offset = elapsed_ticks / 10
 
 	SEND_SOUND(listener, active_song_sound)
-	active_song_sound.file = null
-	active_song_sound.status = SOUND_STREAM
 	active_song_sound.offset = 0
