@@ -1,4 +1,4 @@
-// Adds a Character Slot option to pAI holochassis selection sorted alphabetically by character name.
+// Adds a Character Slot option at the top of pAI holochassis selection sorted alphabetically by character name.
 // Prompts for outfit mode (Job + Loadout, Loadout Only, Underwear, or Naked) and hologram color, applying hologram filters to the custom chassis.
 /mob/living/silicon/pai
 	var/mutable_appearance/custom_holochassis
@@ -7,13 +7,15 @@
 
 /mob/living/silicon/pai/choose_chassis()
 	var/list/skins = list()
+	var/mob/user = usr || src
+	if(user.client?.prefs)
+		skins["Character Slot"] = image(icon = 'icons/hud/radial.dmi', icon_state = "radial_examine")
+
+	var/list/default_skins = list()
 	for(var/holochassis_option in possible_chassis)
 		var/image/item_image = image(icon = initial(icon), icon_state = holochassis_option)
-		skins[holochassis_option] = item_image
-	skins = sort_list(skins)
-
-	if(client?.prefs)
-		skins["Character Slot"] = image(icon = initial(icon), icon_state = "repairbot")
+		default_skins[holochassis_option] = item_image
+	skins += sort_list(default_skins)
 
 	var/atom/anchor = get_atom_on_turf(src)
 	var/choice = show_radial_menu(src, anchor, skins, custom_check = CALLBACK(src, PROC_REF(check_menu), anchor), radius = 40, require_near = TRUE)
@@ -29,7 +31,8 @@
 	return TRUE
 
 /mob/living/silicon/pai/proc/choose_character_slot_chassis()
-	var/datum/preferences/prefs = client?.prefs
+	var/mob/user = usr || src
+	var/datum/preferences/prefs = user.client?.prefs
 	if(!prefs)
 		return FALSE
 
