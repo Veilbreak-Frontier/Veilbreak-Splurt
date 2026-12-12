@@ -21,6 +21,7 @@ type Tattoo = {
   font: string;
   flair: string | null;
   date: string;
+  is_temporary?: boolean;
   index?: number;
   zone: string;
   zone_name?: string;
@@ -878,6 +879,11 @@ export const TattooKit = () => {
                             <LabeledList.Item label="Part">
                               <Box bold>
                                 {tattoo.zone_name || body_parts.find(p => p.zone === tattoo.zone)?.name || tattoo.zone || 'Unknown Zone'}
+                                {tattoo.is_temporary && (
+                                  <span style={{ color: '#fbd38d', marginLeft: '6px', fontSize: '0.8rem' }}>
+                                    [Temporary]
+                                  </span>
+                                )}
                               </Box>
                             </LabeledList.Item>
                             <LabeledList.Item label="Design">

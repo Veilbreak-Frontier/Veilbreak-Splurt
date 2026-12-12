@@ -1,21 +1,16 @@
 // Mob helpers for storing applied tattoos and per-zone UI data.
 
-// Global comparator proc so sortTim can refer to it safely.
 /proc/cmp_custom_tattoo_layer_asc(datum/custom_tattoo/A, datum/custom_tattoo/B)
 	if(!istype(A) || !istype(B))
 		return 0
 	return A.layer - B.layer
 
 /mob/living/carbon/human
-	// list of applied tattoo datums
 	var/list/custom_body_tattoos = list()
-	// Track whether we've registered the limb-removal signal to avoid duplicates
 	var/tattoos_signal_registered = FALSE
-	// per-zone UI storage (string -> datum/custom_tattoo_ui_data)
 	var/list/tattoo_ui_data = list()
 
-// Add a tattoo datum to the mob. Returns TRUE on success.
-/mob/living/carbon/human/proc/add_custom_tattoo(datum/custom_tattoo/new_tattoo)
+/mob/living/carbon/human/proc/add_custom_tattoo(datum/custom_tattoo/new_tattoo, skip_save = FALSE)
 	if(!istype(new_tattoo) || QDELETED(new_tattoo))
 		return FALSE
 
@@ -40,8 +35,9 @@
 	LAZYADD(custom_body_tattoos, new_tattoo)
 	sortTim(custom_body_tattoos, GLOBAL_PROC_REF(cmp_custom_tattoo_layer_asc))
 
-	if(client?.prefs)
-		client.prefs.save_custom_tattoo_data()
+	if(!skip_save && !new_tattoo.is_temporary && client?.prefs)
+		client.prefs.update_tattoo_cache_from_mob(src)
+		client.prefs.save_character()
 
 	if(!tattoos_signal_registered)
 		RegisterSignal(src, COMSIG_CARBON_REMOVE_LIMB, PROC_REF(_tattoo_on_limb_removed))
@@ -50,21 +46,21 @@
 	regenerate_icons()
 	return TRUE
 
-// Remove a tattoo from the mob.
-/mob/living/carbon/human/proc/remove_custom_tattoo(datum/custom_tattoo/tattoo)
+/mob/living/carbon/human/proc/remove_custom_tattoo(datum/custom_tattoo/tattoo, skip_save = FALSE)
 	if(!tattoo || !custom_body_tattoos || !(tattoo in custom_body_tattoos))
 		return FALSE
 
+	var/was_temp = tattoo.is_temporary
 	custom_body_tattoos -= tattoo
 	qdel(tattoo)
 
-	if(client?.prefs)
-		client.prefs.save_custom_tattoo_data()
+	if(!skip_save && !was_temp && client?.prefs)
+		client.prefs.update_tattoo_cache_from_mob(src)
+		client.prefs.save_character()
 
 	regenerate_icons()
 	return TRUE
 
-// Get a list of tattoos for a given body zone (string or define)
 /mob/living/carbon/human/proc/get_custom_tattoos(body_zone)
 	. = list()
 	if(!body_zone || !custom_body_tattoos)
@@ -78,10 +74,9 @@
 		var/tattoo_zone_string = zone_to_string(T.body_part)
 		if(tattoo_zone_string == search_zone_string)
 			. += T
-	. = sortTim(., GLOBAL_PROC_REF(cmp_custom_tattoo_layer_asc))
+	sortTim(., GLOBAL_PROC_REF(cmp_custom_tattoo_layer_asc))
 	return .
 
-// Lazy accessors for per-zone UI data
 /mob/living/carbon/human/proc/get_tattoo_ui_data(zone)
 	LAZYINITLIST(tattoo_ui_data)
 	return tattoo_ui_data[zone]
@@ -97,11 +92,9 @@
 	if(tattoo_ui_data)
 		tattoo_ui_data -= zone
 
-// Clear all UI data
 /mob/living/carbon/human/proc/clear_all_tattoo_ui_data()
 	tattoo_ui_data = null
 
-// Return visible tattoos to a given viewer
 /mob/living/carbon/human/proc/get_visible_custom_tattoos(mob/viewer)
 	. = list()
 	for(var/datum/custom_tattoo/T as anything in custom_body_tattoos)
@@ -109,10 +102,9 @@
 			continue
 		if(T.is_custom_tattoo_visible(viewer, src))
 			. += T
-	. = sortTim(., GLOBAL_PROC_REF(cmp_custom_tattoo_layer_asc))
+	sortTim(., GLOBAL_PROC_REF(cmp_custom_tattoo_layer_asc))
 	return .
 
-// Get tattoo examine text for display in examine proc
 /mob/living/carbon/human/proc/get_tattoo_examine_text(mob/viewer)
 	var/list/visible_tattoos = get_visible_custom_tattoos(viewer)
 	if(!length(visible_tattoos))
@@ -126,20 +118,16 @@
 
 	return tattoo_text
 
-// Override the human examine to include tattoos
 /mob/living/carbon/human/examine(mob/user)
 	. = ..()
 
 	var/list/tattoo_examines = get_tattoo_examine_text(user)
 	if(length(tattoo_examines))
-		// Add spacing if there are previous entries
 		if(length(.) > 0 && .[length(.)])
 			. += ""
 		. += span_notice("[p_they(TRUE)] [p_have()] visible tattoos:")
 		. += tattoo_examines
 
-
-// Signal handler: Remove tattoos attached to a limb when that limb is removed from the mob
 /mob/living/carbon/human/proc/_tattoo_on_limb_removed(datum/source, obj/item/bodypart/removed_limb, special, dismembered)
 	SIGNAL_HANDLER
 
@@ -154,5 +142,25 @@
 		if(T.body_part == removed_zone)
 			to_remove += T
 
+	if(!length(to_remove))
+		return
+
 	for(var/datum/custom_tattoo/T as anything in to_remove)
-		remove_custom_tattoo(T)
+		remove_custom_tattoo(T, skip_save = TRUE)
+
+	if(client?.prefs)
+		client.prefs.update_tattoo_cache_from_mob(src)
+		client.prefs.save_character()
+
+// Wash off all temporary body writings (e.g., in a shower) without affecting permanent tattoos.
+/mob/living/carbon/human/proc/clear_temporary_tattoos()
+	if(!length(custom_body_tattoos))
+		return 0
+	var/removed = 0
+	for(var/datum/custom_tattoo/T as anything in custom_body_tattoos.Copy())
+		if(!istype(T) || QDELETED(T))
+			continue
+		if(T.is_temporary)
+			remove_custom_tattoo(T, skip_save = TRUE)
+			removed++
+	return removed

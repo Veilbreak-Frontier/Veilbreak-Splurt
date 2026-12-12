@@ -31,7 +31,7 @@
 
 	var/mob/living/carbon/human/human_target = target
 
-	if(human_target.client && !human_target.client.prefs?.read_preference(/datum/preference/toggle/erp/allow_bodywriting))
+	if(human_target.client && !human_target.client.prefs?.read_preference(CUSTOM_TATTOO_PREFERENCE_PATH))
 		to_chat(user, span_warning("[human_target] doesn't allow body modifications!"))
 		return TRUE
 
@@ -68,12 +68,15 @@
 	to_chat(user, span_notice("You refill the [src] using [transfer_amount] units from [cartridge]."))
 
 	update_appearance()
-	if(current_target)
-		ui_interact(user)
+	SStgui.update_uis(src)
 
 /obj/item/custom_tattoo_kit/proc/can_apply_tattoo(mob/user)
-	if(!current_target)
+	if(!current_target || QDELETED(current_target))
 		to_chat(user, span_warning("No target selected."))
+		return FALSE
+
+	if(current_target.client && !current_target.client.prefs?.read_preference(CUSTOM_TATTOO_PREFERENCE_PATH))
+		to_chat(user, span_warning("[current_target] doesn't allow body modifications!"))
 		return FALSE
 
 	var/datum/custom_tattoo_ui_data/ui_data = current_target.get_tattoo_ui_data("global")
@@ -114,6 +117,9 @@
 		to_chat(user, span_warning("Tattoo application interrupted!"))
 		return FALSE
 
+	if(!can_apply_tattoo(user))
+		return FALSE
+
 	var/datum/custom_tattoo_ui_data/ui_data = current_target.get_tattoo_ui_data("global")
 	if(!ui_data)
 		to_chat(user, span_warning("UI data lost during application."))
@@ -152,7 +158,6 @@
 		to_chat(current_target, pain_message)
 
 		next_use = world.time + 2 SECONDS
-		current_target.regenerate_icons()
 		update_appearance()
 
 		ui_data.artist_name = ""
@@ -161,6 +166,7 @@
 		SStgui.update_uis(src)
 		to_chat(user, span_green("Tattoo applied successfully!"))
 		return TRUE
-	else
-		to_chat(user, span_warning("Failed to apply tattoo!"))
-		return FALSE
+
+	qdel(new_tattoo)
+	to_chat(user, span_warning("Failed to apply tattoo!"))
+	return FALSE

@@ -239,7 +239,6 @@
 		span_notice("[surgeon] successfully flushes the nanite pigments on [patient]'s [parse_zone(target_tattoo.body_part)]."),
 		span_notice("[surgeon] finishes the recalibration."),
 	)
-	patient.custom_body_tattoos -= target_tattoo
-	qdel(target_tattoo)
+	patient.remove_custom_tattoo(target_tattoo)
 
 #undef VEILBREAK_OPERATION_TATTOO

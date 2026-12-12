@@ -24,8 +24,6 @@ GLOBAL_LIST_INIT(coverage_relationships, list(
     BODY_ZONE_R_LEG = list(BODY_ZONE_PRECISE_R_FOOT),
 ))
 
-// Cache for body parts per mob
-GLOBAL_LIST_EMPTY(cached_body_parts)
 
 // Takes a tattoo zone string (e.g., "organ_penis") and returns the parent major body zone string (e.g., "precise_groin")
 // or the original zone string if it's already a major zone.
@@ -208,10 +206,6 @@ GLOBAL_LIST_EMPTY(cached_body_parts)
     if(!istype(H) || QDELETED(H))
         return list()
 
-    // Simple cache key based on the mob's reference
-    var/cache_key = REF(H)
-    if(GLOB.cached_body_parts[cache_key])
-        return GLOB.cached_body_parts[cache_key]
 
     var/list/available_parts = list()
     for(var/zone in GLOB.custom_tattooable_body_parts)
@@ -245,11 +239,6 @@ GLOBAL_LIST_EMPTY(cached_body_parts)
                 "max_tattoos" = CUSTOM_MAX_TATTOOS_PER_PART
             )
 
-    // Cache for a short time (5 seconds)
-    GLOB.cached_body_parts[cache_key] = available_parts
-    addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(clear_body_part_cache), cache_key), 5 SECONDS)
 
     return available_parts
 
-/proc/clear_body_part_cache(cache_key)
-    GLOB.cached_body_parts -= cache_key

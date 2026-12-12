@@ -6,27 +6,26 @@
 	var/selected_layer = CUSTOM_TATTOO_LAYER_NORMAL
 	var/selected_font = PEN_FONT
 	var/selected_flair = null
-	var/ink_color = "#404040" // Changed from #000000 for better visibility
+	var/ink_color = "#404040"
 	var/design_mode = FALSE
 	var/debug_mode = FALSE
 
-	New(new_zone = "")
-		zone = new_zone
-		ink_color = "#404040" // Ensure visible default color
+/datum/custom_tattoo_ui_data/New(new_zone = "")
+	zone = new_zone
+	ink_color = "#404040"
 
-	proc/clear()
-		artist_name = ""
-		tattoo_design = ""
-		selected_layer = CUSTOM_TATTOO_LAYER_NORMAL
-		selected_font = PEN_FONT
-		selected_flair = null
-		ink_color = "#404040" // Reset to visible default
-		design_mode = FALSE
+/datum/custom_tattoo_ui_data/proc/clear()
+	artist_name = ""
+	tattoo_design = ""
+	selected_layer = CUSTOM_TATTOO_LAYER_NORMAL
+	selected_font = PEN_FONT
+	selected_flair = null
+	ink_color = "#404040"
+	design_mode = FALSE
 
-	proc/is_ready_for_application()
-		return zone && design_mode && artist_name && tattoo_design
+/datum/custom_tattoo_ui_data/proc/is_ready_for_application()
+	return zone && design_mode && trim(artist_name) && trim(tattoo_design)
 
-// UI Interface using the older ui_interact system
 /obj/item/custom_tattoo_kit/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
@@ -37,14 +36,12 @@
 	var/list/data = list()
 	var/list/available_parts
 
-	// Basic info
 	data["target_name"] = current_target ? current_target.name : "No Target"
 	data["ink_uses"] = ink_uses
 	data["max_ink_uses"] = max_ink_uses
 	data["applying"] = (world.time < next_use)
-	data["default_ink_color"] = "#404040" // Ensure visible default
+	data["default_ink_color"] = "#404040"
 
-	// Get or create UI data
 	var/datum/custom_tattoo_ui_data/ui_data = current_target?.get_tattoo_ui_data("global")
 	if(!ui_data && current_target)
 		ui_data = new()
@@ -66,10 +63,9 @@
 		data["selected_layer"] = CUSTOM_TATTOO_LAYER_NORMAL
 		data["selected_font"] = PEN_FONT
 		data["selected_flair"] = null
-		data["ink_color"] = "#404040" // Visible default
+		data["ink_color"] = "#404040"
 		data["design_mode"] = FALSE
 
-	// Options
 	data["font_options"] = list(
 		list("name" = "Pen", "value" = "PEN_FONT"),
 		list("name" = "Fountain Pen", "value" = "FOUNTAIN_PEN_FONT"),
@@ -93,12 +89,11 @@
 	)
 
 	data["layer_options"] = list(
-		list("name" = "Under (Bottom)", "value" = 1),
-		list("name" = "Normal (Middle)", "value" = 2),
-		list("name" = "Over (Top)", "value" = 3)
+		list("name" = "Under (Bottom)", "value" = CUSTOM_TATTOO_LAYER_UNDER),
+		list("name" = "Normal (Middle)", "value" = CUSTOM_TATTOO_LAYER_NORMAL),
+		list("name" = "Over (Top)", "value" = CUSTOM_TATTOO_LAYER_OVER)
 	)
 
-	// Body parts
 	data["body_parts"] = list()
 	if(current_target)
 		available_parts = get_all_custom_tattoo_body_parts(current_target)
@@ -114,10 +109,9 @@
 				"name" = part_info["name"] || "Unknown",
 				"covered" = part_info["covered"] ? 1 : 0,
 				"current_tattoos" = part_info["current_tattoos"] || 0,
-				"max_tattoos" = part_info["max_tattoos"] || 3
+				"max_tattoos" = part_info["max_tattoos"] || CUSTOM_MAX_TATTOOS_PER_PART
 			))
 
-	// Existing tattoos (gather across all body parts for UI parity)
 	data["existing_tattoos"] = list()
 	if(current_target && islist(available_parts))
 		for(var/zone_key in available_parts)
@@ -139,22 +133,22 @@
 					"artist" = T.artist || "Unknown",
 					"design" = T.design || "Unknown",
 					"color" = T.color || "#404040",
-					"layer" = T.layer || 2,
-					"font" = T.font || "PEN_FONT",
+					"layer" = T.layer || CUSTOM_TATTOO_LAYER_NORMAL,
+					"font" = T.font || PEN_FONT,
 					"flair" = T.flair,
 					"date" = T.date_applied || "Unknown",
+					"is_temporary" = !!T.is_temporary,
 					"index" = tattoo_index
 				))
 				tattoo_index++
 
-	// UI Settings for TGUI compatibility
 	data["window_width"] = 600
 	data["window_height"] = 700
 	data["input_height"] = 30
 	data["button_height"] = 40
 	data["color_swatch_size"] = 25
-	data["max_design_length"] = 100
-	data["max_artist_length"] = 50
+	data["max_design_length"] = TATTOO_MAX_DESIGN_LENGTH
+	data["max_artist_length"] = TATTOO_MAX_ARTIST_LENGTH
 
 	data["button_sizes"] = list(
 		"small" = list("width" = 80, "height" = 25),
@@ -168,19 +162,18 @@
 		"info" = "#4444ff"
 	)
 
-	// Pagination (simplified for now)
 	data["current_body_part_page"] = 1
 	data["body_part_total_pages"] = 1
 	data["body_parts_per_page"] = 8
 
 	return data
 
-/obj/item/custom_tattoo_kit/ui_act(action, list/params)
+/obj/item/custom_tattoo_kit/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
 	if(.)
 		return
 
-	var/mob/user = usr
+	var/mob/user = ui.user
 	var/datum/custom_tattoo_ui_data/ui_data = current_target?.get_tattoo_ui_data("global")
 	if(!ui_data && current_target)
 		ui_data = new()
@@ -210,47 +203,45 @@
 			var/new_artist = params["value"]
 			if(!istext(new_artist))
 				new_artist = ""
-			var/limit = min(51, length(new_artist) + 1)
-			ui_data.artist_name = copytext(new_artist, 1, limit)
+			ui_data.artist_name = copytext(new_artist, 1, TATTOO_MAX_ARTIST_LENGTH + 1)
 			. = TRUE
 
 		if("set_design")
 			var/new_design = params["value"]
 			if(!istext(new_design))
 				new_design = ""
-			var/limit = min(257, length(new_design) + 1)
-			ui_data.tattoo_design = copytext(new_design, 1, limit)
+			ui_data.tattoo_design = copytext(new_design, 1, TATTOO_MAX_DESIGN_LENGTH + 1)
 			. = TRUE
 
 		if("set_font")
-			ui_data.selected_font = params["value"]
-			. = TRUE
+			var/new_font = params["value"]
+			if(new_font in GLOB.custom_tattoo_fonts)
+				ui_data.selected_font = new_font
+				. = TRUE
 
 		if("set_flair")
-			ui_data.selected_flair = params["value"]
-			. = TRUE
+			var/new_flair = params["value"]
+			if(isnull(new_flair) || (new_flair in GLOB.custom_tattoo_flairs))
+				ui_data.selected_flair = new_flair
+				. = TRUE
 
 		if("set_layer")
-			ui_data.selected_layer = text2num(params["value"])
-			. = TRUE
+			var/new_layer = text2num(params["value"])
+			if(!isnull(new_layer))
+				ui_data.selected_layer = clamp(new_layer, CUSTOM_TATTOO_LAYER_UNDER, CUSTOM_TATTOO_LAYER_OVER)
+				. = TRUE
 
 		if("set_color")
-			var/new_color = params["value"]
-			// Validate color visibility
-			if(is_color_readable(new_color))
-				ui_data.ink_color = new_color
-			else
-				ui_data.ink_color = "#404040" // Fallback to visible color
+			ui_data.ink_color = get_safe_ink_color(params["value"])
 			. = TRUE
 
 		if("pick_color")
 			var/new_color = input(user, "Choose ink color:", "Tattoo Kit", ui_data.ink_color) as color|null
 			if(new_color)
-				// Validate color visibility
 				if(is_color_readable(new_color))
-					ui_data.ink_color = new_color
+					ui_data.ink_color = sanitize_hexcolor(new_color, default = "#404040")
 				else
-					ui_data.ink_color = "#404040" // Fallback to visible color
+					ui_data.ink_color = "#404040"
 					to_chat(user, span_warning("Color too dark for visibility, using default gray."))
 				. = TRUE
 

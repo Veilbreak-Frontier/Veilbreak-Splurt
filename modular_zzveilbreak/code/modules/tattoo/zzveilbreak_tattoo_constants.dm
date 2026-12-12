@@ -9,6 +9,14 @@
 // Maximum tattoos per body part - CHANGED TO 3
 #define CUSTOM_MAX_TATTOOS_PER_PART 3
 
+// Input length limits
+#define TATTOO_MAX_DESIGN_LENGTH 256
+#define TATTOO_MAX_ARTIST_LENGTH 50
+
+// Input length limits
+#define TATTOO_MAX_DESIGN_LENGTH 100
+#define TATTOO_MAX_ARTIST_LENGTH 50
+
 // Default tattoo application time
 #define CUSTOM_TATTOO_APPLICATION_TIME (8 SECONDS)
 
@@ -35,7 +43,12 @@ GLOBAL_LIST_INIT(custom_tattoo_fonts, list(
 	FOUNTAIN_PEN_FONT,
 	CRAYON_FONT,
 	PRINTER_FONT,
-	CHARCOAL_FONT
+	CHARCOAL_FONT,
+	"PEN_FONT",
+	"FOUNTAIN_PEN_FONT",
+	"CRAYON_FONT",
+	"PRINTER_FONT",
+	"CHARCOAL_FONT"
 ))
 
 // Safe span classes that can be used in examine text
