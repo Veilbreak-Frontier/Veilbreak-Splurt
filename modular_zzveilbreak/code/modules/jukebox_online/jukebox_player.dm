@@ -1,4 +1,4 @@
-// Defines the /datum/online_jukebox playback controller, file polling, and audio stream lifecycle.
+// Defines the /datum/online_jukebox playback controller, file polling, and audio lifecycle matching /datum/jukebox.
 /datum/online_jukebox
 	VAR_FINAL/atom/parent_atom
 	VAR_FINAL/datum/online_jukebox_ui/ui
@@ -17,7 +17,6 @@
 	var/downloading = FALSE
 
 	VAR_PRIVATE/list/mob/listeners = list()
-	VAR_PRIVATE/list/mob/pending_listeners = list()
 	VAR_PRIVATE/list/listener_containers = list()
 	VAR_PRIVATE/list/container_refs = list()
 	VAR_PRIVATE/sound_range
@@ -76,7 +75,7 @@
 	SIGNAL_HANDLER
 	if(!active_song_sound)
 		return
-	var/new_env = isnull(new_area?.sound_environment) ? SOUND_ENVIRONMENT_NONE : new_area.sound_environment
+	var/new_env = new_area?.sound_environment || SOUND_ENVIRONMENT_NONE
 	if(active_song_sound.environment != new_env)
 		active_song_sound.environment = new_env
 		update_all()
@@ -193,23 +192,20 @@
 	online_error_message = ""
 
 	var/area/juke_area = get_area(parent_atom)
+	active_song_sound = sound(sound_file)
+	active_song_sound.channel = online_channel
+	active_song_sound.priority = 255
+	active_song_sound.falloff = 2
+	active_song_sound.volume = volume
+	active_song_sound.y = 1
+	active_song_sound.environment = juke_area?.sound_environment || SOUND_ENVIRONMENT_NONE
+	active_song_sound.repeat = sound_loops
 
-	var/sound/stream_sound = sound(sound_file)
-	stream_sound.channel = online_channel
-	stream_sound.priority = 255
-	stream_sound.falloff = 2
-	stream_sound.volume = volume
-	stream_sound.y = 1
-	stream_sound.environment = isnull(juke_area?.sound_environment) ? SOUND_ENVIRONMENT_NONE : juke_area.sound_environment
-	stream_sound.repeat = sound_loops
-
-	active_song_sound = stream_sound
-
-	for(var/atom/movable/nearby in range(max(x_cutoff, z_cutoff), parent_atom))
+	for(var/atom/movable/nearby in range(sound_range, parent_atom))
 		if(ismob(nearby))
-			try_register_mob(nearby)
+			register_listener(nearby)
 		for(var/mob/nested_mob in nearby.get_all_contents_type(/mob))
-			try_register_mob(nested_mob)
+			register_listener(nested_mob)
 
 	if(istype(parent_obj))
 		parent_obj.update_use_power(ACTIVE_POWER_USE)
@@ -226,7 +222,6 @@
 
 	var/was_playing = playing_online || !isnull(active_song_sound)
 	playing_online = FALSE
-	active_song_sound = null
 	online_error_message = ""
 
 	unlisten_all()
@@ -248,9 +243,11 @@
 
 /datum/online_jukebox/proc/set_new_volume(new_volume)
 	volume = clamp(new_volume, 0, 100)
-	if(active_song_sound)
-		active_song_sound.volume = volume
-		update_all()
+	if(!active_song_sound)
+		ui?.update_ui(force = TRUE)
+		return
+	active_song_sound.volume = volume
+	update_all()
 	ui?.update_ui(force = TRUE)
 
 /datum/online_jukebox/proc/set_looping(looping)
