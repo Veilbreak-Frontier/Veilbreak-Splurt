@@ -21,7 +21,8 @@ SUBSYSTEM_DEF(jukebox)
 	var/library_loaded = FALSE
 
 /datum/controller/subsystem/jukebox/Initialize()
-	populate_channels()
+	if(!length(available_channels))
+		populate_channels()
 	load_library()
 	check_health_async()
 	return SS_INIT_SUCCESS
@@ -31,7 +32,7 @@ SUBSYSTEM_DEF(jukebox)
 		check_health_async()
 		next_health_check = world.time + (1 MINUTES)
 
-	for(var/datum/online_jukebox/juke as anything in active_jukeboxes)
+	for(var/datum/online_jukebox/juke as anything in active_jukeboxes.Copy())
 		if(QDELETED(juke))
 			active_jukeboxes -= juke
 			continue
@@ -77,6 +78,6 @@ SUBSYSTEM_DEF(jukebox)
 	return "[get_music_dir()]/music_library.json"
 
 /datum/controller/subsystem/jukebox/proc/update_all_uis()
-	for(var/datum/online_jukebox/juke as anything in active_jukeboxes)
+	for(var/datum/online_jukebox/juke as anything in active_jukeboxes.Copy())
 		if(!QDELETED(juke))
 			juke.ui?.update_ui()

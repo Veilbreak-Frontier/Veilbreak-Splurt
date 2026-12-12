@@ -99,6 +99,7 @@
 		listeners[listener] |= SOUND_MUTE
 		active_song_sound.x = 0
 		active_song_sound.z = 0
+		active_song_sound.volume = 0
 	else
 		var/new_x = sound_turf.x - listener_turf.x
 		var/new_z = sound_turf.y - listener_turf.y
@@ -111,18 +112,24 @@
 		active_song_sound.z = new_z
 
 		var/pref_volume = listener.client.prefs?.read_preference(/datum/preference/numeric/volume/sound_jukebox)
-		if(!pref_volume)
-			listeners[listener] |= SOUND_MUTE
+		if(!pref_volume || (listeners[listener] & SOUND_MUTE))
+			if(!pref_volume)
+				listeners[listener] |= SOUND_MUTE
+			active_song_sound.volume = 0
 		else
 			unmute_listener(listener, ONLINE_JUKE_MUTE_PREF)
 			active_song_sound.volume = volume * (pref_volume / 100)
 
-	if(track_start_time)
-		var/elapsed_ticks = world.time - track_start_time
-		if(elapsed_ticks > 0)
-			active_song_sound.offset = elapsed_ticks / 10
+	var/is_first_play = !(listeners[listener] & SOUND_UPDATE)
+	if(is_first_play)
+		if(track_start_time)
+			var/elapsed_ticks = world.time - track_start_time
+			if(elapsed_ticks > 0)
+				active_song_sound.offset = elapsed_ticks / 10
+		active_song_sound.status = SOUND_STREAM | (listeners[listener] || NONE)
+	else
+		active_song_sound.status = listeners[listener] || NONE
 
-	active_song_sound.status = active_song_sound.status | (listeners[listener] || NONE)
 	SEND_SOUND(listener, active_song_sound)
 	active_song_sound.status = SOUND_STREAM
 	active_song_sound.offset = 0

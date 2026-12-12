@@ -5,14 +5,24 @@
 	if(!request)
 		api_healthy = FALSE
 		return
-	active_requests[request_key] = request
+	active_requests[request_key] = list(
+		"request" = request,
+		"start" = world.time,
+	)
 	request.prepare(RUSTG_HTTP_METHOD_GET, "[api_url]/health", "", "")
 	request.begin_async()
 	addtimer(CALLBACK(src, PROC_REF(poll_health), request_key), 1 SECONDS)
 
 /datum/controller/subsystem/jukebox/proc/poll_health(request_key)
-	var/datum/http_request/request = active_requests[request_key]
-	if(!request)
+	var/list/req_data = active_requests[request_key]
+	if(!req_data)
+		return
+	var/datum/http_request/request = req_data["request"]
+	if(world.time > req_data["start"] + (15 SECONDS))
+		active_requests -= request_key
+		if(api_healthy)
+			api_healthy = FALSE
+			update_all_uis()
 		return
 	if(!request.is_complete())
 		addtimer(CALLBACK(src, PROC_REF(poll_health), request_key), 1 SECONDS)

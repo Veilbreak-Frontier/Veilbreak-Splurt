@@ -73,7 +73,7 @@
 	SIGNAL_HANDLER
 	if(!active_song_sound)
 		return
-	var/new_env = new_area?.sound_environment || SOUND_ENVIRONMENT_NONE
+	var/new_env = isnull(new_area?.sound_environment) ? SOUND_ENVIRONMENT_NONE : new_area.sound_environment
 	if(active_song_sound.environment != new_env)
 		active_song_sound.environment = new_env
 		update_all()
@@ -177,24 +177,28 @@
 
 	stop_music()
 
+	var/sound_path = "[SSjukebox.get_sounds_dir()]/[url_hash].ogg"
+	var/sound_file = file(sound_path)
+
 	online_track_url = track_data["url"]
 	online_track_name = track_data["track_name"]
 	online_track_duration = (track_data["duration"] || 0) * 10
+	if(online_track_duration <= 0)
+		online_track_duration = SSsounds.get_sound_length(sound_file)
 	online_track_hash = url_hash
 	playing_online = TRUE
 	track_start_time = world.time
 	online_error_message = ""
 
-	var/sound_path = "[SSjukebox.get_sounds_dir()]/[url_hash].ogg"
 	var/area/juke_area = get_area(parent_atom)
 
-	var/sound/stream_sound = sound(file(sound_path))
+	var/sound/stream_sound = sound(sound_file)
 	stream_sound.channel = online_channel
 	stream_sound.priority = 255
 	stream_sound.falloff = 2
 	stream_sound.volume = volume
 	stream_sound.y = 1
-	stream_sound.environment = juke_area?.sound_environment || SOUND_ENVIRONMENT_NONE
+	stream_sound.environment = isnull(juke_area?.sound_environment) ? SOUND_ENVIRONMENT_NONE : juke_area.sound_environment
 	stream_sound.repeat = sound_loops
 	stream_sound.status = SOUND_STREAM
 

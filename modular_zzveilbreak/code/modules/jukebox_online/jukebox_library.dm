@@ -122,8 +122,21 @@
 	if(!length(sorted))
 		return FALSE
 
-	var/list/oldest_track = sorted[1]
-	var/remove_hash = oldest_track["url_hash"]
+	var/list/in_use_hashes = list()
+	for(var/datum/online_jukebox/juke as anything in active_jukeboxes)
+		if(!QDELETED(juke) && juke.playing_online && juke.online_track_hash)
+			in_use_hashes[juke.online_track_hash] = TRUE
+
+	var/remove_hash
+	for(var/list/candidate in sorted)
+		var/cand_hash = candidate["url_hash"]
+		if(!in_use_hashes[cand_hash])
+			remove_hash = cand_hash
+			break
+
+	if(!remove_hash)
+		return FALSE
+
 	library_tracks -= remove_hash
 	invalidate_cache()
 

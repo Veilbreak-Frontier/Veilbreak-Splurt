@@ -18,7 +18,26 @@
 /datum/online_jukebox_ui/ui_state(mob/user)
 	return isobserver(user) ? GLOB.default_state : GLOB.physical_state
 
+/datum/online_jukebox_ui/ui_status(mob/user, datum/ui_state/state)
+	if(isobserver(user))
+		return ..()
+	var/obj/machinery/jukebox/online/parent_obj = jukebox?.parent_atom
+	if(istype(parent_obj) && (!parent_obj.anchored || !parent_obj.allowed(user)))
+		return UI_CLOSE
+	return ..()
+
 /datum/online_jukebox_ui/ui_interact(mob/user, datum/tgui/ui)
+	if(!isobserver(user))
+		var/obj/machinery/jukebox/online/parent_obj = jukebox?.parent_atom
+		if(istype(parent_obj))
+			if(!parent_obj.anchored)
+				parent_obj.balloon_alert(user, "must be anchored!")
+				return
+			if(!parent_obj.allowed(user))
+				parent_obj.balloon_alert(user, "access denied!")
+				user.playsound_local(parent_obj, 'sound/machines/compiler/compiler-failure.ogg', 20, TRUE)
+				return
+
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "OnlineJukebox")

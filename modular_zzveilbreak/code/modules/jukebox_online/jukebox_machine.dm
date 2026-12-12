@@ -39,8 +39,9 @@
 	if(online_component?.playing_online)
 		online_component.stop_music()
 		balloon_alert(user, "playback stopped")
-		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
-	return ..()
+	else
+		balloon_alert(user, "nothing playing")
+	return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 
 /obj/machinery/jukebox/online/wrench_act(mob/living/user, obj/item/tool)
 	if(online_component?.playing_online || !isnull(music_player?.active_song_sound))
@@ -62,16 +63,7 @@
 		stop_music()
 
 /obj/machinery/jukebox/online/ui_status(mob/user, datum/ui_state/state)
-	if(isobserver(user))
-		return GLOB.default_state.can_use_topic(src, user)
-	if(!anchored)
-		balloon_alert(user, "must be anchored!")
-		return UI_CLOSE
-	if(!allowed(user))
-		balloon_alert(user, "access denied!")
-		user.playsound_local(src, 'sound/machines/compiler/compiler-failure.ogg', 20, TRUE)
-		return UI_CLOSE
-	return GLOB.physical_state.can_use_topic(src, user)
+	return online_component?.ui?.ui_status(user, state) || UI_CLOSE
 
 /obj/machinery/jukebox/online/ui_state(mob/user)
 	return isobserver(user) ? GLOB.default_state : GLOB.physical_state
