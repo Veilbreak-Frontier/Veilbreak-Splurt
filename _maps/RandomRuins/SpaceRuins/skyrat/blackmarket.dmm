@@ -656,10 +656,6 @@
 	},
 /turf/open/floor/engine,
 /area/ruin/space/has_grav/powered/skyrat/blackmarket)
-"Fa" = (
-/obj/effect/spawner/random/trash/bin,
-/turf/open/floor/iron/smooth_large,
-/area/ruin/space/has_grav/powered/skyrat/blackmarket)
 "Fq" = (
 /obj/structure/deployable_barricade/guardrail{
 	dir = 8
@@ -1379,7 +1375,7 @@ SC
 Zh
 iF
 VX
-Fa
+iF
 Zh
 Zh
 qD
