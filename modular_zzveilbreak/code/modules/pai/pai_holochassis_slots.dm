@@ -85,15 +85,26 @@
 	custom_holochassis = dummy_appearance
 	custom_holochassis_name = slot_names[selected_label]
 	chassis = "human"
-	update_appearance(UPDATE_DESC | UPDATE_ICON)
-	makeHologram(opacity = 0.65, color_override = custom_holochassis_color)
+	apply_custom_holochassis()
 	balloon_alert(src, "[custom_holochassis_name] composite engaged")
 	update_resting()
 	return TRUE
 
+/mob/living/silicon/pai/proc/apply_custom_holochassis()
+	if(!custom_holochassis)
+		return
+	clear_custom_holochassis_fx()
+	update_appearance(UPDATE_DESC | UPDATE_ICON)
+	makeHologram(opacity = 0.65, color_override = custom_holochassis_color)
+
 /mob/living/silicon/pai/proc/clear_custom_holochassis_fx()
 	remove_filter(list("HOLO: Color and Transparent", "HOLO: Scanline"))
 	cut_overlays()
+
+/mob/living/silicon/pai/fold_out(force = FALSE)
+	. = ..()
+	if(. && custom_holochassis)
+		apply_custom_holochassis()
 
 /mob/living/silicon/pai/set_holochassis(choice)
 	if(!choice)
@@ -114,8 +125,8 @@
 
 /mob/living/silicon/pai/update_icon_state()
 	if(custom_holochassis)
-		icon = custom_holochassis.icon
-		icon_state = custom_holochassis.icon_state
+		icon = custom_holochassis.icon || 'icons/blanks/32x32.dmi'
+		icon_state = custom_holochassis.icon_state || "nothing"
 		held_state = "repairbot"
 		return
 	icon = initial(icon)
