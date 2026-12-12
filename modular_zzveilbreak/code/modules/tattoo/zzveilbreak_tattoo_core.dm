@@ -39,7 +39,7 @@
 		display_design = sanitize_text(display_design)
 
 	var/body_part_description = get_custom_tattoo_body_part_description(body_part)
-	var/temp_tag = is_temporary ? " [temporary]" : ""
+	var/temp_tag = is_temporary ? " \[temporary]" : ""
 	return "- [body_part_description]: \"[display_design]\" (by [display_artist])[temp_tag]"
 
 /datum/custom_tattoo/proc/get_examine_text_tgui(viewer, victim)
