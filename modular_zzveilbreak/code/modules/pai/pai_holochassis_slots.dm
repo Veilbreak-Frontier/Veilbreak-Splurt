@@ -5,6 +5,12 @@
 	var/custom_holochassis_name
 	var/custom_holochassis_color
 
+/mob/living/silicon/pai/Destroy()
+	if(custom_holochassis)
+		clear_custom_holochassis_fx()
+		custom_holochassis = null
+	return ..()
+
 /mob/living/silicon/pai/choose_chassis()
 	var/list/skins = list()
 	var/mob/user = usr || src
@@ -81,7 +87,6 @@
 	if(!dummy_appearance)
 		return FALSE
 
-	clear_custom_holochassis_fx()
 	custom_holochassis = dummy_appearance
 	custom_holochassis_name = slot_names[selected_label]
 	chassis = "human"
@@ -94,34 +99,59 @@
 	if(!custom_holochassis)
 		return
 	clear_custom_holochassis_fx()
-	update_appearance(UPDATE_DESC | UPDATE_ICON)
+	underlays = custom_holochassis.underlays
+	color = custom_holochassis.color
+	alpha = custom_holochassis.alpha || initial(alpha)
+	base_pixel_x = custom_holochassis.pixel_x
+	base_pixel_y = custom_holochassis.pixel_y
+	pixel_x = base_pixel_x
+	pixel_y = base_pixel_y
+	pixel_w = custom_holochassis.pixel_w
+	pixel_z = custom_holochassis.pixel_z
+	update_appearance(UPDATE_DESC | UPDATE_ICON | UPDATE_OVERLAYS)
 	makeHologram(opacity = 0.65, color_override = custom_holochassis_color)
 
 /mob/living/silicon/pai/proc/clear_custom_holochassis_fx()
 	remove_filter(list("HOLO: Color and Transparent", "HOLO: Scanline"))
-	cut_overlays()
+	for(var/atom/movable/vis_atom as anything in vis_contents.Copy())
+		if(findtext(vis_atom.render_target, "*HoloScanline") == 1)
+			vis_contents -= vis_atom
+			qdel(vis_atom)
+	underlays.Cut()
 
 /mob/living/silicon/pai/fold_out(force = FALSE)
 	. = ..()
 	if(. && custom_holochassis)
 		apply_custom_holochassis()
+		update_resting()
 
 /mob/living/silicon/pai/set_holochassis(choice)
-	if(!choice)
+	if(!choice || !(choice in possible_chassis))
 		return FALSE
 	if(custom_holochassis)
 		clear_custom_holochassis_fx()
+		transform = initial(transform)
+		color = initial(color)
+		alpha = initial(alpha)
+		base_pixel_x = initial(base_pixel_x)
+		base_pixel_y = initial(base_pixel_y)
+		pixel_x = base_pixel_x
+		pixel_y = base_pixel_y
+		pixel_w = initial(pixel_w)
+		pixel_z = initial(pixel_z)
 	custom_holochassis = null
 	custom_holochassis_name = null
 	custom_holochassis_color = null
 	icon = initial(icon)
-	return ..()
+	. = ..()
+	update_appearance(UPDATE_DESC | UPDATE_ICON | UPDATE_OVERLAYS)
+	return .
 
 /mob/living/silicon/pai/update_desc(updates)
+	. = ..()
 	if(custom_holochassis)
 		desc = "A hard-light holographic avatar representing a pAI. This one appears in the form of [custom_holochassis_name]."
-		return
-	return ..()
+	return .
 
 /mob/living/silicon/pai/update_icon_state()
 	if(custom_holochassis)
@@ -137,11 +167,16 @@
 	if(custom_holochassis)
 		. += custom_holochassis.overlays
 
-/mob/living/silicon/pai/update_resting()
+/mob/living/silicon/pai/update_transform()
 	. = ..()
 	if(custom_holochassis)
-		var/matrix/M = matrix()
-		if(resting)
+		var/matrix/M = custom_holochassis.transform ? matrix(custom_holochassis.transform) : matrix()
+		if(resting || body_position == LYING_DOWN)
 			M.Turn(90)
 			M.Translate(0, -6)
 		transform = M
+
+/mob/living/silicon/pai/update_resting()
+	. = ..()
+	if(custom_holochassis)
+		update_transform()
