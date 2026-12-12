@@ -99,10 +99,7 @@
 			return TRUE
 
 		if("set_loop")
-			jukebox.sound_loops = !!params["looping"]
-			if(jukebox.active_song_sound)
-				jukebox.active_song_sound.repeat = jukebox.sound_loops
-			update_ui(force = TRUE)
+			jukebox.set_looping(params["looping"])
 			return TRUE
 
 		if("refresh_library")

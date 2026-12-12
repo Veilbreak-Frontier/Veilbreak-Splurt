@@ -17,6 +17,9 @@
 	var/downloading = FALSE
 
 	VAR_PRIVATE/list/mob/listeners = list()
+	VAR_PRIVATE/list/mob/pending_listeners = list()
+	VAR_PRIVATE/list/listener_containers = list()
+	VAR_PRIVATE/list/container_refs = list()
 	VAR_PRIVATE/sound_range
 	VAR_PRIVATE/x_cutoff
 	VAR_PRIVATE/z_cutoff
@@ -93,10 +96,9 @@
 	if(online_track_duration > 0 && (world.time - track_start_time >= online_track_duration))
 		if(!sound_loops)
 			stop_music()
-		else if(online_track_hash)
-			play_library_track_internal(online_track_hash, null)
 		else
-			stop_music()
+			var/elapsed = world.time - track_start_time
+			track_start_time += floor(elapsed / online_track_duration) * online_track_duration
 
 /datum/online_jukebox/proc/get_online_ui_data()
 	return list(
@@ -121,7 +123,7 @@
 		return 0
 	var/progress = world.time - track_start_time
 	if(progress >= online_track_duration)
-		return sound_loops ? 0 : online_track_duration
+		return sound_loops ? (progress % online_track_duration) : online_track_duration
 	return progress
 
 /datum/online_jukebox/proc/play_library_track_on_success(url_hash, mob/user)
@@ -204,8 +206,11 @@
 
 	active_song_sound = stream_sound
 
-	for(var/mob/nearby in hearers(sound_range, parent_atom))
-		register_listener(nearby)
+	for(var/atom/movable/nearby in range(max(x_cutoff, z_cutoff), parent_atom))
+		if(ismob(nearby))
+			try_register_mob(nearby)
+		for(var/mob/nested_mob in nearby.get_all_contents_type(/mob))
+			try_register_mob(nested_mob)
 
 	if(istype(parent_obj))
 		parent_obj.update_use_power(ACTIVE_POWER_USE)
@@ -246,5 +251,16 @@
 	volume = clamp(new_volume, 0, 100)
 	if(active_song_sound)
 		active_song_sound.volume = volume
+		update_all()
+	ui?.update_ui(force = TRUE)
+
+/datum/online_jukebox/proc/set_looping(looping)
+	sound_loops = !!looping
+	if(sound_loops && online_track_duration > 0 && track_start_time > 0)
+		var/elapsed = world.time - track_start_time
+		if(elapsed >= online_track_duration)
+			track_start_time += floor(elapsed / online_track_duration) * online_track_duration
+	if(active_song_sound)
+		active_song_sound.repeat = sound_loops
 		update_all()
 	ui?.update_ui(force = TRUE)
