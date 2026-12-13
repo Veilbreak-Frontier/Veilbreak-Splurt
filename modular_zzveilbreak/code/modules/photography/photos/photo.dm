@@ -1,5 +1,6 @@
-// Uses a unique browse_rsc filename per picture so WebView2 does not serve a stale cached tmp_photo.png when viewing multiple photos.
-// Renders frame 1 of picture_image cleanly on modern BYOND clients.
+// WebView2 clients cache browse_rsc() assets by filename, causing repeated photo examines to reuse stale black images.
+// Passing a unique filename per picture datum forces WebView2 to load the newly captured photo every time.
+// Also extracts frame 1 of picture_image so multi-frame icon states render reliably.
 
 /obj/item/photo/show(mob/user)
 	if(!istype(picture) || !picture.picture_image)

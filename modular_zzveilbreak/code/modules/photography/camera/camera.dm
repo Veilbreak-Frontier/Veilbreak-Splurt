@@ -1,10 +1,163 @@
-// Overrides camera attack/afterattack to shade captured turfs via get_lumcount() instead of flattening T.lighting_object's 4x5 color matrix.
-// Prevents BYOND 516's software MapColors() on LIGHTING_ICON from zeroing out photo RGB under BLEND_MULTIPLY.
+// Upstream PR #95332 changed lighting_object to icon_state = null with a 4x5 vertex color matrix on LIGHTING_ICON.
+// In BYOND 516, flattening that matrix in getFlatIcon() produces black/zero-alpha tiles that wipe out photos under BLEND_MULTIPLY.
+// Overrides camera capture paths to shade turfs via T.get_lumcount() on an opaque white tile instead.
 
-	return ..()
 #define PHYSICAL_POSITION(atom) ((atom.y * ICON_SIZE_Y) + (atom.pixel_y))
 
+/obj/item/camera/ranged_interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
+	if(disk)
+		if(!ismob(interacting_with))
+			to_chat(user, span_warning("Invalid holodisk target."))
+			return ITEM_INTERACT_BLOCKING
+		if(disk.record)
+			QDEL_NULL(disk.record)
 
+		disk.record = new
+		var/mob/recorded_mob = interacting_with
+		disk.record.caller_name = recorded_mob.name
+		disk.record.set_caller_image(recorded_mob)
+
+	veilbreak_attempt_picture(interacting_with, user)
+	return ITEM_INTERACT_SUCCESS
+
+
+/obj/item/camera/siliconcam/InterceptClickOn(mob/living/silicon/clicker, params, atom/clicked_on)
+	if(!can_take_picture(clicker))
+		return
+	clicker.face_atom(clicked_on)
+	veilbreak_attempt_picture(clicked_on, clicker)
+	toggle_camera_mode(clicker, sound = FALSE)
+
+/datum/computer_file/program/maintenance/camera/take_picture(mob/user, turf/target)
+	internal_camera.see_ghosts = (locate(/datum/computer_file/program/maintenance/spectre_meter) in computer.stored_files) ? CAMERA_SEE_GHOSTS_BASIC : CAMERA_NO_GHOSTS
+	internal_camera.veilbreak_attempt_picture(target, user)
+
+/obj/item/camera/proc/veilbreak_attempt_picture(atom/target, mob/user)
+
+	if(!on)
+		if(user)
+			user.balloon_alert(user, "flash still charging!")
+		return FALSE
+
+	if(blending)
+		if(user)
+			user.balloon_alert(user, "image still blending!")
+		return FALSE
+
+	blending = TRUE
+	INVOKE_ASYNC(src, PROC_REF(veilbreak_capture_image), target, user)
+	return TRUE
+
+/**
+ * Renders an image of the target and all its surrounding tiles
+ * Arguments passed from veilbreak_attempt_picture()
+*/
+/obj/item/camera/proc/veilbreak_capture_image(atom/target, mob/user)
+	//Checking if we can target
+	var/turf/target_turf = get_turf(target)
+	var/view_size = user?.client?.view || world.view
+	if(isnull(target_turf))
+		blending = FALSE
+		return
+	if(isAI(user))
+		if(!SScameras.is_visible_by_cameras(target_turf))
+			blending = FALSE
+			return
+	else if(!(target_turf in view(view_size, user)))
+		blending = FALSE
+		return
+
+	//These vars will be reused later on
+	var/size_x = picture_size_x - 1
+	var/size_y = picture_size_y - 1
+	var/list/viewlist = getviewsize(view_size)
+	var/view_range = max(viewlist[1], viewlist[2]) + max(size_x, size_y)
+	var/viewer = get_turf(user?.client?.eye || user)
+	var/list/seen = get_hear_turfs(view_range, viewer)
+	if(!(target_turf in seen))
+		blending = FALSE
+		return
+
+	//taking the actual picture
+	on_flash(target, user)
+	var/list/mobs_spotted = list()
+	var/list/dead_spotted = list()
+	var/list/turfs = list()
+	var/list/mobs = list()
+	var/blueprints = FALSE
+	var/width = APERTURE_TO_METERS(picture_size_x)
+	var/height = APERTURE_TO_METERS(picture_size_y)
+	///list of human names taken on picture
+	var/list/names = list()
+	var/cameranet_user = isAI(user) || istype(viewer, /mob/eye/camera)
+	var/datum/turf_reservation/clone_area = SSmapping.request_turf_block_reservation(width, height, 1)
+	for(var/turf/seen_placeholder as anything in CORNER_BLOCK_OFFSET(target_turf, width, height, -size_x, -size_y))
+		if(isnull(seen_placeholder))
+			continue
+		if(cameranet_user && !SScameras.is_visible_by_cameras(seen_placeholder))
+			continue
+		if(!cameranet_user && !(seen_placeholder in seen))
+			continue
+
+		//Multi-z photography
+		var/turf/target_placeholder = seen_placeholder
+		while(!isnull(target_placeholder))
+			turfs += target_placeholder
+			for(var/mob/mob_there in target_placeholder)
+				mobs += mob_there
+			if(locate(/obj/item/blueprints) in target_placeholder)
+				blueprints = TRUE
+
+			if(isopenspaceturf(target_placeholder) || istype(target_placeholder, /turf/open/floor/glass))
+				target_placeholder = GET_TURF_BELOW(target_placeholder)
+			else
+				break
+
+	// do this before picture is taken so we can reveal revenants for the photo
+	steal_souls(mobs)
+
+	var/list/desc = list("This is a photo of an area of [width] meters by [height] meters.")
+	for(var/mob/mob as anything in mobs)
+		mobs_spotted += mob
+		if(mob.stat == DEAD)
+			dead_spotted += mob
+		var/info = mob.get_photo_description(src)
+		if(!isnull(info))
+			desc += info
+
+	var/icon/get_icon = veilbreak_camera_get_icon(turfs, target_turf, clone_area)
+	get_icon.Blend("#000", ICON_UNDERLAY)
+	qdel(clone_area)
+	for(var/mob/living/carbon/human/person in mobs)
+		if(person.obscured_slots & HIDEFACE)
+			continue
+		names += "[person.name]"
+
+	var/datum/picture/picture = new(
+		"picture",
+		desc.Join("<br>"),
+		mobs_spotted,
+		dead_spotted,
+		names,
+		get_icon,
+		null,
+		width * ICON_SIZE_X,
+		height * ICON_SIZE_Y,
+		blueprints,
+		can_see_ghosts = see_ghosts,
+	)
+	after_picture(user, picture)
+	SEND_SIGNAL(src, COMSIG_CAMERA_IMAGE_CAPTURED, target, user, picture)
+	blending = FALSE
+
+/**
+ * Action to take after the picture is taken
+ *
+ * Arguments
+ *
+ * * mob/user - the user who took the picture
+ * * datum/picture/picture - the picture taken
+*/
 
 /obj/item/camera/proc/veilbreak_camera_get_icon(list/turfs, turf/center, datum/turf_reservation/clone_area)
 
