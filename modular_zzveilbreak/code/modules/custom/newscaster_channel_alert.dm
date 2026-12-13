@@ -13,7 +13,7 @@
 	if(channel_name in ignored_nt_channels)
 		return
 
-	var/alert_text = span_infoplain("[icon2html('icons/obj/terminals.dmi', GLOB.player_list, "newscaster")] <b>Newscaster Alert:</b> Breaking news published on <b>[html_encode(channel_name)]</b> by <b>[html_encode(author)]</b>!")
+	var/alert_text = span_infoplain("[icon2html('icons/obj/machines/wallmounts.dmi', GLOB.player_list, "newscaster_off")] <b>Newscaster Alert:</b> Breaking news published on <b>[html_encode(channel_name)]</b> by <b>[html_encode(author)]</b>!")
 	for(var/mob/living/player in GLOB.player_list)
 		if(!player.client || player.stat == DEAD)
 			continue
