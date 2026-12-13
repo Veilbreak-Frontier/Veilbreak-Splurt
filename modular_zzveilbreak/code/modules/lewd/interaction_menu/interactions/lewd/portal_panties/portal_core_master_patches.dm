@@ -7,8 +7,6 @@
 	additional_details = list(INTERACTION_FILLS_CONTAINERS)
 
 /datum/interaction/lewd/portal/fuck_anus/show_climax(mob/living/cumming, mob/living/came_in, position)
-	// 2. Intercept the text layout calculation right before climax text resolution blocks execute
-	var/obj/item/organ/genital/testicles/testies = cumming.get_organ_slot(ORGAN_SLOT_TESTICLES)
 	
 	// Dynamically override the choice text so fallback engines never evaluate it as a urethra string
 	if(position == CLIMAX_POSITION_USER)

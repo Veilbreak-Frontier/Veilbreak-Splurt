@@ -144,15 +144,16 @@
 
 // Route crayons, markers, spraycans, and chalk when used on a living human in non-combat mode
 /obj/item/toy/crayon/interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
-	if(ishuman(interacting_with) && !user.combat_mode && !IS_DEAD_OR_FAKING(interacting_with))
+	var/mob/living/carbon/human/target_human = interacting_with
+	if(istype(target_human) && !user.combat_mode && !IS_DEAD_OR_FAKING(target_human))
 		if(!istype(src, /obj/item/toy/crayon/spraycan) || user.zone_selected != BODY_ZONE_HEAD)
 			INVOKE_ASYNC(src, PROC_REF(apply_temp_bodywriting), interacting_with, user)
 			return ITEM_INTERACT_SUCCESS
 	return ..()
 
 // Route lipstick when open and targeting any body part other than the mouth
-/obj/item/lipstick/attack(mob/M, mob/user)
-	if(open && ishuman(M) && !user.combat_mode && user.zone_selected != BODY_ZONE_PRECISE_MOUTH)
+/obj/item/lipstick/attack(mob/M, mob/living/user)
+	if(open && ishuman(M) && istype(user) && !user.combat_mode && user.zone_selected != BODY_ZONE_PRECISE_MOUTH)
 		INVOKE_ASYNC(src, PROC_REF(apply_temp_bodywriting), M, user)
 		return TRUE
 	return ..()

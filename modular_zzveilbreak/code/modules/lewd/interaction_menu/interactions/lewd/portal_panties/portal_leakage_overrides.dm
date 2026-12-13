@@ -43,7 +43,7 @@
 				floor_turf.add_liquid_from_reagents(R, FALSE, 1)
 				qdel(R)
 			else
-				add_cum_splatter_floor(floor_turf, cum_reagent = testies.internal_fluid_datum)
+				cumming.add_cum_splatter_floor(floor_turf, cum_reagent = testies.internal_fluid_datum)
 			return
 
 		// Handle Female/Squirting Leakage paths
@@ -55,5 +55,5 @@
 				floor_turf.add_liquid_from_reagents(R, FALSE, 1)
 				qdel(R)
 			else
-				add_cum_splatter_floor(floor_turf, female = TRUE, cum_reagent = vag.internal_fluid_datum)
+				cumming.add_cum_splatter_floor(floor_turf, female = TRUE, cum_reagent = vag.internal_fluid_datum)
 			return
