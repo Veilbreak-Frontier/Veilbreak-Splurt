@@ -3,10 +3,12 @@
 
 /atom/movable/lighting_object/update()
 	. = ..()
-	if(islist(color) && length(color) == 20)
-		var/list/new_color = color.Copy()
-		new_color[17] = 1
-		new_color[18] = 1
-		new_color[19] = 1
-		new_color[20] = 1
-		color = new_color
+	if(islist(color))
+		var/list/old_color = color
+		if(length(old_color) == 20)
+			var/list/new_color = old_color.Copy()
+			new_color[17] = 1
+			new_color[18] = 1
+			new_color[19] = 1
+			new_color[20] = 1
+			color = new_color
