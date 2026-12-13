@@ -14,7 +14,7 @@
 /datum/interaction/lewd/portal/fuck_urethra
 	additional_details = list(INTERACTION_FILLS_CONTAINERS)
 
-/datum/interaction/lewd/portal/vagival_ride
+/datum/interaction/lewd/portal/vaginal_ride
 	additional_details = list(INTERACTION_FILLS_CONTAINERS)
 
 /datum/interaction/lewd/portal/anal_ride
