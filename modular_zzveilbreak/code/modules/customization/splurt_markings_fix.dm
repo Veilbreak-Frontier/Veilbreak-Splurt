@@ -117,3 +117,60 @@
 
 /datum/body_marking/tertiary/splurt/toeclaws
 	icon = 'modular_zzplurt/icons/mob/sprite_accessories/markings_primary.dmi'
+
+
+// Splurt horn, snout, and taur sprite fixes
+/datum/sprite_accessory/horns/splurt/sylveon
+	icon_state = "sylveon_bow"
+
+/datum/sprite_accessory/horns/splurt_big
+	relevent_layers = list(BODY_BEHIND_LAYER, BODY_ADJ_LAYER, BODY_FRONT_LAYER)
+
+/datum/sprite_accessory/snouts/splurt/deer
+	icon_state = "deer"
+
+/datum/sprite_accessory/taur/synthliz/deer
+	icon = 'modular_skyrat/master_files/icons/mob/sprite_accessory/taur.dmi'
+
+/datum/sprite_accessory/snouts/splurt/easterndragon
+	icon = 'modular_zubbers/icons/customization/snouts.dmi'
+
+/datum/sprite_accessory/snouts/splurt/easterndragon/alt
+	icon = 'modular_zzplurt/icons/mob/sprite_accessories/mam_snouts.dmi'
+
+/datum/sprite_accessory/snouts/splurt/easterndragon/alt2
+	icon = 'modular_zzplurt/icons/mob/sprite_accessories/mam_snouts.dmi'
+
+/datum/sprite_accessory/snouts/splurt/feasterndragon
+	icon = 'modular_zubbers/icons/customization/snouts.dmi'
+
+// Splurt body markings whose affected_bodyparts claimed limbs missing from their .dmi
+/datum/body_marking/other/splurt/shrike
+	affected_bodyparts = ARM_LEFT
+
+/datum/body_marking/secondary/splurt/abs_arms
+	affected_bodyparts = CHEST | LEG_LEFT | LEG_RIGHT
+
+/datum/body_marking/tertiary/splurt/deoxys
+	affected_bodyparts = CHEST | HEAD | LEG_LEFT | ARM_RIGHT | LEG_RIGHT
+
+/datum/body_marking/tertiary/splurt/floof
+	affected_bodyparts = CHEST
+
+/datum/body_marking/tertiary/splurt/gloss
+	affected_bodyparts = CHEST | HEAD | ARM_LEFT | LEG_LEFT | ARM_RIGHT | LEG_RIGHT
+
+/datum/body_marking/tertiary/splurt/owlbarn
+	affected_bodyparts = HEAD
+
+/datum/body_marking/tertiary/splurt/owlhorned
+	affected_bodyparts = HEAD
+
+/datum/body_marking/tertiary/splurt/pilot
+	affected_bodyparts = HEAD
+
+/datum/body_marking/tertiary/splurt/pilot_jaw
+	affected_bodyparts = HEAD
+
+/datum/body_marking/tertiary/splurt/raccalt
+	affected_bodyparts = CHEST | HEAD | LEG_LEFT | LEG_RIGHT
