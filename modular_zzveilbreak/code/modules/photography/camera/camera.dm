@@ -249,67 +249,37 @@
 
 	return res
 
-/proc/build_recursive_flattened_icon(atom/A, list/passed_color)
-	if(!A || !A.icon)
+/proc/build_recursive_flattened_icon(atom/A)
+	if(!A)
 		return null
-	var/icon/base = icon(A.icon, A.icon_state, A.dir, 1, 0)
-	var/list/working_color = passed_color
+	var/icon/base = getFlatIcon(A, no_anim = TRUE)
+	if(!base)
+		base = icon('icons/blanks/32x32.dmi', "nothing")
 
-	if(!working_color && A.color && A.color != "#ffffff")
-		working_color = islist(A.color) ? A.color : list(A.color)
-
-	if(!working_color && A.atom_colours)
-		for(var/i in A.atom_colours.len to 1 step -1)
-			var/list/color_data = A.atom_colours[i]
-			if(color_data && color_data[1])
-				working_color = islist(color_data[1]) ? color_data[1] : list(color_data[1])
-				break
-
-	if(working_color)
-		if(length(working_color) >= 20)
-			base.MapColors(arglist(working_color))
-		else
-			for(var/c_val in working_color)
-				base.Blend(c_val, ICON_MULTIPLY)
-
-	if(length(A.overlays))
-		for(var/overlay in A.overlays)
-			var/icon/ov
-			if(istype(overlay, /image))
-				var/image/I = overlay
-				if(I.plane == LIGHTING_PLANE || I.plane == ABOVE_LIGHTING_PLANE || I.plane == EMISSIVE_PLANE)
-					continue
-				ov = icon(I.icon || A.icon, I.icon_state, I.dir || A.dir, 1, 0)
-				if(I.color && I.color != "#ffffff")
-					ov.Blend(I.color, ICON_MULTIPLY)
-			else if(isappearance(overlay))
-				var/mutable_appearance/MA = overlay
-				if(MA.plane == LIGHTING_PLANE || MA.plane == ABOVE_LIGHTING_PLANE || MA.plane == EMISSIVE_PLANE)
-					continue
-				ov = icon(MA.icon || A.icon, MA.icon_state, MA.dir || A.dir, 1, 0)
-				if(MA.color && MA.color != "#ffffff")
-					ov.Blend(MA.color, ICON_MULTIPLY)
-
-			if(ov)
-				if(working_color)
-					if(length(working_color) >= 20)
-						ov.MapColors(arglist(working_color))
-					else
-						for(var/cv in working_color)
-							ov.Blend(cv, ICON_MULTIPLY)
-				base.Blend(ov, ICON_OVERLAY)
-
-	if(ismovable(A))
+	var/list/vc
+	if(isturf(A))
+		var/turf/T = A
+		vc = T.vis_contents
+	else if(ismovable(A))
 		var/atom/movable/AM = A
-		for(var/atom/V in AM.vis_contents)
-			if(V.plane == LIGHTING_PLANE || V.plane == ABOVE_LIGHTING_PLANE || V.plane == EMISSIVE_PLANE)
-				continue
-			var/icon/vic = build_recursive_flattened_icon(V, working_color)
-			if(vic)
-				base.Blend(vic, ICON_OVERLAY, V.pixel_x + V.pixel_w, V.pixel_y + V.pixel_z)
+		vc = AM.vis_contents
 
-	if(A.alpha < 255)
-		base.MapColors(1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,A.alpha/255, 0,0,0,0)
+	for(var/atom/V in vc)
+		if(istype(V, /atom/movable/lighting_object))
+			continue
+		if(V.plane == LIGHTING_PLANE || V.plane == ABOVE_LIGHTING_PLANE || V.plane == EMISSIVE_PLANE)
+			continue
+		if(V.invisibility)
+			continue
+		var/icon/vic = build_recursive_flattened_icon(V)
+		if(vic)
+			var/ox = 1
+			var/oy = 1
+			if(ismovable(V))
+				var/atom/movable/VM = V
+				ox += VM.pixel_x + VM.pixel_w
+				oy += VM.pixel_y + VM.pixel_z
+			base.Blend(vic, blendMode2iconMode(V.blend_mode), ox, oy)
 
 	return base
 
