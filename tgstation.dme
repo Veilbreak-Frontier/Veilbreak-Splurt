@@ -11599,7 +11599,7 @@
 #include "modular_zzveilbreak\code\__DEFINES\veilbreak_antagonists.dm"
 #include "modular_zzveilbreak\code\__DEFINES\map_mode.dm"
 #include "modular_zzveilbreak\code\__DEFINES\xenobiology.dm"
-#include "modular_zzveilbreak\code\__HELPERS\icons.dm"
+#include "modular_zzveilbreak\code\modules\lighting\lighting_object.dm"
 #include "modular_zzveilbreak\code\_onclick\hud\rendering\plane_master_group_popup.dm"
 #include "modular_zzveilbreak\code\_onclick\hud\rendering\plane_masters\parallax_white_popup.dm"
 #include "modular_zzveilbreak\code\client\click.dm"
