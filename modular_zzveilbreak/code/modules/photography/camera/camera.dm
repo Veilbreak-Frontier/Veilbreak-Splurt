@@ -256,7 +256,10 @@
 	if(!base)
 		base = icon('icons/blanks/32x32.dmi', "nothing")
 	else if(ismob(A))
-		// Restore solid alpha on mob bodyparts where software ICON_OVERLAY over transparent base lowered pixel alpha
+		// Slimepeople and multi-layer species use KEEP_TOGETHER with sub-255 bodypart overlays; boost non-zero alpha so outlines and jelly colors match in-world crispness
+		base.MapColors(1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,3, 0,0,0,0)
+	else if(A.alpha >= 255 && A.blend_mode == BLEND_DEFAULT)
+		// Restore full opacity on opaque sprites where software ICON_OVERLAY diluted alpha, while leaving translucent atoms (alpha < 255) intact
 		base.MapColors(1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,2, 0,0,0,0)
 
 	var/list/vc
