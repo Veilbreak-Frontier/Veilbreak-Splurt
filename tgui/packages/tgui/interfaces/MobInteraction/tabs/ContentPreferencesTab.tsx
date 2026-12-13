@@ -32,6 +32,7 @@ type ContentPrefsInfo = {
   custom_genital_fluids_pref: boolean;
   cumflation_pref: boolean;
   cumflates_partners_pref: boolean;
+  cum_dripping_pref: boolean;
   knotting_pref: boolean;
   knots_partners_pref: boolean;
   smothering_pref: boolean;
@@ -78,6 +79,7 @@ export const ContentPreferencesTab = ({
     custom_genital_fluids_pref,
     cumflation_pref,
     cumflates_partners_pref,
+    cum_dripping_pref,
     knotting_pref,
     knots_partners_pref,
     smothering_pref,
@@ -236,6 +238,12 @@ export const ContentPreferencesTab = ({
             cumflates_partners_pref,
             'Cumflates Partners',
             'Your character cumflates partners.',
+          )}
+          {renderToggle(
+            'cum_dripping_pref',
+            cum_dripping_pref,
+            'Cum Dripping',
+            'Allow excess semen (>10u) from another character to drip onto the floor.',
           )}
           {renderToggle(
             'knotting_pref',
