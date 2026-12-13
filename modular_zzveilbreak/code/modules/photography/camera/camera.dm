@@ -255,6 +255,9 @@
 	var/icon/base = getFlatIcon(A, no_anim = TRUE)
 	if(!base)
 		base = icon('icons/blanks/32x32.dmi', "nothing")
+	else if(ismob(A))
+		// Restore solid alpha on mob bodyparts where software ICON_OVERLAY over transparent base lowered pixel alpha
+		base.MapColors(1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,2, 0,0,0,0)
 
 	var/list/vc
 	if(isturf(A))
