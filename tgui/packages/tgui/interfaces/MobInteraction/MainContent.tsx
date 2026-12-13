@@ -1,4 +1,7 @@
 import { useState } from 'react';
+// VEILBREAK EDIT ADDITION BEGIN - Interaction subtle ping toggle
+import { useBackend } from '../../backend';
+// VEILBREAK EDIT ADDITION END
 import {
   Button,
   Icon,
@@ -17,6 +20,10 @@ import {
 } from './tabs';
 
 export const MainContent = () => {
+  // VEILBREAK EDIT ADDITION BEGIN - Interaction subtle ping toggle
+  const { act, data } = useBackend<{ interaction_subtle_sound?: boolean }>();
+  const pingEnabled = !!data.interaction_subtle_sound;
+  // VEILBREAK EDIT ADDITION END
   const [searchText, setSearchText] = useState('');
   const [tabIndex, setTabIndex] = useState(0);
   const [inFavorites, setInFavorites] = useState(false);
@@ -78,16 +85,34 @@ export const MainContent = () => {
               />
             </Stack.Item>
             {tabIndex === 0 && (
-              <Stack.Item>
-                <Button
-                  icon={showCategories ? 'folder' : 'list'}
-                  color="green"
-                  tooltip={
-                    showCategories ? 'Hide Categories' : 'Show Categories'
-                  }
-                  onClick={() => setShowCategories(!showCategories)}
-                />
-              </Stack.Item>
+              <>
+                {/* VEILBREAK EDIT ADDITION BEGIN - Interaction subtle ping toggle */}
+                <Stack.Item>
+                  <Button
+                    icon={pingEnabled ? 'volume-up' : 'volume-off'}
+                    color={pingEnabled ? 'green' : 'red'}
+                    tooltip={
+                      pingEnabled
+                        ? 'Mute Interaction Ping'
+                        : 'Unmute Interaction Ping'
+                    }
+                    onClick={() =>
+                      act('pref', { pref: 'interaction_subtle_sound' })
+                    }
+                  />
+                </Stack.Item>
+                {/* VEILBREAK EDIT ADDITION END */}
+                <Stack.Item>
+                  <Button
+                    icon={showCategories ? 'folder' : 'list'}
+                    color="green"
+                    tooltip={
+                      showCategories ? 'Hide Categories' : 'Show Categories'
+                    }
+                    onClick={() => setShowCategories(!showCategories)}
+                  />
+                </Stack.Item>
+              </>
             )}
           </Stack>
         </Stack.Item>
