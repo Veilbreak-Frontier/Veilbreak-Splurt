@@ -91,7 +91,7 @@
 				render_targets, out_pieces, child_bx, child_by, A
 			)
 
-/obj/item/camera/proc/veilbreak_camera_get_icon(list/turfs, turf/center, datum/turf_reservation/clone_area)
+/obj/item/camera/proc/veilbreak_camera_get_icon(list/turfs, turf/center, datum/turf_reservation/clone_area, list/dbg_out = null)
 	var/psize_x = clone_area.width * ICON_SIZE_X
 	var/psize_y = clone_area.height * ICON_SIZE_Y
 	var/xcomp = FLOOR(psize_x / 2, 1) - 15
@@ -121,7 +121,7 @@
 			if(T.loc?.icon_state)
 				veilbreak_collect_atom_pieces(T.loc, center.x, center.y, xcomp, ycomp, see_ghosts, render_targets, pieces)
 			for(var/atom/movable/content_atom as anything in T)
-				veilbreak_collect_atom_pieces(content_atom, center.x, center.y, xcomp, ycomp, see_ghosts, render_targets, pieces)
+				veilbreak_collect_atom_pieces(content_atom, center.x, center.y, xcomp, ycomp, see_ghosts, render_targets, pieces, null, null, null, dbg_out)
 			CHECK_TICK
 
 		var/list/sorted = veilbreak_sort_pieces(pieces)
