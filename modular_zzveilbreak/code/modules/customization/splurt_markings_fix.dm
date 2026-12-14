@@ -173,7 +173,7 @@
 /datum/body_marking/tertiary/splurt/raccalt
 	affected_bodyparts = CHEST | HEAD | LEG_LEFT | LEG_RIGHT
 
-// ALL 14 SPLURT HORNS: mutant_bodyparts.dmi & 64x32_mutant_bodyparts.dmi use m_horns_* prefix and EXTERNAL_* layers
+// ALL 14 SPLURT HORNS: build_icon_state() automatically prepends "m_horns_" and appends "_[EXTERNAL_*]"
 /datum/sprite_accessory/horns/splurt
 	relevent_layers = list(EXTERNAL_BEHIND, EXTERNAL_ADJACENT, EXTERNAL_FRONT)
 
@@ -181,59 +181,64 @@
 	relevent_layers = list(EXTERNAL_BEHIND, EXTERNAL_ADJACENT, EXTERNAL_FRONT)
 
 /datum/sprite_accessory/horns/splurt_big/sloogbobbers
-	icon_state = "m_horns_sloogbobbers"
+	icon_state = "sloogbobbers"
 
 /datum/sprite_accessory/horns/splurt/demon
-	icon_state = "m_horns_demon"
+	icon_state = "demon"
 
 /datum/sprite_accessory/horns/splurt/sylveon
-	icon_state = "m_horns_sylveon_bow"
+	icon_state = "sylveon_bow"
 
 /datum/sprite_accessory/horns/splurt/albedo
-	icon_state = "m_horns_albedo"
+	icon_state = "albedo"
 
 /datum/sprite_accessory/horns/splurt/dragonlong
-	icon_state = "m_horns_dragonlong"
+	icon_state = "dragonlong"
 
 /datum/sprite_accessory/horns/splurt/alienbobbers
-	icon_state = "m_horns_alienbobbers"
+	icon_state = "alienbobbers"
 
 /datum/sprite_accessory/horns/splurt/crippledbull
-	icon_state = "m_horns_crippledbull"
+	icon_state = "crippledbull"
 
 /datum/sprite_accessory/horns/splurt/hollowpoint
-	icon_state = "m_horns_hollowpoint"
+	icon_state = "hollowpoint"
 
 /datum/sprite_accessory/horns/splurt/ticketrack
-	icon_state = "m_horns_ticketrack"
+	icon_state = "ticketrack"
 
 /datum/sprite_accessory/horns/splurt/hopefulhorns
-	icon_state = "m_horns_hopefulhorns"
+	icon_state = "hopefulhorns"
 
 /datum/sprite_accessory/horns/splurt/analyticalantlers
-	icon_state = "m_horns_analyticalantlers"
+	icon_state = "analyticalantlers"
 
 /datum/sprite_accessory/horns/splurt/spidersspikes
-	icon_state = "m_horns_spidersspikes"
+	icon_state = "spidersspikes"
 
 /datum/sprite_accessory/horns/splurt/broadcurls
-	icon_state = "m_horns_broadcurls"
+	icon_state = "broadcurls"
 
 /datum/sprite_accessory/horns/splurt/halo
-	icon_state = "m_horns_halo"
+	icon_state = "halo"
 
-// SPLURT COBRA FRILLS: mutant_bodyparts.dmi uses m_frills_* prefix and EXTERNAL_* layers
+// SPLURT COBRA FRILLS: build_icon_state() automatically prepends "m_frills_" and appends "_[EXTERNAL_*]"
 /datum/sprite_accessory/frills/splurt
 	relevent_layers = list(EXTERNAL_BEHIND, EXTERNAL_ADJACENT, EXTERNAL_FRONT)
 
 /datum/sprite_accessory/frills/splurt/cobrahood
-	icon_state = "m_frills_cobrahood"
+	icon_state = "cobrahood"
 
 /datum/sprite_accessory/frills/splurt/cobraslim
-	icon_state = "m_frills_cobraslim"
+	icon_state = "cobraslim"
 
 /datum/sprite_accessory/frills/splurt/cobrahood_alt
-	icon_state = "m_frills_cobrahood_alt"
+	icon_state = "cobrahood_alt"
+
+// Sylveon (Splurt) wings use m_wings_sylveon_bow_* states in wings.dmi
+/datum/sprite_accessory/wings/splurt/sylveon
+	icon_state = "sylveon_bow"
+	color_src = USE_MATRIXED_COLORS
 
 // Splurt snout & taur sprite fixes
 /datum/sprite_accessory/snouts/splurt/deer
@@ -253,8 +258,3 @@
 
 /datum/sprite_accessory/snouts/splurt/feasterndragon
 	icon = 'modular_zubbers/icons/customization/snouts.dmi'
-
-// Sylveon (Splurt) wings use m_wings_sylveon_bow_* states in wings.dmi
-/datum/sprite_accessory/wings/splurt/sylveon
-	icon_state = "sylveon_bow"
-	color_src = USE_MATRIXED_COLORS
