@@ -27,7 +27,7 @@
 	veilbreak_collect_appearance_pieces(
 		root_app, pivot_x, pivot_y, 0, eff_plane, eff_layer,
 		curdir, curicon, curstate, BLEND_DEFAULT, null, 255, null,
-		render_targets, visited_targets, local_pieces, TRUE, escaped_pieces
+		render_targets, visited_targets, local_pieces, TRUE, escaped_pieces, TRUE
 	)
 	for(var/datum/veilbreak_render_piece/ep as anything in escaped_pieces)
 		ep.x += base_x - (pivot_x - 1)
@@ -72,13 +72,15 @@
 
 	var/datum/veilbreak_render_piece/piece = new()
 	piece.icon_obj = group_img
-	piece.plane = veilbreak_true_plane(eff_plane)
+	var/kt_true_plane = veilbreak_true_plane(eff_plane)
+	var/kt_is_emissive = (kt_true_plane == EMISSIVE_PLANE)
+	piece.plane = kt_is_emissive ? ABOVE_LIGHTING_PLANE : kt_true_plane
 	piece.layer = eff_layer
 	piece.sort_y = eff_sort_y
 	piece.blend_mode = curblend
 	piece.x = pos[1]
 	piece.y = pos[2]
-	piece.unlit = (piece.plane == ABOVE_LIGHTING_PLANE)
+	piece.unlit = (kt_is_emissive || kt_true_plane == ABOVE_LIGHTING_PLANE)
 	out_pieces += piece
 
 /proc/veilbreak_collect_appearance_pieces(
@@ -99,7 +101,8 @@
 	list/visited_targets,
 	list/out_pieces,
 	inside_keep_together = FALSE,
-	list/escaped_pieces = null
+	list/escaped_pieces = null,
+	is_kt_root = FALSE
 )
 	if(!appearance || appearance.alpha <= 0)
 		return
@@ -146,7 +149,7 @@
 		return
 	if(!is_emissive && veilbreak_is_ignored_plane(eff_plane))
 		return
-	if(inside_keep_together && escaped_pieces && ((appearance.appearance_flags & KEEP_APART) || is_emissive || true_plane != veilbreak_true_plane(parent_plane)))
+	if(!is_kt_root && inside_keep_together && escaped_pieces && ((appearance.appearance_flags & KEEP_APART) || is_emissive || true_plane != veilbreak_true_plane(parent_plane)))
 		veilbreak_collect_appearance_pieces(
 			appearance, base_x, base_y, sort_y, parent_plane, parent_layer,
 			defdir, deficon, defstate, defblend, parentcolor, parent_alpha, parent_transform,
