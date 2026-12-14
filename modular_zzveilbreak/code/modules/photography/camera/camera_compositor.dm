@@ -1,76 +1,85 @@
 // Plane- and layer-accurate compositor for BYOND 516 photography.
 
-/proc/veilbreak_is_ignored_plane(plane_val)
-	switch(plane_val)
-		if(
-			EMISSIVE_PLANE,
-			LIGHTING_PLANE,
-			RENDER_PLANE_TURF_LIGHTING,
-			RENDER_PLANE_EMISSIVE,
-			RENDER_PLANE_EMISSIVE_BLOOM_MASK,
-			RENDER_PLANE_EMISSIVE_BLOOM,
-			RENDER_PLANE_SPECULAR_MASK,
-			RENDER_PLANE_O_LIGHTING,
-			RENDER_PLANE_LIGHTING,
-			RENDER_PLANE_LIGHT_MASK,
-			RENDER_PLANE_SPECULAR,
-			ABOVE_LIGHTING_PLANE,
-			WEATHER_GLOW_PLANE,
-			PIPECRAWL_IMAGES_PLANE,
-			CAMERA_STATIC_PLANE,
-			FULLSCREEN_PLANE,
-			RUNECHAT_PLANE,
-			BALLOON_CHAT_PLANE,
-			HUD_PLANE,
-			ABOVE_HUD_PLANE,
-			SPLASHSCREEN_PLANE,
-			RENDER_PLANE_GAME,
-			RENDER_PLANE_GAME_MASKED,
-			RENDER_PLANE_GAME_UNMASKED,
-			RENDER_PLANE_NON_GAME,
-			ESCAPE_MENU_PLANE,
-			RENDER_PLANE_MASTER
-		)
-			return TRUE
-	return FALSE
+/proc/veilbreak_flatten_keep_together(
+	image/root_app,
+	base_x,
+	base_y,
+	sort_y,
+	eff_plane,
+	eff_layer,
+	eff_sort_y,
+	curdir,
+	curicon,
+	curstate,
+	curblend,
+	eff_color,
+	eff_alpha,
+	matrix/eff_transform,
+	list/render_targets,
+	list/visited_targets,
+	list/out_pieces
+)
+	var/list/local_pieces = list()
+	var/list/escaped_pieces = list()
+	var/pivot_x = 49
+	var/pivot_y = 49
 
-/datum/veilbreak_render_piece
-	var/icon/icon_obj
-	var/plane = GAME_PLANE
-	var/layer = OBJ_LAYER
-	var/sort_y = 0
-	var/blend_mode = BLEND_DEFAULT
-	var/x = 1
-	var/y = 1
+	veilbreak_collect_appearance_pieces(
+		root_app, pivot_x, pivot_y, 0, eff_plane, eff_layer,
+		curdir, curicon, curstate, BLEND_DEFAULT, null, 255, null,
+		render_targets, visited_targets, local_pieces, TRUE, escaped_pieces
+	)
+	for(var/datum/veilbreak_render_piece/ep as anything in escaped_pieces)
+		ep.x += base_x - (pivot_x - 1)
+		ep.y += base_y - (pivot_y - 1)
+		ep.sort_y = eff_sort_y
+		if(eff_alpha < 255)
+			ep.icon_obj.Blend(rgb(255, 255, 255, eff_alpha), ICON_MULTIPLY)
+		if(eff_transform)
+			var/list/epos = list(ep.x, ep.y)
+			ep.icon_obj = veilbreak_apply_matrix(ep.icon_obj, eff_transform, epos)
+			ep.x = epos[1]
+			ep.y = epos[2]
+		out_pieces += ep
+	if(!length(local_pieces))
+		return
 
-/proc/veilbreak_apply_matrix(icon/img, matrix/M, list/offset_out)
-	if(!img || !M)
-		return img
-	var/datum/decompose_matrix/decompose = M.decompose()
-	if(decompose.scale_x != 1 || decompose.scale_y != 1)
-		var/pre_w = img.Width()
-		var/pre_h = img.Height()
-		img.Scale(max(1, round(pre_w * abs(decompose.scale_x))), max(1, round(pre_h * abs(decompose.scale_y))))
-		if(decompose.scale_x < 0)
-			img.Flip(EAST)
-		if(decompose.scale_y < 0)
-			img.Flip(NORTH)
-		offset_out[1] -= FLOOR((img.Width() - pre_w) / 2, 1)
-		offset_out[2] -= FLOOR((img.Height() - pre_h) / 2, 1)
-	if(decompose.rotation != 0)
-		var/sq = max(img.Width(), img.Height(), 64)
-		var/pad_x = FLOOR((sq - img.Width()) / 2, 1)
-		var/pad_y = FLOOR((sq - img.Height()) / 2, 1)
-		var/icon/rot_canvas = icon('icons/blanks/96x96.dmi', "nothing")
-		rot_canvas.Scale(sq, sq)
-		rot_canvas.Blend(img, ICON_OVERLAY, 1 + pad_x, 1 + pad_y)
-		rot_canvas.Turn(decompose.rotation)
-		offset_out[1] -= pad_x
-		offset_out[2] -= pad_y
-		img = rot_canvas
-	offset_out[1] += decompose.shift_x
-	offset_out[2] += decompose.shift_y
-	return img
+	local_pieces = veilbreak_sort_pieces(local_pieces)
+	var/icon/group_img = icon('icons/blanks/96x96.dmi', "nothing")
+	group_img.Scale(128, 128)
+	for(var/datum/veilbreak_render_piece/lp as anything in local_pieces)
+		if(lp.blend_mode == BLEND_INSET_OVERLAY)
+			var/icon/alpha_mask = icon(group_img)
+			alpha_mask.MapColors(0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,1, 1,1,1,0)
+			var/icon/inset_img = icon(lp.icon_obj)
+			inset_img.Blend(alpha_mask, ICON_MULTIPLY, 2 - lp.x, 2 - lp.y)
+			group_img.Blend(inset_img, ICON_OVERLAY, lp.x, lp.y)
+		else
+			group_img.Blend(lp.icon_obj, blendMode2iconMode(lp.blend_mode), lp.x, lp.y)
+	QDEL_LIST(local_pieces)
+
+	if(eff_alpha < 255)
+		group_img.Blend(rgb(255, 255, 255, eff_alpha), ICON_MULTIPLY)
+	if(eff_color)
+		if(islist(eff_color))
+			group_img.MapColors(arglist(eff_color))
+		else
+			group_img.Blend(eff_color, ICON_MULTIPLY)
+
+	var/list/pos = list(base_x - (pivot_x - 1), base_y - (pivot_y - 1))
+	if(eff_transform)
+		group_img = veilbreak_apply_matrix(group_img, eff_transform, pos)
+
+	var/datum/veilbreak_render_piece/piece = new()
+	piece.icon_obj = group_img
+	piece.plane = veilbreak_true_plane(eff_plane)
+	piece.layer = eff_layer
+	piece.sort_y = eff_sort_y
+	piece.blend_mode = curblend
+	piece.x = pos[1]
+	piece.y = pos[2]
+	piece.unlit = (piece.plane == ABOVE_LIGHTING_PLANE)
+	out_pieces += piece
 
 /proc/veilbreak_collect_appearance_pieces(
 	image/appearance,
@@ -86,11 +95,44 @@
 	parentcolor,
 	parent_alpha,
 	matrix/parent_transform,
-	list/out_pieces
+	list/render_targets,
+	list/visited_targets,
+	list/out_pieces,
+	inside_keep_together = FALSE,
+	list/escaped_pieces = null
 )
 	if(!appearance || appearance.alpha <= 0)
 		return
-	if(appearance.render_target && !appearance.render_source)
+	if(!appearance.render_source && appearance.render_target && copytext(appearance.render_target, 1, 2) == "*" && !(appearance.render_target in visited_targets))
+		return
+
+	if(appearance.render_source)
+		if(appearance.render_source in visited_targets)
+			return
+		var/target_ref = render_targets?[appearance.render_source]
+		if(!target_ref)
+			return
+		var/list/next_visited = visited_targets ? visited_targets.Copy() : list()
+		next_visited += appearance.render_source
+		var/rs_plane = (appearance.plane == FLOAT_PLANE) ? parent_plane : appearance.plane
+		var/rs_layer = (appearance.layer == FLOAT_LAYER) ? parent_layer : appearance.layer
+		var/rs_alpha = round((appearance.alpha * parent_alpha) / 255)
+		var/rs_x = base_x + appearance.pixel_x + appearance.pixel_w
+		var/rs_y = base_y + appearance.pixel_y + appearance.pixel_z
+		if(isatom(target_ref))
+			var/atom/TA = target_ref
+			veilbreak_collect_appearance_pieces(
+				TA, rs_x, rs_y, sort_y, rs_plane, rs_layer, TA.dir, TA.icon, TA.icon_state,
+				appearance.blend_mode, appearance.color || parentcolor, rs_alpha,
+				appearance.transform || parent_transform, render_targets, next_visited, out_pieces, inside_keep_together
+			)
+		else
+			var/image/TI = target_ref
+			veilbreak_collect_appearance_pieces(
+				image(TI), rs_x, rs_y, sort_y, rs_plane, rs_layer, defdir, deficon, defstate,
+				appearance.blend_mode, appearance.color || parentcolor, rs_alpha,
+				appearance.transform || parent_transform, render_targets, next_visited, out_pieces, inside_keep_together
+			)
 		return
 
 	var/eff_alpha = round((appearance.alpha * parent_alpha) / 255)
@@ -98,27 +140,42 @@
 		return
 
 	var/eff_plane = (appearance.plane == FLOAT_PLANE) ? parent_plane : appearance.plane
-	if(veilbreak_is_ignored_plane(eff_plane))
+	var/true_plane = veilbreak_true_plane(eff_plane)
+	var/is_emissive = (true_plane == EMISSIVE_PLANE)
+	if(is_emissive && veilbreak_is_emissive_blocker(appearance.color))
+		return
+	if(!is_emissive && veilbreak_is_ignored_plane(eff_plane))
+		return
+	if(inside_keep_together && escaped_pieces && ((appearance.appearance_flags & KEEP_APART) || is_emissive || true_plane != veilbreak_true_plane(parent_plane)))
+		veilbreak_collect_appearance_pieces(
+			appearance, base_x, base_y, sort_y, parent_plane, parent_layer,
+			defdir, deficon, defstate, defblend, parentcolor, parent_alpha, parent_transform,
+			render_targets, visited_targets, escaped_pieces, FALSE, null
+		)
 		return
 
 	var/eff_layer = appearance.layer
 	if(eff_layer < 0)
 		if(eff_layer <= -1000)
 			return
-		eff_layer = parent_layer + eff_layer / 1000
+		var/anchor_layer = FLOOR(parent_layer, 0.01)
+		eff_layer = anchor_layer - 0.059 + (clamp(40 + eff_layer, 0, 40) / 40) * 0.058
 	else if(eff_layer == FLOAT_LAYER)
 		eff_layer = parent_layer
-	if((eff_layer >= TOPDOWN_LAYER && eff_layer < EFFECTS_LAYER) || eff_layer > TOPDOWN_LAYER + EFFECTS_LAYER)
-		eff_layer -= TOPDOWN_LAYER
+
+	var/eff_sort_y = sort_y
+	if(veilbreak_is_flat_plane(true_plane))
+		eff_sort_y = 0
+		if(IS_TOPDOWN_PLANE(eff_plane) && eff_layer >= TOPDOWN_LAYER && eff_layer < BACKGROUND_LAYER)
+			eff_layer -= TOPDOWN_LAYER
 
 	var/curdir = (!appearance.dir || appearance.dir == SOUTH) ? (defdir || SOUTH) : appearance.dir
 	var/curicon = appearance.icon || deficon
-	var/curstate = appearance.icon_state || defstate
+	var/curstate = isnull(appearance.icon_state) ? defstate : appearance.icon_state
 	var/curblend = (appearance.blend_mode == BLEND_DEFAULT) ? (defblend || BLEND_DEFAULT) : appearance.blend_mode
 
 	var/eff_color = appearance.color
-	if(parentcolor && !(appearance.appearance_flags & RESET_COLOR) && !eff_color)
-		eff_color = parentcolor
+	var/inherited_color = (parentcolor && !(appearance.appearance_flags & RESET_COLOR)) ? parentcolor : null
 
 	var/dx = appearance.pixel_x + appearance.pixel_w
 	var/dy = appearance.pixel_y + appearance.pixel_z
@@ -140,16 +197,26 @@
 	var/cur_x = base_x + dx
 	var/cur_y = base_y + dy
 
+	if(!inside_keep_together && (appearance.appearance_flags & KEEP_TOGETHER))
+		var/kt_color = eff_color || inherited_color
+		veilbreak_flatten_keep_together(
+			appearance, cur_x, cur_y, sort_y, eff_plane, eff_layer, eff_sort_y,
+			curdir, curicon, curstate, curblend, kt_color, eff_alpha, eff_transform,
+			render_targets, visited_targets, out_pieces
+		)
+		return
+
 	for(var/u in appearance.underlays)
 		var/image/U = u
 		if(!U)
 			continue
 		veilbreak_collect_appearance_pieces(
 			image(U), cur_x, cur_y, sort_y, eff_plane, eff_layer - 0.0001,
-			curdir, curicon, curstate, curblend, eff_color, eff_alpha, eff_transform, out_pieces
+			curdir, curicon, curstate, curblend, (eff_color || inherited_color), eff_alpha, eff_transform,
+			render_targets, visited_targets, out_pieces, inside_keep_together, escaped_pieces
 		)
 
-	if(curicon && (isicon(curicon) || (istext(curicon) && fexists(curicon))))
+	if(curicon && (isicon(curicon) || (istext(curicon) && fexists(curicon))) && !veilbreak_is_light_overlay_icon(curicon))
 		var/use_state = curstate
 		var/valid = TRUE
 		if(!icon_exists(curicon, use_state))
@@ -165,17 +232,24 @@
 			if(base_img)
 				if(eff_alpha < 255)
 					base_img.Blend(rgb(255, 255, 255, eff_alpha), ICON_MULTIPLY)
-				if(eff_color)
-					if(islist(eff_color))
-						var/icon/alpha_keep = null
-						if(length(eff_color) >= 20 && (eff_color[17] || eff_color[18] || eff_color[19] || eff_color[20]))
-							alpha_keep = icon(base_img)
-							alpha_keep.MapColors(0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,1, 1,1,1,0)
-						base_img.MapColors(arglist(eff_color))
-						if(alpha_keep)
-							base_img.Blend(alpha_keep, ICON_MULTIPLY)
-					else
-						base_img.Blend(eff_color, ICON_MULTIPLY)
+				if(is_emissive && islist(eff_color) && length(eff_color) >= 18)
+					var/em_alpha = clamp(round(max(eff_color[17], eff_color[18]) * 255), 0, 255)
+					if(em_alpha < 255)
+						base_img.Blend(rgb(255, 255, 255, em_alpha), ICON_MULTIPLY)
+				else if(!is_emissive)
+					for(var/c_step in list(eff_color, inherited_color))
+						if(!c_step)
+							continue
+						if(islist(c_step))
+							var/icon/alpha_keep = null
+							if(length(c_step) >= 20 && (c_step[17] || c_step[18] || c_step[19] || c_step[20]))
+								alpha_keep = icon(base_img)
+								alpha_keep.MapColors(0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,1, 1,1,1,0)
+							base_img.MapColors(arglist(c_step))
+							if(alpha_keep)
+								base_img.Blend(alpha_keep, ICON_MULTIPLY)
+						else
+							base_img.Blend(c_step, ICON_MULTIPLY)
 
 				var/list/pos = list(
 					cur_x - FLOOR((base_img.Width() - ICON_SIZE_X) / 2, 1),
@@ -186,12 +260,13 @@
 
 				var/datum/veilbreak_render_piece/piece = new()
 				piece.icon_obj = base_img
-				piece.plane = eff_plane
+				piece.plane = is_emissive ? ABOVE_LIGHTING_PLANE : true_plane
 				piece.layer = eff_layer
-				piece.sort_y = sort_y
+				piece.sort_y = eff_sort_y
 				piece.blend_mode = curblend
 				piece.x = pos[1]
 				piece.y = pos[2]
+				piece.unlit = (is_emissive || true_plane == ABOVE_LIGHTING_PLANE)
 				out_pieces += piece
 
 	for(var/o in appearance.overlays)
@@ -200,119 +275,6 @@
 			continue
 		veilbreak_collect_appearance_pieces(
 			image(O), cur_x, cur_y, sort_y, eff_plane, eff_layer + 0.0001,
-			curdir, curicon, curstate, curblend, eff_color, eff_alpha, eff_transform, out_pieces
+			curdir, curicon, curstate, curblend, (eff_color || inherited_color), eff_alpha, eff_transform,
+			render_targets, visited_targets, out_pieces, inside_keep_together, escaped_pieces
 		)
-
-/proc/veilbreak_collect_atom_pieces(atom/A, center_x, center_y, xcomp, ycomp, see_ghosts, list/out_pieces)
-	if(!A || istype(A, /atom/movable/lighting_object) || istype(A, /obj/effect/abstract))
-		return
-	if(veilbreak_is_ignored_plane(A.plane))
-		return
-	if(A.invisibility && !(see_ghosts && (isobserver(A) || HAS_TRAIT(A, TRAIT_INVISIBLE_TO_CAMERA))))
-		return
-
-	var/bx = (A.x - center_x) * ICON_SIZE_X + xcomp
-	var/by = (A.y - center_y) * ICON_SIZE_Y + ycomp
-	if(ismovable(A))
-		var/atom/movable/AM = A
-		bx += AM.step_x
-		by += AM.step_y
-
-	var/sy = (A.y * ICON_SIZE_Y) + A.pixel_y + A.pixel_z
-
-	veilbreak_collect_appearance_pieces(
-		A, bx, by, sy, A.plane, A.layer, A.dir, A.icon, A.icon_state, A.blend_mode, null, 255, null, out_pieces
-	)
-
-	var/list/vc = isturf(A) ? A:vis_contents : (ismovable(A) ? A:vis_contents : null)
-	for(var/atom/V in vc)
-		if(!V || istype(V, /atom/movable/lighting_object) || istype(V, /obj/effect/abstract))
-			continue
-		if(veilbreak_is_ignored_plane(V.plane))
-			continue
-		if(V.invisibility)
-			continue
-		var/vx = bx + A.pixel_x + A.pixel_w
-		var/vy = by + A.pixel_y + A.pixel_z
-		var/v_plane = (V.plane == FLOAT_PLANE) ? A.plane : V.plane
-		var/v_layer = (V.layer == FLOAT_LAYER) ? (A.layer + 0.0001) : V.layer
-		var/matrix/v_transform = (V.appearance_flags & RESET_TRANSFORM) ? V.transform : A.transform
-		veilbreak_collect_appearance_pieces(
-			V, vx, vy, sy, v_plane, v_layer, V.dir || A.dir, V.icon, V.icon_state, V.blend_mode, null, A.alpha, v_transform, out_pieces
-		)
-
-/obj/item/camera/proc/veilbreak_camera_get_icon(list/turfs, turf/center, datum/turf_reservation/clone_area)
-	var/psize_x = clone_area.width * ICON_SIZE_X
-	var/psize_y = clone_area.height * ICON_SIZE_Y
-	var/list/pieces = list()
-	var/xcomp = FLOOR(psize_x / 2, 1) - 15
-	var/ycomp = FLOOR(psize_y / 2, 1) - 15
-
-	for(var/t in turfs)
-		var/turf/T = t
-		veilbreak_collect_atom_pieces(T, center.x, center.y, xcomp, ycomp, see_ghosts, pieces)
-		if(T.loc?.icon_state)
-			veilbreak_collect_atom_pieces(T.loc, center.x, center.y, xcomp, ycomp, see_ghosts, pieces)
-		for(var/atom/movable/AM in T)
-			veilbreak_collect_atom_pieces(AM, center.x, center.y, xcomp, ycomp, see_ghosts, pieces)
-		CHECK_TICK
-
-	var/list/sorted = list()
-	var/j
-	for(var/i in 1 to pieces.len)
-		var/datum/veilbreak_render_piece/p = pieces[i]
-		for(j = sorted.len, j > 0, --j)
-			var/datum/veilbreak_render_piece/p2 = sorted[j]
-			if(p2.plane > p.plane)
-				continue
-			if(p2.plane < p.plane)
-				break
-			if(p2.layer > p.layer)
-				continue
-			if(p2.layer < p.layer)
-				break
-			if(p2.sort_y <= p.sort_y)
-				continue
-			break
-		sorted.Insert(j + 1, p)
-		CHECK_TICK
-
-	var/icon/res = icon('icons/blanks/96x96.dmi', "nothing")
-	res.Scale(psize_x, psize_y)
-
-	for(var/datum/veilbreak_render_piece/p as anything in sorted)
-		res.Blend(p.icon_obj, blendMode2iconMode(p.blend_mode), p.x, p.y)
-		CHECK_TICK
-	QDEL_LIST(sorted)
-
-	// Apply per-turf RGB lighting from lighting corners without flattening T.lighting_object's 4x5 matrix
-	for(var/t in turfs)
-		var/turf/T = t
-		if(T.lighting_object)
-			var/list/corners = list(T.lighting_corner_NE, T.lighting_corner_SE, T.lighting_corner_SW, T.lighting_corner_NW)
-			var/r_sum = 0
-			var/g_sum = 0
-			var/b_sum = 0
-			var/count = 0
-			for(var/datum/lighting_corner/C as anything in corners)
-				if(!C)
-					continue
-				r_sum += C.cache_r
-				g_sum += C.cache_g
-				b_sum += C.cache_b
-				count++
-			if(count > 0)
-				var/r_avg = clamp(round((r_sum / count) * 255), 0, 255)
-				var/g_avg = clamp(round((g_sum / count) * 255), 0, 255)
-				var/b_avg = clamp(round((b_sum / count) * 255), 0, 255)
-				if(r_avg < 245 || g_avg < 245 || b_avg < 245)
-					var/icon/shade_icon = icon('icons/effects/alphacolors.dmi', "white")
-					shade_icon.Blend(rgb(r_avg, g_avg, b_avg), ICON_MULTIPLY)
-					var/xo = (T.x - center.x) * ICON_SIZE_X + xcomp
-					var/yo = (T.y - center.y) * ICON_SIZE_Y + ycomp
-					res.Blend(shade_icon, ICON_MULTIPLY, xo, yo)
-
-	if(print_monochrome)
-		res.GrayScale()
-
-	return res

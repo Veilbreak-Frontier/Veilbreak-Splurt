@@ -27,6 +27,27 @@
 	internal_camera.see_ghosts = (locate(/datum/computer_file/program/maintenance/spectre_meter) in computer.stored_files) ? CAMERA_SEE_GHOSTS_BASIC : CAMERA_NO_GHOSTS
 	internal_camera.veilbreak_attempt_picture(target, user)
 
+/obj/item/circuit_component/camera/input_received(datum/port/input/port)
+	var/atom/target = picture_target.value
+	if(!target)
+		var/turf/our_turf = get_location()
+		target = locate(our_turf.x + picture_coord_x.value, our_turf.y + picture_coord_y.value, our_turf.z)
+		if(!target)
+			return
+	camera?.veilbreak_attempt_picture(target)
+
+/obj/item/circuit_component/mod_program/camera/input_received(datum/port/input/port)
+	if(!COMPONENT_TRIGGERED_BY(port, trigger_input))
+		return
+	var/atom/target = picture_target.value
+	if(!target)
+		var/turf/our_turf = get_location()
+		target = locate(our_turf.x, our_turf.y, our_turf.z)
+		if(!target)
+			return
+	var/datum/computer_file/program/maintenance/camera/cam = associated_program
+	cam?.internal_camera?.veilbreak_attempt_picture(target)
+
 /obj/item/camera/proc/veilbreak_attempt_picture(atom/target, mob/user)
 	if(!on)
 		if(user)
@@ -51,17 +72,18 @@
 	var/view_size = user?.client?.view || world.view
 	if(isnull(target_turf))
 		return
-	if(isAI(user))
-		if(!SScameras.is_visible_by_cameras(target_turf))
+	if(user)
+		if(isAI(user))
+			if(!SScameras.is_visible_by_cameras(target_turf))
+				return
+		else if(!(target_turf in view(view_size, user)))
 			return
-	else if(!(target_turf in view(view_size, user)))
-		return
 
 	var/size_x = picture_size_x - 1
 	var/size_y = picture_size_y - 1
 	var/list/viewlist = getviewsize(view_size)
 	var/view_range = max(viewlist[1], viewlist[2]) + max(size_x, size_y)
-	var/viewer = get_turf(user?.client?.eye || user)
+	var/viewer = user ? get_turf(user.client?.eye || user) : get_turf(src)
 	var/list/seen = get_hear_turfs(view_range, viewer)
 	if(!(target_turf in seen))
 		return
@@ -75,7 +97,7 @@
 	var/width = APERTURE_TO_METERS(picture_size_x)
 	var/height = APERTURE_TO_METERS(picture_size_y)
 	var/list/names = list()
-	var/cameranet_user = isAI(user) || istype(viewer, /mob/eye/camera)
+	var/cameranet_user = user && (isAI(user) || istype(viewer, /mob/eye/camera))
 	var/datum/turf_reservation/clone_area = SSmapping.request_turf_block_reservation(width, height, 1)
 	for(var/turf/seen_placeholder as anything in CORNER_BLOCK_OFFSET(target_turf, width, height, -size_x, -size_y))
 		if(isnull(seen_placeholder))
