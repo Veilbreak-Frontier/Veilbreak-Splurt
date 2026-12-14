@@ -120,3 +120,8 @@ GLOBAL_VAR_INIT(body_marking_conflicts_resolved, FALSE)
 #undef MARKING_MODULE_BUBBER
 #undef MARKING_MODULE_SKYRAT
 #undef MARKING_MODULE_CORE
+
+/datum/controller/subsystem/accessories/Initialize()
+	. = ..()
+	GLOB.body_marking_conflicts_resolved = FALSE
+	resolve_body_marking_name_conflicts()

@@ -1,4 +1,5 @@
-//this fixes Khanivore and 28 Splurt body markings whose .dmi icon files or affected_bodyparts were misconfigured, and how were they misconfigured? they had species and GENDER locks.
+// Fixes Splurt body markings, all 14 Splurt horn variants, and Splurt cobra frills.
+
 /datum/body_marking/other/splurt
 	recommended_species = null
 
@@ -47,9 +48,21 @@
 /datum/body_marking/other/splurt/succubustattoo
 	icon = 'modular_zzplurt/icons/mob/sprite_accessories/markings_tertiary.dmi'
 
-// Primary Splurt markings whose sprites live in Skyrat's other_markings.dmi
+// Pilot Jaw uses icon_state = "pilotjaw" (no underscore) in markings_primary.dmi & markings_tertiary.dmi
 /datum/body_marking/other/splurt/pilot_jaw
-	icon = 'modular_skyrat/master_files/icons/mob/body_markings/other_markings.dmi'
+	icon = 'modular_zzplurt/icons/mob/sprite_accessories/markings_primary.dmi'
+	icon_state = "pilotjaw"
+	affected_bodyparts = HEAD
+
+/datum/body_marking/secondary/splurt/pilot_jaw
+	icon = 'modular_zzplurt/icons/mob/sprite_accessories/markings_primary.dmi'
+	icon_state = "pilotjaw"
+	affected_bodyparts = HEAD
+
+/datum/body_marking/tertiary/splurt/pilot_jaw
+	icon = 'modular_zzplurt/icons/mob/sprite_accessories/markings_tertiary.dmi'
+	icon_state = "pilotjaw"
+	affected_bodyparts = HEAD
 
 // Secondary Splurt markings whose sprites live in markings_primary.dmi
 /datum/body_marking/secondary/splurt/floof
@@ -95,11 +108,7 @@
 /datum/body_marking/secondary/splurt/wideeyes
 	icon = 'modular_zzplurt/icons/mob/sprite_accessories/markings_tertiary.dmi'
 
-// Secondary Splurt markings whose sprites live in Skyrat's other_markings.dmi
-/datum/body_marking/secondary/splurt/pilot_jaw
-	icon = 'modular_skyrat/master_files/icons/mob/body_markings/other_markings.dmi'
-
-// Tertiary Splurt markings whose sprites live in markings_primary.dmi / markings_secondary.dmi / other_markings.dmi
+// Tertiary Splurt markings whose sprites live in markings_primary.dmi / markings_secondary.dmi
 /datum/body_marking/tertiary/splurt/easternd
 	icon = 'modular_zzplurt/icons/mob/sprite_accessories/markings_secondary.dmi'
 
@@ -109,42 +118,34 @@
 /datum/body_marking/tertiary/splurt/gloss
 	icon = 'modular_zzplurt/icons/mob/sprite_accessories/markings_primary.dmi'
 
-/datum/body_marking/tertiary/splurt/pilot_jaw
-	icon = 'modular_skyrat/master_files/icons/mob/body_markings/other_markings.dmi'
-
 /datum/body_marking/tertiary/splurt/sloog
 	icon = 'modular_zzplurt/icons/mob/sprite_accessories/markings_secondary.dmi'
 
 /datum/body_marking/tertiary/splurt/toeclaws
 	icon = 'modular_zzplurt/icons/mob/sprite_accessories/markings_primary.dmi'
 
+// Expand affected_bodyparts to match all limbs present in the Splurt marking DMIs
+/datum/body_marking/other/splurt/moth
+	affected_bodyparts = CHEST | ARM_LEFT | ARM_RIGHT | LEG_LEFT | LEG_RIGHT
 
-// Splurt horn, snout, and taur sprite fixes
-/datum/sprite_accessory/horns/splurt/sylveon
-	icon_state = "sylveon_bow"
+/datum/body_marking/secondary/splurt/bee
+	affected_bodyparts = CHEST | ARM_LEFT | ARM_RIGHT | LEG_LEFT | LEG_RIGHT
 
-/datum/sprite_accessory/horns/splurt_big
-	relevent_layers = list(BODY_BEHIND_LAYER, BODY_ADJ_LAYER, BODY_FRONT_LAYER)
+/datum/body_marking/secondary/splurt/bee_fluff
+	affected_bodyparts = CHEST | ARM_LEFT | ARM_RIGHT | LEG_LEFT | LEG_RIGHT
 
-/datum/sprite_accessory/snouts/splurt/deer
-	icon_state = "deer"
+/datum/body_marking/tertiary/splurt/bee_fluff
+	affected_bodyparts = CHEST | ARM_LEFT | ARM_RIGHT
 
-/datum/sprite_accessory/taur/synthliz/deer
-	icon = 'modular_skyrat/master_files/icons/mob/sprite_accessory/taur.dmi'
+/datum/body_marking/other/splurt/gloss
+	affected_bodyparts = HEAD | CHEST | ARM_LEFT | ARM_RIGHT | LEG_LEFT | LEG_RIGHT
 
-/datum/sprite_accessory/snouts/splurt/easterndragon
-	icon = 'modular_zubbers/icons/customization/snouts.dmi'
+/datum/body_marking/other/splurt/raccalt
+	affected_bodyparts = HEAD | CHEST | ARM_LEFT | ARM_RIGHT | LEG_LEFT | LEG_RIGHT
 
-/datum/sprite_accessory/snouts/splurt/easterndragon/alt
-	icon = 'modular_zzplurt/icons/mob/sprite_accessories/mam_snouts.dmi'
+/datum/body_marking/secondary/splurt/raccalt
+	affected_bodyparts = HEAD | ARM_LEFT | ARM_RIGHT | HAND_LEFT | HAND_RIGHT | LEG_LEFT | LEG_RIGHT
 
-/datum/sprite_accessory/snouts/splurt/easterndragon/alt2
-	icon = 'modular_zzplurt/icons/mob/sprite_accessories/mam_snouts.dmi'
-
-/datum/sprite_accessory/snouts/splurt/feasterndragon
-	icon = 'modular_zubbers/icons/customization/snouts.dmi'
-
-// Splurt body markings whose affected_bodyparts claimed limbs missing from their .dmi
 /datum/body_marking/other/splurt/shrike
 	affected_bodyparts = ARM_LEFT
 
@@ -169,8 +170,91 @@
 /datum/body_marking/tertiary/splurt/pilot
 	affected_bodyparts = HEAD
 
-/datum/body_marking/tertiary/splurt/pilot_jaw
-	affected_bodyparts = HEAD
-
 /datum/body_marking/tertiary/splurt/raccalt
 	affected_bodyparts = CHEST | HEAD | LEG_LEFT | LEG_RIGHT
+
+// ALL 14 SPLURT HORNS: mutant_bodyparts.dmi & 64x32_mutant_bodyparts.dmi use m_horns_* prefix and EXTERNAL_* layers
+/datum/sprite_accessory/horns/splurt
+	relevent_layers = list(EXTERNAL_BEHIND, EXTERNAL_ADJACENT, EXTERNAL_FRONT)
+
+/datum/sprite_accessory/horns/splurt_big
+	relevent_layers = list(EXTERNAL_BEHIND, EXTERNAL_ADJACENT, EXTERNAL_FRONT)
+
+/datum/sprite_accessory/horns/splurt_big/sloogbobbers
+	icon_state = "m_horns_sloogbobbers"
+
+/datum/sprite_accessory/horns/splurt/demon
+	icon_state = "m_horns_demon"
+
+/datum/sprite_accessory/horns/splurt/sylveon
+	icon_state = "m_horns_sylveon_bow"
+
+/datum/sprite_accessory/horns/splurt/albedo
+	icon_state = "m_horns_albedo"
+
+/datum/sprite_accessory/horns/splurt/dragonlong
+	icon_state = "m_horns_dragonlong"
+
+/datum/sprite_accessory/horns/splurt/alienbobbers
+	icon_state = "m_horns_alienbobbers"
+
+/datum/sprite_accessory/horns/splurt/crippledbull
+	icon_state = "m_horns_crippledbull"
+
+/datum/sprite_accessory/horns/splurt/hollowpoint
+	icon_state = "m_horns_hollowpoint"
+
+/datum/sprite_accessory/horns/splurt/ticketrack
+	icon_state = "m_horns_ticketrack"
+
+/datum/sprite_accessory/horns/splurt/hopefulhorns
+	icon_state = "m_horns_hopefulhorns"
+
+/datum/sprite_accessory/horns/splurt/analyticalantlers
+	icon_state = "m_horns_analyticalantlers"
+
+/datum/sprite_accessory/horns/splurt/spidersspikes
+	icon_state = "m_horns_spidersspikes"
+
+/datum/sprite_accessory/horns/splurt/broadcurls
+	icon_state = "m_horns_broadcurls"
+
+/datum/sprite_accessory/horns/splurt/halo
+	icon_state = "m_horns_halo"
+
+// SPLURT COBRA FRILLS: mutant_bodyparts.dmi uses m_frills_* prefix and EXTERNAL_* layers
+/datum/sprite_accessory/frills/splurt
+	relevent_layers = list(EXTERNAL_BEHIND, EXTERNAL_ADJACENT, EXTERNAL_FRONT)
+
+/datum/sprite_accessory/frills/splurt/cobrahood
+	icon_state = "m_frills_cobrahood"
+
+/datum/sprite_accessory/frills/splurt/cobraslim
+	icon_state = "m_frills_cobraslim"
+
+/datum/sprite_accessory/frills/splurt/cobrahood_alt
+	icon_state = "m_frills_cobrahood_alt"
+
+// Splurt snout & taur sprite fixes
+/datum/sprite_accessory/snouts/splurt/deer
+	icon_state = "deer"
+
+/datum/sprite_accessory/taur/synthliz/deer
+	icon = 'modular_skyrat/master_files/icons/mob/sprite_accessory/taur.dmi'
+
+/datum/sprite_accessory/snouts/splurt/easterndragon
+	icon = 'modular_zubbers/icons/customization/snouts.dmi'
+
+/datum/sprite_accessory/snouts/splurt/easterndragon/alt
+	icon = 'modular_zzplurt/icons/mob/sprite_accessories/mam_snouts.dmi'
+
+/datum/sprite_accessory/snouts/splurt/easterndragon/alt2
+	icon = 'modular_zzplurt/icons/mob/sprite_accessories/mam_snouts.dmi'
+
+/datum/sprite_accessory/snouts/splurt/feasterndragon
+	icon = 'modular_zubbers/icons/customization/snouts.dmi'
+
+// Sylveon (Splurt) wings use m_wings_sylveon_bow_* states in wings.dmi
+/datum/sprite_accessory/wings/splurt/sylveon
+	icon_state = "sylveon_bow"
+	color_src = USE_MATRIXED_COLORS
