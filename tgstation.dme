@@ -12052,6 +12052,7 @@
 #include "modular_zzveilbreak\code\modules\client\loadout\lewd.dm"
 #include "modular_zzveilbreak\code\modules\lewd\pregnancy_multi_egg.dm"
 #include "modular_zzveilbreak\code\modules\photography\camera\camera.dm"
+#include "modular_zzveilbreak\code\modules\photography\camera\camera_compositor.dm"
 #include "modular_zzveilbreak\code\modules\photography\photos\photo.dm"
 #include "modular_zzveilbreak\code\modules\shuttles\shuttle_overrides.dm"
 #include "modular_zzveilbreak\code\modules\tattoo\zzveilbreak_tattoo_temporary.dm"

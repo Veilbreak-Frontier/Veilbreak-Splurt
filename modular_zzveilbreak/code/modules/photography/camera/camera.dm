@@ -1,6 +1,4 @@
-// BYOND 516 getFlatIcon() skips vis_contents and turns T.lighting_object's 4x5 color matrix into black pixels under BLEND_MULTIPLY.
-// Overrides camera capture paths to recursively flatten atoms (including overlays and vis_contents) directly via build_recursive_flattened_icon().
-// Shades captured turfs via T.get_lumcount() on an opaque white tile instead of flattening T.lighting_object.
+// Custom BYOND 516 camera capture hooks that route all photo sources through veilbreak_camera_get_icon().
 
 /obj/item/camera/ranged_interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
 	if(disk)
@@ -18,7 +16,6 @@
 	veilbreak_attempt_picture(interacting_with, user)
 	return ITEM_INTERACT_SUCCESS
 
-
 /obj/item/camera/siliconcam/InterceptClickOn(mob/living/silicon/clicker, params, atom/clicked_on)
 	if(!can_take_picture(clicker))
 		return
@@ -31,7 +28,6 @@
 	internal_camera.veilbreak_attempt_picture(target, user)
 
 /obj/item/camera/proc/veilbreak_attempt_picture(atom/target, mob/user)
-
 	if(!on)
 		if(user)
 			user.balloon_alert(user, "flash still charging!")
@@ -46,12 +42,7 @@
 	INVOKE_ASYNC(src, PROC_REF(veilbreak_capture_image), target, user)
 	return TRUE
 
-/**
- * Renders an image of the target and all its surrounding tiles
- * Arguments passed from veilbreak_attempt_picture()
-*/
 /obj/item/camera/proc/veilbreak_capture_image(atom/target, mob/user)
-	//Checking if we can target
 	var/turf/target_turf = get_turf(target)
 	var/view_size = user?.client?.view || world.view
 	if(isnull(target_turf))
@@ -65,7 +56,6 @@
 		blending = FALSE
 		return
 
-	//These vars will be reused later on
 	var/size_x = picture_size_x - 1
 	var/size_y = picture_size_y - 1
 	var/list/viewlist = getviewsize(view_size)
@@ -76,7 +66,6 @@
 		blending = FALSE
 		return
 
-	//taking the actual picture
 	on_flash(target, user)
 	var/list/mobs_spotted = list()
 	var/list/dead_spotted = list()
@@ -85,7 +74,6 @@
 	var/blueprints = FALSE
 	var/width = APERTURE_TO_METERS(picture_size_x)
 	var/height = APERTURE_TO_METERS(picture_size_y)
-	///list of human names taken on picture
 	var/list/names = list()
 	var/cameranet_user = isAI(user) || istype(viewer, /mob/eye/camera)
 	var/datum/turf_reservation/clone_area = SSmapping.request_turf_block_reservation(width, height, 1)
@@ -97,7 +85,6 @@
 		if(!cameranet_user && !(seen_placeholder in seen))
 			continue
 
-		//Multi-z photography
 		var/turf/target_placeholder = seen_placeholder
 		while(!isnull(target_placeholder))
 			turfs += target_placeholder
@@ -111,7 +98,6 @@
 			else
 				break
 
-	// do this before picture is taken so we can reveal revenants for the photo
 	steal_souls(mobs)
 
 	var/list/desc = list("This is a photo of an area of [width] meters by [height] meters.")
@@ -147,146 +133,3 @@
 	after_picture(user, picture)
 	SEND_SIGNAL(src, COMSIG_CAMERA_IMAGE_CAPTURED, target, user, picture)
 	blending = FALSE
-
-/**
- * Action to take after the picture is taken
- *
- * Arguments
- *
- * * mob/user - the user who took the picture
- * * datum/picture/picture - the picture taken
-*/
-
-#define PHYSICAL_POSITION(atom) ((atom.y * ICON_SIZE_Y) + (atom.pixel_y))
-
-/obj/item/camera/proc/veilbreak_camera_get_icon(list/turfs, turf/center, datum/turf_reservation/clone_area)
-	var/psize_x = clone_area.width * ICON_SIZE_X
-	var/psize_y = clone_area.height * ICON_SIZE_Y
-	var/list/render_queue = list()
-	var/xcomp = (psize_x / 2) - 16
-	var/ycomp = (psize_y / 2) - 16
-
-	for(var/t in turfs)
-		var/turf/T = t
-		render_queue += T
-		for(var/atom/movable/AM in T)
-			if(AM.invisibility)
-				if(!(see_ghosts && (isobserver(AM) || HAS_TRAIT(AM, TRAIT_INVISIBLE_TO_CAMERA))))
-					continue
-			render_queue += AM
-
-	var/list/sorted = list()
-	var/j
-	for(var/i in 1 to render_queue.len)
-		var/atom/c = render_queue[i]
-		for(j = sorted.len, j > 0, --j)
-			var/atom/c2 = sorted[j]
-			if(c2.plane > c.plane)
-				continue
-			if(c2.plane < c.plane)
-				break
-			var/c_pos = PHYSICAL_POSITION(c)
-			var/c2_pos = PHYSICAL_POSITION(c2)
-			if(c2_pos - 32 >= c_pos)
-				break
-			if(c2_pos <= c_pos - 32)
-				continue
-			if(c2.layer < c.layer)
-				break
-		sorted.Insert(j + 1, c)
-		CHECK_TICK
-
-	var/icon/res = icon('icons/blanks/96x96.dmi', "nothing")
-	res.Scale(psize_x, psize_y)
-
-	for(var/atom/A in sorted)
-		var/icon/img = build_recursive_flattened_icon(A)
-		if(!img)
-			continue
-
-		var/xo = (A.x - center.x) * ICON_SIZE_X + A.pixel_x + xcomp
-		var/yo = (A.y - center.y) * ICON_SIZE_Y + A.pixel_y + ycomp
-
-		if(ismovable(A))
-			var/atom/movable/AM = A
-			xo += AM.step_x
-			yo += AM.step_y
-
-		if(A.transform)
-			var/matrix/M = A.transform
-			var/datum/decompose_matrix/decompose = M.decompose()
-			if(decompose.scale_x != 1 || decompose.scale_y != 1)
-				var/bw = img.Width()
-				var/bh = img.Height()
-				img.Scale(bw * abs(decompose.scale_x), bh * decompose.scale_y)
-				if(decompose.scale_x < 0)
-					img.Flip(EAST)
-				xo -= (img.Width() - bw) / 2
-				yo -= (img.Height() - bh) / 2
-			if(decompose.rotation != 0)
-				img.Turn(decompose.rotation)
-			xo += decompose.shift_x
-			yo += decompose.shift_y
-
-		res.Blend(img, blendMode2iconMode(A.blend_mode), xo, yo)
-		CHECK_TICK
-
-	// Apply per-turf lighting via get_lumcount() without flattening T.lighting_object's 4x5 matrix
-	for(var/t in turfs)
-		var/turf/T = t
-		if(T.lighting_object)
-			var/lum = T.get_lumcount()
-			if(lum < 0.95)
-				var/icon/shade_icon = icon('icons/effects/alphacolors.dmi', "white")
-				var/shade = clamp(round(lum * 255), 0, 255)
-				shade_icon.Blend(rgb(shade, shade, shade), ICON_MULTIPLY)
-				var/xo = (T.x - center.x) * ICON_SIZE_X + xcomp
-				var/yo = (T.y - center.y) * ICON_SIZE_Y + ycomp
-				res.Blend(shade_icon, ICON_MULTIPLY, xo, yo)
-
-	if(print_monochrome)
-		res.GrayScale()
-
-	return res
-
-/proc/build_recursive_flattened_icon(atom/A)
-	if(!A)
-		return null
-	var/icon/base = getFlatIcon(A, no_anim = TRUE)
-	if(!base)
-		base = icon('icons/blanks/32x32.dmi', "nothing")
-	else if(ismob(A))
-		// Slimepeople and multi-layer species use KEEP_TOGETHER with sub-255 bodypart overlays; boost non-zero alpha so outlines and jelly colors match in-world crispness
-		base.MapColors(1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,3, 0,0,0,0)
-	else if(A.alpha >= 255 && A.blend_mode == BLEND_DEFAULT)
-		// Restore full opacity on opaque sprites where software ICON_OVERLAY diluted alpha, while leaving translucent atoms (alpha < 255) intact
-		base.MapColors(1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,2, 0,0,0,0)
-
-	var/list/vc
-	if(isturf(A))
-		var/turf/T = A
-		vc = T.vis_contents
-	else if(ismovable(A))
-		var/atom/movable/AM = A
-		vc = AM.vis_contents
-
-	for(var/atom/V in vc)
-		if(istype(V, /atom/movable/lighting_object))
-			continue
-		if(V.plane == LIGHTING_PLANE || V.plane == ABOVE_LIGHTING_PLANE || V.plane == EMISSIVE_PLANE)
-			continue
-		if(V.invisibility)
-			continue
-		var/icon/vic = build_recursive_flattened_icon(V)
-		if(vic)
-			var/ox = 1
-			var/oy = 1
-			if(ismovable(V))
-				var/atom/movable/VM = V
-				ox += VM.pixel_x + VM.pixel_w
-				oy += VM.pixel_y + VM.pixel_z
-			base.Blend(vic, blendMode2iconMode(V.blend_mode), ox, oy)
-
-	return base
-
-#undef PHYSICAL_POSITION
