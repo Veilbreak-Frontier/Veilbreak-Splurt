@@ -106,6 +106,8 @@
 		offset_out[2] -= FLOOR((img.Height() - pre_h) / 2, 1)
 	if(decompose.rotation != 0)
 		var/sq = max(img.Width(), img.Height(), 64)
+		if((sq - img.Width()) % 2)
+			sq++
 		var/pad_x = FLOOR((sq - img.Width()) / 2, 1)
 		var/pad_y = FLOOR((sq - img.Height()) / 2, 1)
 		var/icon/rot_canvas = icon('icons/blanks/96x96.dmi', "nothing")
@@ -188,7 +190,7 @@
 			var/atom/holder = light.current_holder
 			var/dist = holder ? get_dist(T, holder) : 0
 			var/falloff = clamp(1 - (dist / max(1, light.lumcount_range + 0.5)), 0.15, 1)
-			var/strength = light.lum_power * falloff * 1.4
+			var/strength = light.lum_power * falloff * 0.75
 			var/lcolor = holder?.light_color || "#ffffff"
 			var/list/rgb_vals = rgb2num(lcolor)
 			if(length(rgb_vals) >= 3)

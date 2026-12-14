@@ -203,7 +203,7 @@
 	if(!inside_keep_together && (appearance.appearance_flags & KEEP_TOGETHER))
 		var/kt_color = eff_color || inherited_color
 		veilbreak_flatten_keep_together(
-			appearance, cur_x, cur_y, sort_y, eff_plane, eff_layer, eff_sort_y,
+			appearance, base_x, base_y, sort_y, eff_plane, eff_layer, eff_sort_y,
 			curdir, curicon, curstate, curblend, kt_color, eff_alpha, eff_transform,
 			render_targets, visited_targets, out_pieces
 		)
