@@ -161,7 +161,7 @@
 		CHECK_TICK
 	return sorted
 
-/proc/veilbreak_shade_turf_slice(icon/slice_canvas, list/z_turfs, turf/center, xcomp, ycomp, z_depth = 0)
+/proc/veilbreak_shade_turf_slice(icon/slice_canvas, list/z_turfs, turf/center, xcomp, ycomp, z_depth = 0, list/dbg_out = null)
 	var/depth_mult = (0.9 ** z_depth)
 	for(var/turf/T as anything in z_turfs)
 		var/xo = (T.x - center.x) * ICON_SIZE_X + xcomp
@@ -226,4 +226,6 @@
 		var/icon/opaque_alpha = icon('icons/effects/alphacolors.dmi', "black")
 		shade_icon.Blend(opaque_alpha, ICON_OR)
 		// Force alpha=255 on all 32x32 pixels since LIGHTING_ICON stores NE corner weight in its alpha channel
+		if(dbg_out)
+			dbg_out += "\[TURF ([T.x],[T.y])\] [T.type] op=[T.opacity] init=[T.lighting_corners_initialised] SW=([round(sw_r,0.01)],[round(sw_g,0.01)],[round(sw_b,0.01)]) SE=([round(se_r,0.01)],[round(se_g,0.01)],[round(se_b,0.01)]) NW=([round(nw_r,0.01)],[round(nw_g,0.01)],[round(nw_b,0.01)]) NE=([round(ne_r,0.01)],[round(ne_g,0.01)],[round(ne_b,0.01)]) dyn=([round(dyn_r,0.01)],[round(dyn_g,0.01)],[round(dyn_b,0.01)])"
 		slice_canvas.Blend(shade_icon, ICON_MULTIPLY, xo, yo)

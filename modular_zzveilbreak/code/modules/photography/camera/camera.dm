@@ -133,8 +133,9 @@
 
 	var/list/dbg = list()
 	var/icon/get_icon = veilbreak_camera_get_icon(turfs, target_turf, clone_area, dbg)
-	if(user && length(dbg))
-		var/limit = min(length(dbg), 30)
+	if(user)
+		to_chat(user, span_notice("\[PHOTO_DEBUG\] target=([target_turf.x],[target_turf.y],[target_turf.z]) turfs=[length(turfs)] mobs=[length(mobs)] dbg=[length(dbg)]"))
+		var/limit = min(length(dbg), 80)
 		for(var/i = 1 to limit)
 			to_chat(user, span_notice(html_encode(dbg[i])))
 	get_icon.Blend("#000", ICON_UNDERLAY)

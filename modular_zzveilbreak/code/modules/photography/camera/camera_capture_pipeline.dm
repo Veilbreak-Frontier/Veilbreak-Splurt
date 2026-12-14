@@ -149,7 +149,11 @@
 			emissive_unlit = icon(slice_canvas)
 			emissive_unlit.Blend(em_mask, ICON_MULTIPLY)
 
-		veilbreak_shade_turf_slice(slice_canvas, z_turfs, center, xcomp, ycomp, idx - 1)
+		if(dbg_out)
+			dbg_out += "\[SLICE z=[z_order[idx]]\] pieces=[length(sorted)] em_masks=[length(emissive_pieces)] unlit=[length(unlit_pieces)] rtargets=[length(render_targets)]"
+			for(var/datum/veilbreak_render_piece/dp as anything in sorted)
+				dbg_out += "  PIECE p=[dp.plane] l=[dp.layer] sy=[dp.sort_y] xy=([dp.x],[dp.y]) bm=[dp.blend_mode] unlit=[dp.unlit] em=[dp.is_emissive_mask]"
+		veilbreak_shade_turf_slice(slice_canvas, z_turfs, center, xcomp, ycomp, idx - 1, dbg_out)
 
 		if(emissive_unlit)
 			slice_canvas.Blend(emissive_unlit, ICON_OVERLAY)
