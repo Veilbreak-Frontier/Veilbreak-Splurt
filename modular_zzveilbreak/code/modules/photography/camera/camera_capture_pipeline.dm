@@ -53,7 +53,7 @@
 
 	var/sy = ((vis_parent ? vis_parent.y : A.y) * ICON_SIZE_Y) + (vis_parent ? (vis_parent.pixel_y + vis_parent.pixel_z) : (A.pixel_y + A.pixel_z))
 
-	var/atom_color = null
+	var/atom_color = istype(A, /obj/machinery/light) ? A.light_color : null
 	if(ishuman(A) && A:dna?.species?.id == "holosynth")
 		var/mob/living/carbon/human/holo_human = A
 		var/color_hex = holo_human?.dna?.features?["holo_color"]

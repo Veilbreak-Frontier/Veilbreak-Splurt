@@ -152,7 +152,7 @@
 			)
 		return
 
-	var/eff_alpha = round((appearance.alpha * parent_alpha) / 255)
+	var/eff_alpha = appearance.alpha
 	if(eff_alpha <= 0)
 		return
 
@@ -249,10 +249,13 @@
 			if(base_img)
 				if(eff_alpha < 255)
 					base_img.Blend(rgb(255, 255, 255, eff_alpha), ICON_MULTIPLY)
-				if(is_emissive && islist(eff_color) && length(eff_color) >= 16)
-					var/em_alpha = clamp(round(max(eff_color[13], eff_color[14]) * 255), 0, 255)
-					if(em_alpha < 255)
-						base_img.Blend(rgb(255, 255, 255, em_alpha), ICON_MULTIPLY)
+				if(is_emissive)
+					if(islist(eff_color) && length(eff_color) >= 16)
+						var/em_alpha = clamp(round(max(eff_color[13], eff_color[14]) * 255), 0, 255)
+						if(em_alpha < 255)
+							base_img.Blend(rgb(255, 255, 255, em_alpha), ICON_MULTIPLY)
+					if(inherited_color && istext(inherited_color))
+						base_img.Blend(inherited_color, ICON_MULTIPLY)
 				else if(!is_emissive)
 					for(var/c_step in list(eff_color, inherited_color))
 						if(!c_step)
