@@ -1,5 +1,39 @@
 // Plane- and layer-accurate compositor for BYOND 516 photography.
 
+/proc/veilbreak_is_ignored_plane(plane_val)
+	switch(plane_val)
+		if(
+			EMISSIVE_PLANE,
+			LIGHTING_PLANE,
+			RENDER_PLANE_TURF_LIGHTING,
+			RENDER_PLANE_EMISSIVE,
+			RENDER_PLANE_EMISSIVE_BLOOM_MASK,
+			RENDER_PLANE_EMISSIVE_BLOOM,
+			RENDER_PLANE_SPECULAR_MASK,
+			RENDER_PLANE_O_LIGHTING,
+			RENDER_PLANE_LIGHTING,
+			RENDER_PLANE_LIGHT_MASK,
+			RENDER_PLANE_SPECULAR,
+			ABOVE_LIGHTING_PLANE,
+			WEATHER_GLOW_PLANE,
+			PIPECRAWL_IMAGES_PLANE,
+			CAMERA_STATIC_PLANE,
+			FULLSCREEN_PLANE,
+			RUNECHAT_PLANE,
+			BALLOON_CHAT_PLANE,
+			HUD_PLANE,
+			ABOVE_HUD_PLANE,
+			SPLASHSCREEN_PLANE,
+			RENDER_PLANE_GAME,
+			RENDER_PLANE_GAME_MASKED,
+			RENDER_PLANE_GAME_UNMASKED,
+			RENDER_PLANE_NON_GAME,
+			ESCAPE_MENU_PLANE,
+			RENDER_PLANE_MASTER
+		)
+			return TRUE
+	return FALSE
+
 /datum/veilbreak_render_piece
 	var/icon/icon_obj
 	var/plane = GAME_PLANE
@@ -56,13 +90,15 @@
 )
 	if(!appearance || appearance.alpha <= 0)
 		return
+	if(appearance.render_target && !appearance.render_source)
+		return
 
 	var/eff_alpha = round((appearance.alpha * parent_alpha) / 255)
 	if(eff_alpha <= 0)
 		return
 
 	var/eff_plane = (appearance.plane == FLOAT_PLANE) ? parent_plane : appearance.plane
-	if(eff_plane == LIGHTING_PLANE || eff_plane == ABOVE_LIGHTING_PLANE || eff_plane == EMISSIVE_PLANE)
+	if(veilbreak_is_ignored_plane(eff_plane))
 		return
 
 	var/eff_layer = appearance.layer
@@ -84,6 +120,14 @@
 	if(parentcolor && !(appearance.appearance_flags & RESET_COLOR) && !eff_color)
 		eff_color = parentcolor
 
+	var/dx = appearance.pixel_x + appearance.pixel_w
+	var/dy = appearance.pixel_y + appearance.pixel_z
+	if(parent_transform && !(appearance.appearance_flags & RESET_TRANSFORM) && (dx != 0 || dy != 0))
+		var/rot_dx = round(parent_transform.a * dx + parent_transform.b * dy)
+		var/rot_dy = round(parent_transform.d * dx + parent_transform.e * dy)
+		dx = rot_dx
+		dy = rot_dy
+
 	var/matrix/eff_transform = null
 	if(appearance.appearance_flags & RESET_TRANSFORM)
 		eff_transform = appearance.transform
@@ -93,8 +137,8 @@
 	else
 		eff_transform = appearance.transform || parent_transform
 
-	var/cur_x = base_x + appearance.pixel_x + appearance.pixel_w
-	var/cur_y = base_y + appearance.pixel_y + appearance.pixel_z
+	var/cur_x = base_x + dx
+	var/cur_y = base_y + dy
 
 	for(var/u in appearance.underlays)
 		var/image/U = u
@@ -105,7 +149,7 @@
 			curdir, curicon, curstate, curblend, eff_color, eff_alpha, eff_transform, out_pieces
 		)
 
-	if(curicon)
+	if(curicon && (isicon(curicon) || (istext(curicon) && fexists(curicon))))
 		var/use_state = curstate
 		var/valid = TRUE
 		if(!icon_exists(curicon, use_state))
@@ -123,7 +167,13 @@
 					base_img.Blend(rgb(255, 255, 255, eff_alpha), ICON_MULTIPLY)
 				if(eff_color)
 					if(islist(eff_color))
+						var/icon/alpha_keep = null
+						if(length(eff_color) >= 20 && (eff_color[17] || eff_color[18] || eff_color[19] || eff_color[20]))
+							alpha_keep = icon(base_img)
+							alpha_keep.MapColors(0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,1, 1,1,1,0)
 						base_img.MapColors(arglist(eff_color))
+						if(alpha_keep)
+							base_img.Blend(alpha_keep, ICON_MULTIPLY)
 					else
 						base_img.Blend(eff_color, ICON_MULTIPLY)
 
@@ -154,9 +204,9 @@
 		)
 
 /proc/veilbreak_collect_atom_pieces(atom/A, center_x, center_y, xcomp, ycomp, see_ghosts, list/out_pieces)
-	if(!A || istype(A, /atom/movable/lighting_object))
+	if(!A || istype(A, /atom/movable/lighting_object) || istype(A, /obj/effect/abstract))
 		return
-	if(A.plane == LIGHTING_PLANE || A.plane == ABOVE_LIGHTING_PLANE || A.plane == EMISSIVE_PLANE)
+	if(veilbreak_is_ignored_plane(A.plane))
 		return
 	if(A.invisibility && !(see_ghosts && (isobserver(A) || HAS_TRAIT(A, TRAIT_INVISIBLE_TO_CAMERA))))
 		return
@@ -176,9 +226,9 @@
 
 	var/list/vc = isturf(A) ? A:vis_contents : (ismovable(A) ? A:vis_contents : null)
 	for(var/atom/V in vc)
-		if(!V || istype(V, /atom/movable/lighting_object))
+		if(!V || istype(V, /atom/movable/lighting_object) || istype(V, /obj/effect/abstract))
 			continue
-		if(V.plane == LIGHTING_PLANE || V.plane == ABOVE_LIGHTING_PLANE || V.plane == EMISSIVE_PLANE)
+		if(veilbreak_is_ignored_plane(V.plane))
 			continue
 		if(V.invisibility)
 			continue
@@ -233,18 +283,34 @@
 	for(var/datum/veilbreak_render_piece/p as anything in sorted)
 		res.Blend(p.icon_obj, blendMode2iconMode(p.blend_mode), p.x, p.y)
 		CHECK_TICK
+	QDEL_LIST(sorted)
 
+	// Apply per-turf RGB lighting from lighting corners without flattening T.lighting_object's 4x5 matrix
 	for(var/t in turfs)
 		var/turf/T = t
 		if(T.lighting_object)
-			var/lum = T.get_lumcount()
-			if(lum < 0.95)
-				var/icon/shade_icon = icon('icons/effects/alphacolors.dmi', "white")
-				var/shade = clamp(round(lum * 255), 0, 255)
-				shade_icon.Blend(rgb(shade, shade, shade), ICON_MULTIPLY)
-				var/xo = (T.x - center.x) * ICON_SIZE_X + xcomp
-				var/yo = (T.y - center.y) * ICON_SIZE_Y + ycomp
-				res.Blend(shade_icon, ICON_MULTIPLY, xo, yo)
+			var/list/corners = list(T.lighting_corner_NE, T.lighting_corner_SE, T.lighting_corner_SW, T.lighting_corner_NW)
+			var/r_sum = 0
+			var/g_sum = 0
+			var/b_sum = 0
+			var/count = 0
+			for(var/datum/lighting_corner/C as anything in corners)
+				if(!C)
+					continue
+				r_sum += C.cache_r
+				g_sum += C.cache_g
+				b_sum += C.cache_b
+				count++
+			if(count > 0)
+				var/r_avg = clamp(round((r_sum / count) * 255), 0, 255)
+				var/g_avg = clamp(round((g_sum / count) * 255), 0, 255)
+				var/b_avg = clamp(round((b_sum / count) * 255), 0, 255)
+				if(r_avg < 245 || g_avg < 245 || b_avg < 245)
+					var/icon/shade_icon = icon('icons/effects/alphacolors.dmi', "white")
+					shade_icon.Blend(rgb(r_avg, g_avg, b_avg), ICON_MULTIPLY)
+					var/xo = (T.x - center.x) * ICON_SIZE_X + xcomp
+					var/yo = (T.y - center.y) * ICON_SIZE_Y + ycomp
+					res.Blend(shade_icon, ICON_MULTIPLY, xo, yo)
 
 	if(print_monochrome)
 		res.GrayScale()

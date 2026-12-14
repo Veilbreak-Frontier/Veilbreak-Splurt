@@ -39,21 +39,22 @@
 		return FALSE
 
 	blending = TRUE
-	INVOKE_ASYNC(src, PROC_REF(veilbreak_capture_image), target, user)
+	INVOKE_ASYNC(src, PROC_REF(veilbreak_capture_image_safe), target, user)
 	return TRUE
+
+/obj/item/camera/proc/veilbreak_capture_image_safe(atom/target, mob/user)
+	veilbreak_capture_image(target, user)
+	blending = FALSE
 
 /obj/item/camera/proc/veilbreak_capture_image(atom/target, mob/user)
 	var/turf/target_turf = get_turf(target)
 	var/view_size = user?.client?.view || world.view
 	if(isnull(target_turf))
-		blending = FALSE
 		return
 	if(isAI(user))
 		if(!SScameras.is_visible_by_cameras(target_turf))
-			blending = FALSE
 			return
 	else if(!(target_turf in view(view_size, user)))
-		blending = FALSE
 		return
 
 	var/size_x = picture_size_x - 1
@@ -63,7 +64,6 @@
 	var/viewer = get_turf(user?.client?.eye || user)
 	var/list/seen = get_hear_turfs(view_range, viewer)
 	if(!(target_turf in seen))
-		blending = FALSE
 		return
 
 	on_flash(target, user)
@@ -132,4 +132,3 @@
 	)
 	after_picture(user, picture)
 	SEND_SIGNAL(src, COMSIG_CAMERA_IMAGE_CAPTURED, target, user, picture)
-	blending = FALSE
