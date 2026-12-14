@@ -91,11 +91,12 @@
 				render_targets, out_pieces, child_bx, child_by, A
 			)
 
-/obj/item/camera/proc/veilbreak_camera_get_icon(list/turfs, turf/center, datum/turf_reservation/clone_area, list/dbg_out = null)
+/obj/item/camera/proc/veilbreak_camera_get_icon(list/turfs, turf/center, datum/turf_reservation/clone_area)
 	var/psize_x = clone_area.width * ICON_SIZE_X
 	var/psize_y = clone_area.height * ICON_SIZE_Y
-	var/xcomp = FLOOR(psize_x / 2, 1) - 15
-	var/ycomp = FLOOR(psize_y / 2, 1) - 15
+	var/pad = 64
+	var/xcomp = FLOOR(psize_x / 2, 1) - 15 + pad
+	var/ycomp = FLOOR(psize_y / 2, 1) - 15 + pad
 
 	var/list/render_targets = list()
 	var/list/turfs_by_z = list()
@@ -121,12 +122,12 @@
 			if(T.loc?.icon_state)
 				veilbreak_collect_atom_pieces(T.loc, center.x, center.y, xcomp, ycomp, see_ghosts, render_targets, pieces)
 			for(var/atom/movable/content_atom as anything in T)
-				veilbreak_collect_atom_pieces(content_atom, center.x, center.y, xcomp, ycomp, see_ghosts, render_targets, pieces, null, null, null, dbg_out)
+				veilbreak_collect_atom_pieces(content_atom, center.x, center.y, xcomp, ycomp, see_ghosts, render_targets, pieces)
 			CHECK_TICK
 
 		var/list/sorted = veilbreak_sort_pieces(pieces)
 		var/icon/slice_canvas = icon('icons/blanks/96x96.dmi', "nothing")
-		slice_canvas.Scale(psize_x, psize_y)
+		slice_canvas.Scale(psize_x + pad * 2, psize_y + pad * 2)
 		var/list/unlit_pieces = list()
 		var/list/emissive_pieces = list()
 
@@ -143,17 +144,13 @@
 		var/icon/emissive_unlit = null
 		if(length(emissive_pieces))
 			var/icon/em_mask = icon('icons/blanks/96x96.dmi', "nothing")
-			em_mask.Scale(psize_x, psize_y)
+			em_mask.Scale(psize_x + pad * 2, psize_y + pad * 2)
 			for(var/datum/veilbreak_render_piece/ep as anything in emissive_pieces)
 				em_mask.Blend(ep.icon_obj, ICON_OVERLAY, ep.x, ep.y)
 			emissive_unlit = icon(slice_canvas)
 			emissive_unlit.Blend(em_mask, ICON_MULTIPLY)
 
-		if(dbg_out)
-			dbg_out += "\[SLICE z=[z_order[idx]]\] pieces=[length(sorted)] em_masks=[length(emissive_pieces)] unlit=[length(unlit_pieces)] rtargets=[length(render_targets)]"
-			for(var/datum/veilbreak_render_piece/dp as anything in sorted)
-				dbg_out += "  PIECE p=[dp.plane] l=[dp.layer] sy=[dp.sort_y] xy=([dp.x],[dp.y]) bm=[dp.blend_mode] unlit=[dp.unlit] em=[dp.is_emissive_mask]"
-		veilbreak_shade_turf_slice(slice_canvas, z_turfs, center, xcomp, ycomp, idx - 1, dbg_out)
+		veilbreak_shade_turf_slice(slice_canvas, z_turfs, center, xcomp, ycomp, idx - 1)
 
 		if(emissive_unlit)
 			slice_canvas.Blend(emissive_unlit, ICON_OVERLAY)
@@ -162,6 +159,7 @@
 			slice_canvas.Blend(up.icon_obj, blendMode2iconMode(up.blend_mode), up.x, up.y)
 		QDEL_LIST(sorted)
 
+		slice_canvas.Crop(1 + pad, 1 + pad, psize_x + pad, psize_y + pad)
 		res.Blend(slice_canvas, ICON_OVERLAY, 1, 1)
 
 	if(print_monochrome)

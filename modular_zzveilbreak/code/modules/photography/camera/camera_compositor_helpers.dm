@@ -120,8 +120,8 @@
 		offset_out[1] -= pad_x
 		offset_out[2] -= pad_y
 		img = rot_canvas
-	offset_out[1] += decompose.shift_x
-	offset_out[2] += decompose.shift_y
+	offset_out[1] = round(offset_out[1] + decompose.shift_x)
+	offset_out[2] = round(offset_out[2] + decompose.shift_y)
 	return img
 
 /proc/veilbreak_index_render_targets(atom/root, list/targets_out, depth = 0)
@@ -161,7 +161,7 @@
 		CHECK_TICK
 	return sorted
 
-/proc/veilbreak_shade_turf_slice(icon/slice_canvas, list/z_turfs, turf/center, xcomp, ycomp, z_depth = 0, list/dbg_out = null)
+/proc/veilbreak_shade_turf_slice(icon/slice_canvas, list/z_turfs, turf/center, xcomp, ycomp, z_depth = 0)
 	var/depth_mult = (0.9 ** z_depth)
 	for(var/turf/T as anything in z_turfs)
 		var/xo = (T.x - center.x) * ICON_SIZE_X + xcomp
@@ -197,6 +197,12 @@
 		var/datum/lighting_corner/nw = T.lighting_corner_NW
 		var/datum/lighting_corner/ne = T.lighting_corner_NE
 		var/uninit = (!sw && !se && !nw && !ne)
+		if(T.opacity && !uninit)
+			var/datum/lighting_corner/lit_fallback = sw || se || nw || ne
+			if(!sw) sw = lit_fallback
+			if(!se) se = lit_fallback
+			if(!nw) nw = lit_fallback
+			if(!ne) ne = lit_fallback
 
 		var/sw_r = clamp((uninit ? 1 : (sw ? sw.cache_r : 0.045)) + dyn_r, 0.045, 1) * depth_mult
 		var/sw_g = clamp((uninit ? 1 : (sw ? sw.cache_g : 0.045)) + dyn_g, 0.045, 1) * depth_mult
@@ -226,6 +232,4 @@
 		var/icon/opaque_alpha = icon('icons/effects/alphacolors.dmi', "black")
 		shade_icon.Blend(opaque_alpha, ICON_OR)
 		// Force alpha=255 on all 32x32 pixels since LIGHTING_ICON stores NE corner weight in its alpha channel
-		if(dbg_out)
-			dbg_out += "\[TURF ([T.x],[T.y])\] [T.type] op=[T.opacity] init=[T.lighting_corners_initialised] SW=([round(sw_r,0.01)],[round(sw_g,0.01)],[round(sw_b,0.01)]) SE=([round(se_r,0.01)],[round(se_g,0.01)],[round(se_b,0.01)]) NW=([round(nw_r,0.01)],[round(nw_g,0.01)],[round(nw_b,0.01)]) NE=([round(ne_r,0.01)],[round(ne_g,0.01)],[round(ne_b,0.01)]) dyn=([round(dyn_r,0.01)],[round(dyn_g,0.01)],[round(dyn_b,0.01)])"
 		slice_canvas.Blend(shade_icon, ICON_MULTIPLY, xo, yo)
