@@ -131,7 +131,10 @@
 		if(!isnull(info))
 			desc += info
 
-	var/icon/get_icon = veilbreak_camera_get_icon(turfs, target_turf, clone_area)
+	var/list/dbg = list()
+	var/icon/get_icon = veilbreak_camera_get_icon(turfs, target_turf, clone_area, dbg)
+	if(user && length(dbg))
+		to_chat(user, span_notice("<pre>[html_encode(dbg.Join("\n"))]</pre>"))
 	get_icon.Blend("#000", ICON_UNDERLAY)
 	qdel(clone_area)
 	for(var/mob/living/carbon/human/person in mobs)
