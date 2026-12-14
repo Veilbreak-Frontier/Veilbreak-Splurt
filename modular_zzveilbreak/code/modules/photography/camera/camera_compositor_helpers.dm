@@ -223,4 +223,7 @@
 			ne_r, ne_g, ne_b, 0,
 			0, 0, 0, 1
 		)
+		var/icon/opaque_alpha = icon('icons/effects/alphacolors.dmi', "black")
+		shade_icon.Blend(opaque_alpha, ICON_OR)
+		// Force alpha=255 on all 32x32 pixels since LIGHTING_ICON stores NE corner weight in its alpha channel
 		slice_canvas.Blend(shade_icon, ICON_MULTIPLY, xo, yo)
