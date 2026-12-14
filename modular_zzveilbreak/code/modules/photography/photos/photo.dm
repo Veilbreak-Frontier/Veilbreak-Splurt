@@ -13,7 +13,7 @@
 	user << browse_rsc(icon(picture.picture_image, dir = SOUTH, frame = 1), photo_filename)
 	user << browse("<html><head><meta http-equiv='Content-Type' content='text/html; charset=UTF-8'><title>[name]</title></head>" \
 		+ "<body style='overflow:hidden;margin:0;text-align:center'>" \
-		+ "<img src='[photo_filename]' [width_height]='480' style='image-rendering:pixelated' />" \
+		+ "<img src='[photo_filename]' [width_height]='[min(480, max(288, max(picture.psize_x, picture.psize_y) * 3))]' style='image-rendering:pixelated' />" \
 		+ "[scribble ? "<br>Written on the back:<br><i>[scribble]</i>" : ""]"\
 		+ "</body></html>", "window=photo_showing;size=[scribble ? "480x580" : "480x480"]")
 	onclose(user, "[name]")

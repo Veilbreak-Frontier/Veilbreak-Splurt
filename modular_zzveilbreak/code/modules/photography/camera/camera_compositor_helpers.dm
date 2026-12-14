@@ -163,40 +163,20 @@
 /proc/veilbreak_shade_turf_slice(icon/slice_canvas, list/z_turfs, turf/center, xcomp, ycomp, z_depth = 0)
 	var/depth_mult = (0.9 ** z_depth)
 	for(var/turf/T as anything in z_turfs)
+		var/xo = (T.x - center.x) * ICON_SIZE_X + xcomp
+		var/yo = (T.y - center.y) * ICON_SIZE_Y + ycomp
 		if(!T.lighting_object)
 			if(depth_mult < 0.99)
 				var/d_val = clamp(round(depth_mult * 255), 11, 255)
 				var/icon/depth_icon = icon('icons/effects/alphacolors.dmi', "white")
 				depth_icon.Blend(rgb(d_val, d_val, d_val), ICON_MULTIPLY)
-				slice_canvas.Blend(depth_icon, ICON_MULTIPLY, (T.x - center.x) * ICON_SIZE_X + xcomp, (T.y - center.y) * ICON_SIZE_Y + ycomp)
+				slice_canvas.Blend(depth_icon, ICON_MULTIPLY, xo, yo)
 			continue
-		var/list/corners = list(T.lighting_corner_NE, T.lighting_corner_SE, T.lighting_corner_SW, T.lighting_corner_NW)
-		var/r_sum = 0
-		var/g_sum = 0
-		var/b_sum = 0
-		var/count = 0
-		for(var/datum/lighting_corner/C as anything in corners)
-			if(!C)
-				continue
-			// On opaque walls, interior corners stay dark; sample only room-lit corners so wall tint matches live view
-			if(T.opacity && C.largest_color_luminosity <= LIGHTING_SOFT_THRESHOLD)
-				continue
-			r_sum += C.cache_r
-			g_sum += C.cache_g
-			b_sum += C.cache_b
-			count++
-		if(T.opacity && count == 0)
-			for(var/datum/lighting_corner/C as anything in corners)
-				if(!C)
-					continue
-				r_sum += C.cache_r
-				g_sum += C.cache_g
-				b_sum += C.cache_b
-				count++
-		var/r_float = count > 0 ? (r_sum / count) : 1
-		var/g_float = count > 0 ? (g_sum / count) : 1
-		var/b_float = count > 0 ? (b_sum / count) : 1
 
+		// Compute dynamic overlay_lighting contribution at this tile
+		var/dyn_r = 0
+		var/dyn_g = 0
+		var/dyn_b = 0
 		for(var/datum/component/overlay_lighting/light as anything in T.collect_dynamic_lightsources())
 			if(!light || light.lum_power <= 0)
 				continue
@@ -207,16 +187,39 @@
 			var/lcolor = holder?.light_color || "#ffffff"
 			var/list/rgb_vals = rgb2num(lcolor)
 			if(length(rgb_vals) >= 3)
-				r_float += (rgb_vals[1] / 255) * strength
-				g_float += (rgb_vals[2] / 255) * strength
-				b_float += (rgb_vals[3] / 255) * strength
+				dyn_r += (rgb_vals[1] / 255) * strength
+				dyn_g += (rgb_vals[2] / 255) * strength
+				dyn_b += (rgb_vals[3] / 255) * strength
 
-		var/r_avg = clamp(round(max(r_float, 0.045) * depth_mult * 255), 11, 255)
-		var/g_avg = clamp(round(max(g_float, 0.045) * depth_mult * 255), 11, 255)
-		var/b_avg = clamp(round(max(b_float, 0.06) * depth_mult * 255), 15, 255)
-		if(r_avg < 248 || g_avg < 248 || b_avg < 248)
-			var/icon/shade_icon = icon('icons/effects/alphacolors.dmi', "white")
-			shade_icon.Blend(rgb(r_avg, g_avg, b_avg), ICON_MULTIPLY)
-			var/xo = (T.x - center.x) * ICON_SIZE_X + xcomp
-			var/yo = (T.y - center.y) * ICON_SIZE_Y + ycomp
-			slice_canvas.Blend(shade_icon, ICON_MULTIPLY, xo, yo)
+		var/datum/lighting_corner/sw = T.lighting_corner_SW
+		var/datum/lighting_corner/se = T.lighting_corner_SE
+		var/datum/lighting_corner/nw = T.lighting_corner_NW
+		var/datum/lighting_corner/ne = T.lighting_corner_NE
+		var/uninit = (!sw && !se && !nw && !ne)
+
+		var/sw_r = clamp((uninit ? 1 : (sw ? sw.cache_r : 0.045)) + dyn_r, 0.045, 1) * depth_mult
+		var/sw_g = clamp((uninit ? 1 : (sw ? sw.cache_g : 0.045)) + dyn_g, 0.045, 1) * depth_mult
+		var/sw_b = clamp((uninit ? 1 : (sw ? sw.cache_b : 0.06)) + dyn_b, 0.06, 1) * depth_mult
+
+		var/se_r = clamp((uninit ? 1 : (se ? se.cache_r : 0.045)) + dyn_r, 0.045, 1) * depth_mult
+		var/se_g = clamp((uninit ? 1 : (se ? se.cache_g : 0.045)) + dyn_g, 0.045, 1) * depth_mult
+		var/se_b = clamp((uninit ? 1 : (se ? se.cache_b : 0.06)) + dyn_b, 0.06, 1) * depth_mult
+
+		var/nw_r = clamp((uninit ? 1 : (nw ? nw.cache_r : 0.045)) + dyn_r, 0.045, 1) * depth_mult
+		var/nw_g = clamp((uninit ? 1 : (nw ? nw.cache_g : 0.045)) + dyn_g, 0.045, 1) * depth_mult
+		var/nw_b = clamp((uninit ? 1 : (nw ? nw.cache_b : 0.06)) + dyn_b, 0.06, 1) * depth_mult
+
+		var/ne_r = clamp((uninit ? 1 : (ne ? ne.cache_r : 0.045)) + dyn_r, 0.045, 1) * depth_mult
+		var/ne_g = clamp((uninit ? 1 : (ne ? ne.cache_g : 0.045)) + dyn_g, 0.045, 1) * depth_mult
+		var/ne_b = clamp((uninit ? 1 : (ne ? ne.cache_b : 0.06)) + dyn_b, 0.06, 1) * depth_mult
+
+		// Exact 4-corner bilinear gradient matching /atom/movable/lighting_object/update()
+		var/icon/shade_icon = icon(LIGHTING_ICON, "")
+		shade_icon.MapColors(
+			sw_r, sw_g, sw_b, 0,
+			se_r, se_g, se_b, 0,
+			nw_r, nw_g, nw_b, 0,
+			ne_r, ne_g, ne_b, 0,
+			0, 0, 0, 1
+		)
+		slice_canvas.Blend(shade_icon, ICON_MULTIPLY, xo, yo)
