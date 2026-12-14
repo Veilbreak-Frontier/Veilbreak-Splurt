@@ -1,5 +1,5 @@
 // Displays the MediHUD '!' warning badge (DNR_HUD / "hud_dnr") on characters with the Extreme Medicine Allergy quirk
-// and appends "Allergies: <list>" to their examine output when viewed with a Medical HUD.
+// and appends "Allergies: <list>" inside the Medical Analysis HUD examine box.
 
 /mob/living/update_dnr_hud()
 	var/image/dnr_holder = hud_list?[DNR_HUD]
@@ -24,14 +24,8 @@
 	. = ..()
 	old_holder?.update_dnr_hud()
 
-/mob/living/carbon/human/Initialize(mapload)
+/mob/living/carbon/get_medhud_examine_info(mob/living/user, datum/record/crew/target_record)
 	. = ..()
-	RegisterSignal(src, COMSIG_ATOM_EXAMINE, PROC_REF(veilbreak_examine_allergies))
-
-/mob/living/carbon/human/proc/veilbreak_examine_allergies(datum/source, mob/user, list/examine_list)
-	SIGNAL_HANDLER
-	if(!HAS_TRAIT(user, TRAIT_MEDICAL_HUD))
-		return
 	var/datum/quirk/item_quirk/allergic/allergy_quirk = get_quirk(/datum/quirk/item_quirk/allergic)
 	if(allergy_quirk?.allergy_string)
-		examine_list += span_boldwarning("Allergies: [allergy_quirk.allergy_string]")
+		. += span_boldwarning("Allergies: [allergy_quirk.allergy_string]")
