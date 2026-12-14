@@ -94,7 +94,8 @@
 	piece.blend_mode = curblend
 	piece.x = pos[1]
 	piece.y = pos[2]
-	piece.unlit = (kt_is_emissive || kt_true_plane == ABOVE_LIGHTING_PLANE)
+	piece.unlit = (kt_true_plane == ABOVE_LIGHTING_PLANE)
+	piece.is_emissive_mask = kt_is_emissive
 	out_pieces += piece
 
 /proc/veilbreak_collect_appearance_pieces(
@@ -214,7 +215,7 @@
 	var/cur_x = base_x + dx
 	var/cur_y = base_y + dy
 
-	if(!inside_keep_together && (appearance.appearance_flags & KEEP_TOGETHER))
+	if(!is_kt_root && (appearance.appearance_flags & KEEP_TOGETHER))
 		var/kt_color = eff_color || inherited_color
 		veilbreak_flatten_keep_together(
 			appearance, base_x, base_y, sort_y, eff_plane, eff_layer, eff_sort_y,
@@ -286,7 +287,8 @@
 				piece.blend_mode = curblend
 				piece.x = pos[1]
 				piece.y = pos[2]
-				piece.unlit = (is_emissive || true_plane == ABOVE_LIGHTING_PLANE)
+				piece.unlit = (true_plane == ABOVE_LIGHTING_PLANE)
+				piece.is_emissive_mask = is_emissive
 				out_pieces += piece
 
 	for(var/o in appearance.overlays)

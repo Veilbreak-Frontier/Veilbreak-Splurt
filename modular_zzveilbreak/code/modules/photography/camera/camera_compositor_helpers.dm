@@ -9,6 +9,7 @@
 	var/x = 1
 	var/y = 1
 	var/unlit = FALSE
+	var/is_emissive_mask = FALSE
 
 /proc/veilbreak_true_plane(plane_val)
 	if(plane_val == FLOAT_PLANE)

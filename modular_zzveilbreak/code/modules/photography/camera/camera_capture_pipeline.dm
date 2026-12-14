@@ -128,15 +128,31 @@
 		var/icon/slice_canvas = icon('icons/blanks/96x96.dmi', "nothing")
 		slice_canvas.Scale(psize_x, psize_y)
 		var/list/unlit_pieces = list()
+		var/list/emissive_pieces = list()
 
 		for(var/datum/veilbreak_render_piece/p as anything in sorted)
+			if(p.is_emissive_mask)
+				emissive_pieces += p
+				continue
 			if(p.unlit)
 				unlit_pieces += p
 				continue
 			slice_canvas.Blend(p.icon_obj, blendMode2iconMode(p.blend_mode), p.x, p.y)
 			CHECK_TICK
 
+		var/icon/emissive_unlit = null
+		if(length(emissive_pieces))
+			var/icon/em_mask = icon('icons/blanks/96x96.dmi', "nothing")
+			em_mask.Scale(psize_x, psize_y)
+			for(var/datum/veilbreak_render_piece/ep as anything in emissive_pieces)
+				em_mask.Blend(ep.icon_obj, ICON_OVERLAY, ep.x, ep.y)
+			emissive_unlit = icon(slice_canvas)
+			emissive_unlit.Blend(em_mask, ICON_MULTIPLY)
+
 		veilbreak_shade_turf_slice(slice_canvas, z_turfs, center, xcomp, ycomp, idx - 1)
+
+		if(emissive_unlit)
+			slice_canvas.Blend(emissive_unlit, ICON_OVERLAY)
 
 		for(var/datum/veilbreak_render_piece/up as anything in unlit_pieces)
 			slice_canvas.Blend(up.icon_obj, blendMode2iconMode(up.blend_mode), up.x, up.y)
