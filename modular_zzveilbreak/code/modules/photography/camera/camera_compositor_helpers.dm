@@ -178,10 +178,21 @@
 		for(var/datum/lighting_corner/C as anything in corners)
 			if(!C)
 				continue
+			// On opaque walls, interior corners stay dark; sample only room-lit corners so wall tint matches live view
+			if(T.opacity && C.largest_color_luminosity <= LIGHTING_SOFT_THRESHOLD)
+				continue
 			r_sum += C.cache_r
 			g_sum += C.cache_g
 			b_sum += C.cache_b
 			count++
+		if(T.opacity && count == 0)
+			for(var/datum/lighting_corner/C as anything in corners)
+				if(!C)
+					continue
+				r_sum += C.cache_r
+				g_sum += C.cache_g
+				b_sum += C.cache_b
+				count++
 		var/r_float = count > 0 ? (r_sum / count) : 1
 		var/g_float = count > 0 ? (g_sum / count) : 1
 		var/b_float = count > 0 ? (b_sum / count) : 1

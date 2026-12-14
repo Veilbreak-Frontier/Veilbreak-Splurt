@@ -75,9 +75,14 @@
 		else
 			group_img.Blend(eff_color, ICON_MULTIPLY)
 
+	// Crop to non-empty bounds so pos is positive and aligned on slice_canvas
 	var/list/pos = list(base_x - (pivot_x - 1), base_y - (pivot_y - 1))
 	if(eff_transform)
 		group_img = veilbreak_apply_matrix(group_img, eff_transform, pos)
+	else
+		// Extract exact 64x64 centered region around the mob tile (pivot 49..80 -> 33..96) to avoid negative blit coords
+		group_img.Crop(33, 33, 96, 96)
+		pos = list(base_x - 16, base_y - 16)
 
 	var/datum/veilbreak_render_piece/piece = new()
 	piece.icon_obj = group_img
