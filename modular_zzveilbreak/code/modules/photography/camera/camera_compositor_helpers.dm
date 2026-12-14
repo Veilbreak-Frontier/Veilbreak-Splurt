@@ -182,9 +182,9 @@
 			g_sum += C.cache_g
 			b_sum += C.cache_b
 			count++
-		var/r_float = count > 0 ? (r_sum / count) : 0
-		var/g_float = count > 0 ? (g_sum / count) : 0
-		var/b_float = count > 0 ? (b_sum / count) : 0
+		var/r_float = count > 0 ? (r_sum / count) : 1
+		var/g_float = count > 0 ? (g_sum / count) : 1
+		var/b_float = count > 0 ? (b_sum / count) : 1
 
 		for(var/datum/component/overlay_lighting/light as anything in T.collect_dynamic_lightsources())
 			if(!light || light.lum_power <= 0)
@@ -192,7 +192,7 @@
 			var/atom/holder = light.current_holder
 			var/dist = holder ? get_dist(T, holder) : 0
 			var/falloff = clamp(1 - (dist / max(1, light.lumcount_range + 0.5)), 0.15, 1)
-			var/strength = light.lum_power * falloff * 0.75
+			var/strength = light.lum_power * falloff * 0.45
 			var/lcolor = holder?.light_color || "#ffffff"
 			var/list/rgb_vals = rgb2num(lcolor)
 			if(length(rgb_vals) >= 3)

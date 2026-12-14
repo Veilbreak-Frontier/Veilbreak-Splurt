@@ -45,6 +45,15 @@
 		return
 
 	local_pieces = veilbreak_sort_pieces(local_pieces)
+	if(!eff_transform && eff_alpha == 255 && !eff_color)
+		for(var/datum/veilbreak_render_piece/lp as anything in local_pieces)
+			lp.x += base_x - (pivot_x - 1)
+			lp.y += base_y - (pivot_y - 1)
+			lp.plane = veilbreak_true_plane(eff_plane)
+			lp.sort_y = eff_sort_y
+			out_pieces += lp
+		return
+
 	var/icon/group_img = icon('icons/blanks/96x96.dmi', "nothing")
 	group_img.Scale(128, 128)
 	for(var/datum/veilbreak_render_piece/lp as anything in local_pieces)
