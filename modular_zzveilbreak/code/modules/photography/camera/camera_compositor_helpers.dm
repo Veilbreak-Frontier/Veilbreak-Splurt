@@ -81,9 +81,11 @@
 	return findtext(icon_path, "icons/effects/light_overlays/") || findtext(icon_path, "light_cone.dmi")
 
 /proc/veilbreak_is_emissive_blocker(color_val)
+	if(istext(color_val))
+		var/lc = lowertext(color_val)
+		return (lc == "#000000" || lc == "#000" || lc == "#000000ff" || lc == "#00000000")
 	if(!islist(color_val) || length(color_val) < 16)
 		return FALSE
-	// EM_BLOCK_COLOR (16- or 20-element matrix) zeroes out R, G, and B channels
 	if(color_val[1] != 0 || color_val[6] != 0 || color_val[11] != 0)
 		return FALSE
 	if(length(color_val) >= 18 && (color_val[17] != 0 || color_val[18] != 0))
