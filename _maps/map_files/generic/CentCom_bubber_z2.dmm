@@ -3803,10 +3803,7 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 5
 	},
-/turf/open/indestructible/hotelwood{
-	icon = 'modular_skyrat/modules/aesthetics/floors/icons/floors.dmi';
-	icon_state = "wood_large"
-	},
+/turf/open/indestructible/hotelwood,
 /area/centcom/holding/cafe/station/command/cap/private)
 "cRs" = (
 /obj/effect/turf_decal/siding/wood/corner{
@@ -4579,10 +4576,7 @@
 	dir = 1
 	},
 /obj/machinery/light/small/directional/west,
-/turf/open/indestructible/hotelwood{
-	icon = 'modular_skyrat/modules/aesthetics/floors/icons/floors.dmi';
-	icon_state = "wood_large"
-	},
+/turf/open/indestructible/hotelwood,
 /area/centcom/holding/cafe/station/command/cap/private)
 "dFQ" = (
 /obj/effect/turf_decal/tile/neutral/fourcorners,
@@ -6846,10 +6840,7 @@
 "geh" = (
 /obj/effect/turf_decal/siding/wood,
 /obj/machinery/light/small/directional/west,
-/turf/open/indestructible/hotelwood{
-	icon = 'modular_skyrat/modules/aesthetics/floors/icons/floors.dmi';
-	icon_state = "wood_large"
-	},
+/turf/open/indestructible/hotelwood,
 /area/centcom/holding/cafe/station/command/cap/private)
 "geQ" = (
 /obj/machinery/vending/dinnerware{
@@ -8768,10 +8759,7 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 4
 	},
-/turf/open/indestructible/hotelwood{
-	icon = 'modular_skyrat/modules/aesthetics/floors/icons/floors.dmi';
-	icon_state = "wood_large"
-	},
+/turf/open/indestructible/hotelwood,
 /area/centcom/holding/cafe/station/command/cap/private)
 "idV" = (
 /obj/structure/stone_tile/block,
@@ -11468,10 +11456,7 @@
 /turf/open/floor/iron/showroomfloor,
 /area/centcom/holding/cafe/station/service/kitchen/coldroom)
 "kWc" = (
-/turf/open/indestructible/hotelwood{
-	icon = 'modular_skyrat/modules/aesthetics/floors/icons/floors.dmi';
-	icon_state = "wood_large"
-	},
+/turf/open/indestructible/hotelwood,
 /area/centcom/holding/cafe/station/command/cap/private)
 "kWr" = (
 /obj/structure/flora/grass/jungle/b/style_random,
@@ -18095,10 +18080,7 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 6
 	},
-/turf/open/indestructible/hotelwood{
-	icon = 'modular_skyrat/modules/aesthetics/floors/icons/floors.dmi';
-	icon_state = "wood_large"
-	},
+/turf/open/indestructible/hotelwood,
 /area/centcom/holding/cafe/station/command/cap/private)
 "sax" = (
 /obj/structure/chair/comfy/shuttle{
