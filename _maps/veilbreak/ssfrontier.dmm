@@ -15619,15 +15619,6 @@
 	},
 /turf/open/floor/iron/white,
 /area/station/medical/storage)
-"hYK" = (
-/obj/structure/cable,
-/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2{
-	dir = 8
-	},
-/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
-/obj/machinery/light/floor,
-/turf/open/floor/iron/dark,
-/area/station/security/prison)
 "hYR" = (
 /obj/structure/table/reinforced,
 /obj/machinery/door_buttons/access_button{
@@ -89842,7 +89833,7 @@ geS
 geS
 eyR
 bXe
-hYK
+rBK
 rBK
 niZ
 uHp
