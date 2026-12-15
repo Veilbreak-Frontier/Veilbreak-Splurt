@@ -10390,12 +10390,12 @@
 /area/station/engineering/atmos)
 "flH" = (
 /obj/structure/table/wood,
-/obj/item/forensics_spoofer,
-/obj/item/forensics_spoofer{
-	pixel_y = 8
-	},
 /obj/machinery/airalarm/directional/south,
 /obj/structure/extinguisher_cabinet/directional/west,
+/obj/item/detective_scanner,
+/obj/item/detective_scanner{
+	pixel_y = 9
+	},
 /turf/open/floor/carpet/black,
 /area/station/security/detectives_office)
 "flW" = (
