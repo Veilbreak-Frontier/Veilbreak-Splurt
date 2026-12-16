@@ -50,7 +50,7 @@
 			eff_icon = vis_parent.icon
 		if(!(A.appearance_flags & RESET_TRANSFORM))
 			var/matrix/vtx = vis_parent.transform
-			if(vtx && (vtx.a != 1 || vtx.b != 0 || vtx.c != 0 || vtx.d != 0 || vtx.e != 1 || vtx.f != 0))
+			if(!veilbreak_is_identity_matrix(vtx))
 				parent_tx = vtx
 		if(!(A.appearance_flags & RESET_ALPHA))
 			parent_alpha = vis_parent.alpha

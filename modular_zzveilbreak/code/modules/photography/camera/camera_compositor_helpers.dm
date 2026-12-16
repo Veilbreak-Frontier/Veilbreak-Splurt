@@ -223,23 +223,109 @@
 				img.Blend(temp, ICON_UNDERLAY)
 	return img
 
+/proc/veilbreak_is_identity_matrix(matrix/M)
+	return !M || (abs(M.a - 1) < 0.001 && abs(M.b) < 0.001 && abs(M.c) < 0.001 && abs(M.d) < 0.001 && abs(M.e - 1) < 0.001 && abs(M.f) < 0.001)
+
+/proc/veilbreak_scale_nearest(icon/img, w, h)
+	var/old_w = img.Width()
+	var/old_h = img.Height()
+	if(w == old_w && h == old_h)
+		return icon(img)
+	var/icon/out = icon('icons/blanks/96x96.dmi', "nothing")
+	out.Scale(w, h)
+	var/sx = old_w / w
+	var/sy = old_h / h
+	for(var/y in 1 to h)
+		var/oy = clamp(round((y - 0.5) * sy + 0.5), 1, old_h)
+		var/color = null
+		var/start = 1
+		for(var/x in 1 to w)
+			var/ox = clamp(round((x - 0.5) * sx + 0.5), 1, old_w)
+			var/px = img.GetPixel(ox, oy)
+			if(px != color)
+				if(color)
+					out.DrawBox(color, start, y, x - 1, y)
+				color = px
+				start = x
+		if(color)
+			out.DrawBox(color, start, y, w, y)
+	return out
+
+/proc/veilbreak_scale_subpiece_on_grid(icon/img, src_x, src_y, canvas_size, scale_x, scale_y, list/pos_out)
+	if(!img)
+		return null
+	var/old_w = img.Width()
+	var/old_h = img.Height()
+	var/new_w = max(1, round(canvas_size * abs(scale_x)))
+	var/new_h = max(1, round(canvas_size * abs(scale_y)))
+	var/sx = canvas_size / new_w
+	var/sy = canvas_size / new_h
+	var/src_x2 = src_x + old_w - 1
+	var/src_y2 = src_y + old_h - 1
+
+	var/list/x_map = list()
+	var/x1 = 0
+	for(var/x in 1 to new_w)
+		var/ox = clamp(round((x - 0.5) * sx + 0.5), 1, canvas_size)
+		if(scale_x < 0)
+			ox = canvas_size + 1 - ox
+		if(ox >= src_x && ox <= src_x2)
+			if(!x1)
+				x1 = x
+			x_map += (ox - src_x + 1)
+
+	var/list/y_map = list()
+	var/y1 = 0
+	for(var/y in 1 to new_h)
+		var/oy = clamp(round((y - 0.5) * sy + 0.5), 1, canvas_size)
+		if(scale_y < 0)
+			oy = canvas_size + 1 - oy
+		if(oy >= src_y && oy <= src_y2)
+			if(!y1)
+				y1 = y
+			y_map += (oy - src_y + 1)
+
+	var/w = length(x_map)
+	var/h = length(y_map)
+	if(!w || !h)
+		return null
+
+	var/icon/out = icon('icons/blanks/96x96.dmi', "nothing")
+	out.Scale(w, h)
+	for(var/y in 1 to h)
+		var/oy = y_map[y]
+		var/color = null
+		var/start = 1
+		for(var/x in 1 to w)
+			var/ox = x_map[x]
+			var/px = img.GetPixel(ox, oy)
+			if(px != color)
+				if(color)
+					out.DrawBox(color, start, y, x - 1, y)
+				color = px
+				start = x
+		if(color)
+			out.DrawBox(color, start, y, w, y)
+
+	pos_out[1] += x1 - 1
+	pos_out[2] += y1 - 1
+	return out
+
 /proc/veilbreak_apply_matrix(icon/img, matrix/M, list/offset_out)
-	if(!img || !M)
-		return img
-	if(M.a == 1 && M.b == 0 && M.c == 0 && M.d == 0 && M.e == 1 && M.f == 0)
+	if(!img || veilbreak_is_identity_matrix(M))
 		return img
 	var/datum/decompose_matrix/decompose = M.decompose()
-	if(decompose.scale_x != 1 || decompose.scale_y != 1)
+	if(abs(decompose.scale_x - 1) > 0.001 || abs(decompose.scale_y - 1) > 0.001)
 		var/pre_w = img.Width()
 		var/pre_h = img.Height()
-		img.Scale(max(1, round(pre_w * abs(decompose.scale_x))), max(1, round(pre_h * abs(decompose.scale_y))))
+		img = veilbreak_scale_nearest(img, max(1, round(pre_w * abs(decompose.scale_x))), max(1, round(pre_h * abs(decompose.scale_y))))
 		if(decompose.scale_x < 0)
 			img.Flip(EAST)
 		if(decompose.scale_y < 0)
 			img.Flip(NORTH)
 		offset_out[1] -= FLOOR((img.Width() - pre_w) / 2, 1)
 		offset_out[2] -= FLOOR((img.Height() - pre_h) / 2, 1)
-	if(decompose.rotation != 0)
+	if(abs(decompose.rotation) > 0.1)
 		var/sq = max(img.Width(), img.Height(), 64)
 		if((sq - img.Width()) % 2)
 			sq++

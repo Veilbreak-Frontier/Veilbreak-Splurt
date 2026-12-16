@@ -51,7 +51,13 @@
 			min_y = min(min_y, lp.y)
 			max_x = max(max_x, lp.x + lp.icon_obj.Width() - 1)
 			max_y = max(max_y, lp.y + lp.icon_obj.Height() - 1)
-	if(min_x < 1 || min_y < 1 || max_x > 128 || max_y > 128)
+	if(min_x >= 49 && min_y >= 49 && max_x <= 80 && max_y <= 80)
+		out_bounds[1] = 1
+		out_bounds[2] = 32
+	else if(min_x >= 33 && min_y >= 33 && max_x <= 96 && max_y <= 96)
+		out_bounds[1] = 17
+		out_bounds[2] = 64
+	else if(min_x < 1 || min_y < 1 || max_x > 128 || max_y > 128)
 		out_bounds[1] = 113
 		out_bounds[2] = 256
 	else
@@ -137,29 +143,81 @@
 	var/first_color = length(color_steps) ? color_steps[1] : null
 	var/kt_is_blocker = kt_is_emissive && veilbreak_is_emissive_blocker(first_color)
 
-	if(!eff_transform && eff_alpha == 255 && !length(color_steps) && !has_filters && !has_inset && !kt_is_emissive)
-		var/list/flat_subs = list()
-		for(var/datum/veilbreak_render_piece/lp as anything in local_pieces)
-			if(length(lp.sub_pieces))
-				for(var/datum/veilbreak_render_piece/sp as anything in lp.sub_pieces)
-					sp.x += draw_x - pivot_x
-					sp.y += draw_y - pivot_y
-					flat_subs += sp
-				lp.sub_pieces.Cut()
-				qdel(lp)
+	if(eff_alpha == 255 && !length(color_steps) && !has_filters && !has_inset && !kt_is_emissive)
+		var/datum/decompose_matrix/decompose = eff_transform ? eff_transform.decompose() : null
+		if(!decompose || abs(decompose.rotation) <= 0.1)
+			var/list/flat_subs = list()
+			if(!decompose)
+				for(var/datum/veilbreak_render_piece/lp as anything in local_pieces)
+					if(length(lp.sub_pieces))
+						for(var/datum/veilbreak_render_piece/sp as anything in lp.sub_pieces)
+							sp.x += draw_x - pivot_x
+							sp.y += draw_y - pivot_y
+							flat_subs += sp
+						lp.sub_pieces.Cut()
+						qdel(lp)
+					else
+						lp.x += draw_x - pivot_x
+						lp.y += draw_y - pivot_y
+						flat_subs += lp
+			else if(abs(decompose.scale_x - 1) <= 0.001 && abs(decompose.scale_y - 1) <= 0.001 && decompose.scale_x > 0 && decompose.scale_y > 0)
+				var/sx = round(decompose.shift_x)
+				var/sy = round(decompose.shift_y)
+				for(var/datum/veilbreak_render_piece/lp as anything in local_pieces)
+					if(length(lp.sub_pieces))
+						for(var/datum/veilbreak_render_piece/sp as anything in lp.sub_pieces)
+							sp.x += draw_x - pivot_x + sx
+							sp.y += draw_y - pivot_y + sy
+							flat_subs += sp
+						lp.sub_pieces.Cut()
+						qdel(lp)
+					else
+						lp.x += draw_x - pivot_x + sx
+						lp.y += draw_y - pivot_y + sy
+						flat_subs += lp
 			else
-				lp.x += draw_x - pivot_x
-				lp.y += draw_y - pivot_y
-				flat_subs += lp
-		var/datum/veilbreak_render_piece/piece = new()
-		piece.plane = kt_true_plane
-		piece.layer = eff_layer
-		piece.sort_y = eff_sort_y
-		piece.blend_mode = curblend
-		piece.unlit = (kt_true_plane == ABOVE_LIGHTING_PLANE)
-		piece.sub_pieces = flat_subs
-		out_pieces += piece
-		return
+				var/list/sbounds = list(49, 128)
+				veilbreak_choose_canvas_bounds(local_pieces, sbounds)
+				var/cpivot = sbounds[1]
+				var/csize = sbounds[2]
+				var/new_w = max(1, round(csize * abs(decompose.scale_x)))
+				var/new_h = max(1, round(csize * abs(decompose.scale_y)))
+				var/vx = round(draw_x - (cpivot - 1) - FLOOR((new_w - csize) / 2, 1) + decompose.shift_x)
+				var/vy = round(draw_y - (cpivot - 1) - FLOOR((new_h - csize) / 2, 1) + decompose.shift_y)
+				var/shift = cpivot - 49
+				for(var/datum/veilbreak_render_piece/lp as anything in local_pieces)
+					if(length(lp.sub_pieces))
+						for(var/datum/veilbreak_render_piece/sp as anything in lp.sub_pieces)
+							var/list/pos = list(vx, vy)
+							var/icon/simg = veilbreak_scale_subpiece_on_grid(sp.icon_obj, sp.x + shift, sp.y + shift, csize, decompose.scale_x, decompose.scale_y, pos)
+							if(simg)
+								sp.icon_obj = simg
+								sp.x = pos[1]
+								sp.y = pos[2]
+								flat_subs += sp
+							else
+								qdel(sp)
+						lp.sub_pieces.Cut()
+						qdel(lp)
+					else
+						var/list/pos = list(vx, vy)
+						var/icon/simg = veilbreak_scale_subpiece_on_grid(lp.icon_obj, lp.x + shift, lp.y + shift, csize, decompose.scale_x, decompose.scale_y, pos)
+						if(simg)
+							lp.icon_obj = simg
+							lp.x = pos[1]
+							lp.y = pos[2]
+							flat_subs += lp
+						else
+							qdel(lp)
+			var/datum/veilbreak_render_piece/piece = new()
+			piece.plane = kt_true_plane
+			piece.layer = eff_layer
+			piece.sort_y = eff_sort_y
+			piece.blend_mode = curblend
+			piece.unlit = (kt_true_plane == ABOVE_LIGHTING_PLANE)
+			piece.sub_pieces = flat_subs
+			out_pieces += piece
+			return
 
 	var/list/bounds = list(49, 128)
 	veilbreak_choose_canvas_bounds(local_pieces, bounds)
@@ -310,7 +368,7 @@
 			dy = rot_dy
 
 		var/matrix/app_tx = appearance.transform
-		if(app_tx && app_tx.a == 1 && app_tx.b == 0 && app_tx.c == 0 && app_tx.d == 0 && app_tx.e == 1 && app_tx.f == 0)
+		if(veilbreak_is_identity_matrix(app_tx))
 			app_tx = null
 		if(appearance.appearance_flags & RESET_TRANSFORM)
 			eff_transform = app_tx
