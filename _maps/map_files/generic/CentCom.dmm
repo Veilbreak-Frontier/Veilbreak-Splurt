@@ -104,9 +104,6 @@
 /obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
-/obj/machinery/computer/monitor{
-	dir = 1
-	},
 /obj/structure/cable,
 /obj/machinery/status_display/evac/directional/south,
 /obj/effect/turf_decal/siding/dark{
@@ -114,6 +111,9 @@
 	},
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/turf_decal/tile/yellow/half,
+/obj/machinery/modular_computer/preset/civilian{
+	dir = 1
+	},
 /turf/open/floor/iron/textured_edge,
 /area/centcom/central_command_areas/admin/storage)
 "aG" = (
@@ -2488,7 +2488,7 @@
 /area/centcom/tdome/administration)
 "jU" = (
 /obj/effect/turf_decal/stripes/line,
-/obj/machinery/computer,
+/obj/machinery/modular_computer/preset/civilian,
 /turf/open/floor/iron,
 /area/centcom/central_command_areas/prison)
 "jZ" = (
