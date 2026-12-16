@@ -11,13 +11,17 @@
 	list/out_pieces,
 	parent_bx = null,
 	parent_by = null,
-	atom/vis_parent = null
+	atom/vis_parent = null,
+	parent_sy = null
 )
 	if(!A || istype(A, /atom/movable/lighting_object) || istype(A, /obj/effect/abstract/light_middleman) || istype(A, /atom/movable/render_step))
 		return
 	if(istype(A, /obj/effect/abstract) && !A.render_target)
 		return
-	if(A.invisibility && !(see_ghosts && (isobserver(A) || HAS_TRAIT(A, TRAIT_INVISIBLE_TO_CAMERA))))
+	if(HAS_TRAIT(A, TRAIT_INVISIBLE_TO_CAMERA))
+		if(!see_ghosts)
+			return
+	else if(A.invisibility && !(see_ghosts && isobserver(A)))
 		return
 
 	var/atom/movable/AM = ismovable(A) ? A : null
@@ -45,41 +49,30 @@
 		if((vflags & VIS_INHERIT_ICON) && !eff_icon)
 			eff_icon = vis_parent.icon
 		if(!(A.appearance_flags & RESET_TRANSFORM))
-			parent_tx = vis_parent.transform
-		parent_alpha = vis_parent.alpha
+			var/matrix/vtx = vis_parent.transform
+			if(vtx && (vtx.a != 1 || vtx.b != 0 || vtx.c != 0 || vtx.d != 0 || vtx.e != 1 || vtx.f != 0))
+				parent_tx = vtx
+		if(!(A.appearance_flags & RESET_ALPHA))
+			parent_alpha = vis_parent.alpha
 
 	if(veilbreak_is_ignored_plane(eff_plane))
 		return
 
-	var/sy = ((vis_parent ? vis_parent.y : A.y) * ICON_SIZE_Y) + (vis_parent ? (vis_parent.pixel_y + vis_parent.pixel_z) : (A.pixel_y + A.pixel_z))
+	var/sy = isnull(parent_sy) ? (((vis_parent ? vis_parent.y : A.y) * ICON_SIZE_Y) + (vis_parent ? (vis_parent.pixel_y + vis_parent.pixel_z) : (A.pixel_y + A.pixel_z))) : parent_sy
 
-	var/atom_color = istype(A, /obj/machinery/light) ? A.light_color : null
-	if(ishuman(A) && A:dna?.species?.id == "holosynth")
-		var/mob/living/carbon/human/holo_human = A
-		var/color_hex = holo_human?.dna?.features?["holo_color"]
-		var/hr = 125
-		var/hg = 180
-		var/hb = 225
-		if(length(color_hex) >= 7)
-			hr = hex2num(copytext(color_hex, 2, 4))
-			hg = hex2num(copytext(color_hex, 4, 6))
-			hb = hex2num(copytext(color_hex, 6, 8))
-		atom_color = rgb(hr, hg, hb)
-		parent_alpha = round(parent_alpha * 0.6)
-
-	var/skip_base = isopenspaceturf(A) && A.icon_state == "pure_white"
+	var/skip_base = isopenspaceturf(A) && (A.icon_state == "pure_white" || A.icon_state == "invisible")
 	if(!skip_base)
 		veilbreak_collect_appearance_pieces(
 			A, bx, by, sy, eff_plane, eff_layer, eff_dir, eff_icon, A.icon_state, A.blend_mode,
-			atom_color, parent_alpha, parent_tx, render_targets, null, out_pieces
+			list(), parent_alpha, parent_tx, render_targets, null, out_pieces
 		)
 	else
 		for(var/u in A.underlays)
 			if(u)
-				veilbreak_collect_appearance_pieces(image(u), bx, by, sy, eff_plane, eff_layer - 0.0001, eff_dir, eff_icon, "", A.blend_mode, null, parent_alpha, parent_tx, render_targets, null, out_pieces)
+				veilbreak_collect_appearance_pieces(image(u), bx, by, sy, eff_plane, eff_layer, eff_dir, eff_icon, "", A.blend_mode, list(), parent_alpha, parent_tx, render_targets, null, out_pieces, FALSE, null, FALSE, TRUE, FALSE)
 		for(var/o in A.overlays)
 			if(o)
-				veilbreak_collect_appearance_pieces(image(o), bx, by, sy, eff_plane, eff_layer + 0.0001, eff_dir, eff_icon, "", A.blend_mode, null, parent_alpha, parent_tx, render_targets, null, out_pieces)
+				veilbreak_collect_appearance_pieces(image(o), bx, by, sy, eff_plane, eff_layer, eff_dir, eff_icon, "", A.blend_mode, list(), parent_alpha, parent_tx, render_targets, null, out_pieces, FALSE, null, FALSE, FALSE, FALSE)
 
 	var/list/vc = isturf(A) ? A:vis_contents : (AM ? AM.vis_contents : null)
 	if(length(vc))
@@ -88,13 +81,13 @@
 		for(var/atom/V as anything in vc)
 			veilbreak_collect_atom_pieces(
 				V, center_x, center_y, xcomp, ycomp, see_ghosts,
-				render_targets, out_pieces, child_bx, child_by, A
+				render_targets, out_pieces, child_bx, child_by, A, sy
 			)
 
-/obj/item/camera/proc/veilbreak_camera_get_icon(list/turfs, turf/center, datum/turf_reservation/clone_area)
-	var/psize_x = clone_area.width * ICON_SIZE_X
-	var/psize_y = clone_area.height * ICON_SIZE_Y
-	var/pad = 64
+/obj/item/camera/proc/veilbreak_camera_get_icon(list/turfs, turf/center, width, height)
+	var/psize_x = width * ICON_SIZE_X
+	var/psize_y = height * ICON_SIZE_Y
+	var/pad = 128
 	var/xcomp = FLOOR(psize_x / 2, 1) - 15 + pad
 	var/ycomp = FLOOR(psize_y / 2, 1) - 15 + pad
 
@@ -120,7 +113,13 @@
 		for(var/turf/T as anything in z_turfs)
 			veilbreak_collect_atom_pieces(T, center.x, center.y, xcomp, ycomp, see_ghosts, render_targets, pieces)
 			if(T.loc?.icon_state)
-				veilbreak_collect_atom_pieces(T.loc, center.x, center.y, xcomp, ycomp, see_ghosts, render_targets, pieces)
+				veilbreak_collect_atom_pieces(
+					T.loc, center.x, center.y, xcomp, ycomp, see_ghosts, render_targets, pieces,
+					(T.x - center.x) * ICON_SIZE_X + xcomp,
+					(T.y - center.y) * ICON_SIZE_Y + ycomp,
+					null,
+					T.y * ICON_SIZE_Y
+				)
 			for(var/atom/movable/content_atom as anything in T)
 				veilbreak_collect_atom_pieces(content_atom, center.x, center.y, xcomp, ycomp, see_ghosts, render_targets, pieces)
 			CHECK_TICK
@@ -130,23 +129,35 @@
 		slice_canvas.Scale(psize_x + pad * 2, psize_y + pad * 2)
 		var/list/unlit_pieces = list()
 		var/list/emissive_pieces = list()
+		var/has_emissive = FALSE
 
 		for(var/datum/veilbreak_render_piece/p as anything in sorted)
-			if(p.is_emissive_mask)
+			if(p.is_emissive_mask || p.is_emissive_blocker)
 				emissive_pieces += p
+				if(p.is_emissive_mask)
+					has_emissive = TRUE
 				continue
 			if(p.unlit)
 				unlit_pieces += p
 				continue
-			slice_canvas.Blend(p.icon_obj, blendMode2iconMode(p.blend_mode), p.x, p.y)
+			if(length(p.sub_pieces))
+				for(var/datum/veilbreak_render_piece/sp as anything in p.sub_pieces)
+					if(sp.icon_obj)
+						slice_canvas.Blend(sp.icon_obj, blendMode2iconMode(sp.blend_mode), sp.x, sp.y)
+				QDEL_LIST(p.sub_pieces)
+			else if(p.icon_obj)
+				slice_canvas.Blend(p.icon_obj, blendMode2iconMode(p.blend_mode), p.x, p.y)
 			CHECK_TICK
 
 		var/icon/emissive_unlit = null
-		if(length(emissive_pieces))
-			var/icon/em_mask = icon('icons/blanks/96x96.dmi', "nothing")
+		if(has_emissive)
+			var/icon/em_mask = icon('icons/effects/alphacolors.dmi', "white")
+			em_mask.Blend("#000000", ICON_MULTIPLY)
 			em_mask.Scale(psize_x + pad * 2, psize_y + pad * 2)
 			for(var/datum/veilbreak_render_piece/ep as anything in emissive_pieces)
-				em_mask.Blend(ep.icon_obj, ICON_OVERLAY, ep.x, ep.y)
+				if(ep.icon_obj)
+					em_mask.Blend(ep.icon_obj, ICON_OVERLAY, ep.x, ep.y)
+			em_mask.MapColors(0,0,0,1, 0,0,0,0, 0,0,0,0, 0,0,0,0, 1,1,1,0)
 			emissive_unlit = icon(slice_canvas)
 			emissive_unlit.Blend(em_mask, ICON_MULTIPLY)
 
@@ -156,7 +167,13 @@
 			slice_canvas.Blend(emissive_unlit, ICON_OVERLAY)
 
 		for(var/datum/veilbreak_render_piece/up as anything in unlit_pieces)
-			slice_canvas.Blend(up.icon_obj, blendMode2iconMode(up.blend_mode), up.x, up.y)
+			if(length(up.sub_pieces))
+				for(var/datum/veilbreak_render_piece/sp as anything in up.sub_pieces)
+					if(sp.icon_obj)
+						slice_canvas.Blend(sp.icon_obj, blendMode2iconMode(sp.blend_mode), sp.x, sp.y)
+				QDEL_LIST(up.sub_pieces)
+			else if(up.icon_obj)
+				slice_canvas.Blend(up.icon_obj, blendMode2iconMode(up.blend_mode), up.x, up.y)
 		QDEL_LIST(sorted)
 
 		slice_canvas.Crop(1 + pad, 1 + pad, psize_x + pad, psize_y + pad)

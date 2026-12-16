@@ -1,4 +1,4 @@
-// Plane normalization, matrix transforms, render_target indexing, and turf lighting helpers.
+// Plane normalization, matrix transforms, filter application, render_target indexing, and turf lighting helpers.
 
 /datum/veilbreak_render_piece
 	var/icon/icon_obj
@@ -10,6 +10,8 @@
 	var/y = 1
 	var/unlit = FALSE
 	var/is_emissive_mask = FALSE
+	var/is_emissive_blocker = FALSE
+	var/list/sub_pieces
 
 /proc/veilbreak_true_plane(plane_val)
 	if(plane_val == FLOAT_PLANE)
@@ -91,10 +93,140 @@
 		return FALSE
 	if(length(color_val) >= 18 && (color_val[17] != 0 || color_val[18] != 0))
 		return FALSE
+	if(length(color_val) >= 19 && color_val[19] != 0)
+		return FALSE
 	return TRUE
+
+/proc/veilbreak_emissive_strength(color_val)
+	if(islist(color_val) && length(color_val) >= 18)
+		return clamp(max(color_val[17], color_val[18]), 0, 1)
+	if(istext(color_val))
+		return veilbreak_is_emissive_blocker(color_val) ? 0 : 1
+	return 1
+
+/proc/veilbreak_apply_color(icon/img, color_val)
+	if(!img || !color_val)
+		return
+	if(islist(color_val))
+		if(length(color_val) >= 20 && (color_val[17] || color_val[18] || color_val[19] || color_val[20]))
+			var/icon/mask = icon(img)
+			mask.MapColors(0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,255, 1,1,1,0)
+			img.MapColors(arglist(color_val))
+			img.Blend(mask, ICON_MULTIPLY)
+		else
+			img.MapColors(arglist(color_val))
+	else
+		img.Blend(color_val, ICON_MULTIPLY)
+
+/proc/veilbreak_has_renderable_filters(list/filter_list)
+	if(!filter_list)
+		return FALSE
+	var/list/items = islist(filter_list) ? filter_list : list(filter_list)
+	for(var/f in items)
+		if(!f)
+			continue
+		var/type = f:type
+		if(type == "color" || type == "alpha" || type == "layer" || type == "outline")
+			return TRUE
+	return FALSE
+
+/proc/veilbreak_resolve_filter_icon(filter_icon, render_source_key, list/render_targets, defdir, list/visited_targets = null)
+	if(isicon(filter_icon))
+		return icon(filter_icon, "", SOUTH, 1)
+	if(istext(filter_icon) && fexists(filter_icon))
+		return icon(icon(filter_icon, "", SOUTH), "", SOUTH, 1)
+	if(render_source_key && render_targets?[render_source_key] && !(render_source_key in visited_targets))
+		var/target = render_targets[render_source_key]
+		if(!target)
+			return null
+		var/icon_ref = target:icon
+		if(!icon_ref || !(isicon(icon_ref) || (istext(icon_ref) && fexists(icon_ref))))
+			return null
+		var/state = target:icon_state
+		if(!icon_exists(icon_ref, state))
+			if(icon_exists(icon_ref, ""))
+				state = ""
+			else
+				return null
+		var/dir = (!target:dir || target:dir == SOUTH) ? (defdir || SOUTH) : target:dir
+		if(dir != SOUTH && !length(icon_states(icon(icon_ref, state, NORTH))))
+			dir = SOUTH
+		var/icon/result = icon(icon(icon_ref, state, dir), "", SOUTH, 1)
+		if(result)
+			if(target:alpha < 255)
+				result.Blend(rgb(255, 255, 255, target:alpha), ICON_MULTIPLY)
+			if(target:color)
+				veilbreak_apply_color(result, target:color)
+		return result
+	return null
+
+/proc/veilbreak_apply_filters(icon/img, list/filter_list, list/render_targets, defdir, pivot_x = 1, pivot_y = 1)
+	if(!img || !filter_list)
+		return img
+	var/list/items = islist(filter_list) ? filter_list : list(filter_list)
+	for(var/f in items)
+		if(!f)
+			continue
+		var/type = f:type
+		switch(type)
+			if("color")
+				veilbreak_apply_color(img, f:color)
+			if("alpha")
+				var/icon/mask = veilbreak_resolve_filter_icon(f:icon, f:render_source, render_targets, defdir)
+				if(!mask)
+					continue
+				mask.MapColors(0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,1, 1,1,1,0)
+				var/icon/temp = icon('icons/blanks/96x96.dmi', "nothing")
+				temp.Scale(img.Width(), img.Height())
+				var/x = pivot_x + round(f:x || 0)
+				var/y = pivot_y + round(f:y || 0)
+				temp.Blend(mask, ICON_OVERLAY, x, y)
+				if(f:flags & MASK_INVERSE)
+					temp.MapColors(0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,-1, 1,1,1,1)
+				img.Blend(temp, ICON_MULTIPLY)
+			if("layer")
+				var/icon/overlay = veilbreak_resolve_filter_icon(f:icon, f:render_source, render_targets, defdir)
+				if(!overlay)
+					continue
+				if(f:color)
+					veilbreak_apply_color(overlay, f:color)
+				var/x = pivot_x + round(f:x || 0)
+				var/y = pivot_y + round(f:y || 0)
+				var/mode = f:blend_mode || BLEND_OVERLAY
+				if(mode == BLEND_INSET_OVERLAY)
+					var/icon/mask = icon(img)
+					mask.MapColors(0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,1, 1,1,1,0)
+					var/icon/temp = icon('icons/blanks/96x96.dmi', "nothing")
+					temp.Scale(img.Width(), img.Height())
+					temp.Blend(overlay, ICON_OVERLAY, x, y)
+					temp.Blend(mask, ICON_MULTIPLY)
+					img.Blend(temp, ICON_OVERLAY)
+				else
+					img.Blend(overlay, blendMode2iconMode(mode), x, y)
+			if("outline")
+				var/size = clamp(round(f:size || 1), 1, 2)
+				var/color = f:color || "#ffffff"
+				var/icon/mask = icon(img)
+				mask.MapColors(0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,255, 1,1,1,0)
+				var/icon/temp = icon('icons/blanks/96x96.dmi', "nothing")
+				temp.Scale(img.Width(), img.Height())
+				temp.Blend(mask, ICON_OR, 1 + size, 1)
+				temp.Blend(mask, ICON_OR, 1 - size, 1)
+				temp.Blend(mask, ICON_OR, 1, 1 + size)
+				temp.Blend(mask, ICON_OR, 1, 1 - size)
+				if(size >= 2)
+					temp.Blend(mask, ICON_OR, 2, 2)
+					temp.Blend(mask, ICON_OR, 0, 2)
+					temp.Blend(mask, ICON_OR, 2, 0)
+					temp.Blend(mask, ICON_OR, 0, 0)
+				veilbreak_apply_color(temp, color)
+				img.Blend(temp, ICON_UNDERLAY)
+	return img
 
 /proc/veilbreak_apply_matrix(icon/img, matrix/M, list/offset_out)
 	if(!img || !M)
+		return img
+	if(M.a == 1 && M.b == 0 && M.c == 0 && M.d == 0 && M.e == 1 && M.f == 0)
 		return img
 	var/datum/decompose_matrix/decompose = M.decompose()
 	if(decompose.scale_x != 1 || decompose.scale_y != 1)
@@ -127,17 +259,26 @@
 /proc/veilbreak_index_render_targets(atom/root, list/targets_out, depth = 0)
 	if(!root || depth > 5)
 		return
-	if(root.render_target)
-		targets_out[root.render_target] = root
-	for(var/image/ov as anything in root.overlays)
-		if(ov?.render_target)
+	if(root:render_target)
+		targets_out[root:render_target] = root
+	for(var/image/ov as anything in root:overlays)
+		if(!ov)
+			continue
+		if(ov.render_target)
 			targets_out[ov.render_target] = ov
-	for(var/image/un as anything in root.underlays)
-		if(un?.render_target)
+		if(length(ov.overlays) || length(ov.underlays))
+			veilbreak_index_render_targets(ov, targets_out, depth + 1)
+	for(var/image/un as anything in root:underlays)
+		if(!un)
+			continue
+		if(un.render_target)
 			targets_out[un.render_target] = un
-	var/list/vc = isturf(root) ? root:vis_contents : (ismovable(root) ? root:vis_contents : null)
-	for(var/atom/V as anything in vc)
-		veilbreak_index_render_targets(V, targets_out, depth + 1)
+		if(length(un.overlays) || length(un.underlays))
+			veilbreak_index_render_targets(un, targets_out, depth + 1)
+	if(isatom(root))
+		var/list/vc = isturf(root) ? root:vis_contents : (ismovable(root) ? root:vis_contents : null)
+		for(var/atom/V as anything in vc)
+			veilbreak_index_render_targets(V, targets_out, depth + 1)
 
 /proc/veilbreak_sort_pieces(list/pieces)
 	var/list/sorted = list()
@@ -150,11 +291,18 @@
 				continue
 			if(p2.plane < p.plane)
 				break
+			if(p.sort_y > 0 && p2.sort_y > 0)
+				var/t1 = FLOOR(p.sort_y / ICON_SIZE_Y, 1)
+				var/t2 = FLOOR(p2.sort_y / ICON_SIZE_Y, 1)
+				if(t2 < t1)
+					continue
+				if(t2 > t1)
+					break
 			if(p2.layer > p.layer)
 				continue
 			if(p2.layer < p.layer)
 				break
-			if(p2.sort_y <= p.sort_y)
+			if(p2.sort_y < p.sort_y)
 				continue
 			break
 		sorted.Insert(j + 1, p)
@@ -179,13 +327,14 @@
 		var/dyn_g = 0
 		var/dyn_b = 0
 		for(var/datum/component/overlay_lighting/light as anything in T.collect_dynamic_lightsources())
-			if(!light || light.lum_power <= 0)
+			if(!light || light.lum_power <= 0 || !light.currently_displaying)
 				continue
 			var/atom/holder = light.current_holder
 			var/dist = holder ? get_dist(T, holder) : 0
 			var/falloff = clamp(1 - (dist / max(1, light.lumcount_range + 0.5)), 0.15, 1)
 			var/strength = light.lum_power * falloff * 0.45
-			var/lcolor = holder?.light_color || "#ffffff"
+			var/atom/source = light.parent
+			var/lcolor = (istext(light.visible_mask?.color) ? light.visible_mask.color : null) || source?.light_color || holder?.light_color || "#ffffff"
 			var/list/rgb_vals = rgb2num(lcolor)
 			if(length(rgb_vals) >= 3)
 				dyn_r += (rgb_vals[1] / 255) * strength
@@ -197,12 +346,6 @@
 		var/datum/lighting_corner/nw = T.lighting_corner_NW
 		var/datum/lighting_corner/ne = T.lighting_corner_NE
 		var/uninit = (!sw && !se && !nw && !ne)
-		if(T.opacity && !uninit)
-			var/datum/lighting_corner/lit_fallback = sw || se || nw || ne
-			if(!sw) sw = lit_fallback
-			if(!se) se = lit_fallback
-			if(!nw) nw = lit_fallback
-			if(!ne) ne = lit_fallback
 
 		var/sw_r = clamp((uninit ? 1 : (sw ? sw.cache_r : 0.045)) + dyn_r, 0.045, 1) * depth_mult
 		var/sw_g = clamp((uninit ? 1 : (sw ? sw.cache_g : 0.045)) + dyn_g, 0.045, 1) * depth_mult
@@ -221,7 +364,7 @@
 		var/ne_b = clamp((uninit ? 1 : (ne ? ne.cache_b : 0.06)) + dyn_b, 0.06, 1) * depth_mult
 
 		// Exact 4-corner bilinear gradient matching /atom/movable/lighting_object/update()
-		var/icon/shade_icon = icon(LIGHTING_ICON, "")
+		var/icon/shade_icon = icon(LIGHTING_ICON, "", SOUTH, 1)
 		shade_icon.MapColors(
 			sw_r, sw_g, sw_b, 0,
 			se_r, se_g, se_b, 0,
@@ -229,7 +372,4 @@
 			ne_r, ne_g, ne_b, 0,
 			0, 0, 0, 1
 		)
-		var/icon/opaque_alpha = icon('icons/effects/alphacolors.dmi', "black")
-		shade_icon.Blend(opaque_alpha, ICON_OR)
-		// Force alpha=255 on all 32x32 pixels since LIGHTING_ICON stores NE corner weight in its alpha channel
 		slice_canvas.Blend(shade_icon, ICON_MULTIPLY, xo, yo)

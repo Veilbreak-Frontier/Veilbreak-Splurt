@@ -48,6 +48,13 @@
 	var/datum/computer_file/program/maintenance/camera/cam = associated_program
 	cam?.internal_camera?.veilbreak_attempt_picture(target)
 
+/datum/action/cooldown/mob_cooldown/capture_photo/Activate(atom/target)
+	if(isnull(internal_camera))
+		return FALSE
+	internal_camera.veilbreak_attempt_picture(target, owner)
+	StartCooldown()
+	return TRUE
+
 /obj/item/camera/proc/veilbreak_attempt_picture(atom/target, mob/user)
 	if(!on)
 		if(user)
@@ -98,7 +105,6 @@
 	var/height = APERTURE_TO_METERS(picture_size_y)
 	var/list/names = list()
 	var/cameranet_user = user && (isAI(user) || istype(viewer, /mob/eye/camera))
-	var/datum/turf_reservation/clone_area = SSmapping.request_turf_block_reservation(width, height, 1)
 	for(var/turf/seen_placeholder as anything in CORNER_BLOCK_OFFSET(target_turf, width, height, -size_x, -size_y))
 		if(isnull(seen_placeholder))
 			continue
@@ -131,9 +137,8 @@
 		if(!isnull(info))
 			desc += info
 
-	var/icon/get_icon = veilbreak_camera_get_icon(turfs, target_turf, clone_area)
+	var/icon/get_icon = veilbreak_camera_get_icon(turfs, target_turf, width, height)
 	get_icon.Blend("#000", ICON_UNDERLAY)
-	qdel(clone_area)
 	for(var/mob/living/carbon/human/person in mobs)
 		if(person.obscured_slots & HIDEFACE)
 			continue
