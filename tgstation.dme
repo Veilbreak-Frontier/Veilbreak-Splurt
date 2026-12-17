@@ -12095,4 +12095,5 @@
 #include "modular_zzveilbreak\code\modules\structures\window_tint.dm"
 #include "modular_zzveilbreak\code\modules\toys\lovedice.dm"
 #include "modular_zzveilbreak\code\modules\reagent_forging\bluespace_smithing_fix.dm"
+#include "modular_zzveilbreak\code\modules\hydroponics\cannabis_grinder_fix.dm"
 // END_INCLUDE
