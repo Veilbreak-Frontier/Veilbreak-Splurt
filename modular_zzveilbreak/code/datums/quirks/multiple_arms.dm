@@ -48,11 +48,32 @@
 		human_holder.hand_bodyparts[extra_right.held_index] = extra_right
 		veil_limb_refs += WEAKREF(extra_right)
 
+	veil_sync_hands()
+
+/datum/quirk/multiple_arms/post_add()
+	. = ..()
+	veil_sync_hands()
+
+/datum/quirk/multiple_arms/proc/veil_sync_hands()
+	var/mob/living/carbon/human/human_holder = quirk_holder
+	if(!istype(human_holder))
+		return
+
+	var/total_hands = 2 + (extra_pairs * 2)
+	if(human_holder.hand_bodyparts.len < total_hands)
+		human_holder.hand_bodyparts.len = total_hands
+	for(var/datum/weakref/arm_ref as anything in veil_limb_refs)
+		var/obj/item/bodypart/arm/extra_arm = arm_ref.resolve()
+		if(extra_arm && extra_arm.held_index >= 1 && extra_arm.held_index <= human_holder.hand_bodyparts.len)
+			human_holder.hand_bodyparts[extra_arm.held_index] = extra_arm
+
 	human_holder.set_num_hands(total_hands)
 	human_holder.set_usable_hands(total_hands)
 	human_holder.change_number_of_hands(total_hands)
-	human_holder.hud_used?.build_hand_slots(update_hud = TRUE)
-	human_holder.hud_used?.update_locked_slots()
+	if(human_holder.hud_used)
+		human_holder.hud_used.build_hand_slots(update_hud = TRUE)
+		human_holder.hud_used.update_locked_slots()
+		human_holder.hud_used.show_hud(human_holder.hud_used.hud_version)
 	human_holder.regenerate_icons()
 
 /datum/quirk/multiple_arms/remove()
@@ -71,8 +92,10 @@
 		human_holder.set_num_hands(2)
 		human_holder.set_usable_hands(2)
 		human_holder.change_number_of_hands(2)
-		human_holder.hud_used?.build_hand_slots(update_hud = TRUE)
-		human_holder.hud_used?.update_locked_slots()
+		if(human_holder.hud_used)
+			human_holder.hud_used.build_hand_slots(update_hud = TRUE)
+			human_holder.hud_used.update_locked_slots()
+			human_holder.hud_used.show_hud(human_holder.hud_used.hud_version)
 		human_holder.regenerate_icons()
 
 /datum/quirk/multiple_arms/one_pair
