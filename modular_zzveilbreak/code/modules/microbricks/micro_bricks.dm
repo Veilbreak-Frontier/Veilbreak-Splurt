@@ -42,26 +42,34 @@
 	RegisterSignal(src, COMSIG_ATOM_ATTACK_HAND, PROC_REF(handatacc))
 
 /obj/structure/micro_brick/proc/on_attackby(datum/source, obj/item/item, mob/user, params)
+	SIGNAL_HANDLER
 	if(try_crush_microbricks(user))
-		return TRUE
+		return COMPONENT_NO_AFTERATTACK
+
+	if(istype(item, /obj/item/moon) && istype(src, /obj/structure/micro_brick/small_house))
+		to_chat(user, span_warning("Oh no! Exposed to the moonlight, [src] transforms into a warehouse!"))
+		var/obj/structure/micro_brick/small_warehouse/warehouse = new(loc)
+		warehouse.setDir(dir)
+		warehouse.anchored = anchored
+		qdel(src)
+		return COMPONENT_NO_AFTERATTACK
 
 	if(istype(item, /obj/item/stack/medical/wrap/sticky_tape))
 		var/obj/item/stack/tape = item
 		if(tape.use(1))
 			to_chat(user, span_notice("You glue the bricks to the floor."))
-			set_anchored(TRUE)
-		return TRUE
+			anchored = TRUE
+		return COMPONENT_NO_AFTERATTACK
 
 	if(istype(item, /obj/item/crowbar))
 		to_chat(user, span_notice("You pry the bricks from the floor."))
-		set_anchored(FALSE)
-		return TRUE
-
-	//probably could better, but im busy playing warframe rn to help Summer lmao -Dahl
-	// Moved it to the top, MERP! Also... i CHANGED THE CODE. Side note, AAAAAAA! -Summer
+		anchored = FALSE
+		return COMPONENT_NO_AFTERATTACK
 
 /obj/structure/micro_brick/proc/handatacc(datum/source, mob/user, list/modifiers)
-	return try_crush_microbricks(user)
+	SIGNAL_HANDLER
+	if(try_crush_microbricks(user))
+		return COMPONENT_CANCEL_ATTACK_CHAIN
 
 /obj/structure/micro_brick/proc/try_crush_microbricks(mob/stomper)
 	var/mob/living/living_stomper = stomper
@@ -124,7 +132,6 @@
 	name = "Small business"
 	desc = "A place for not many 9's with how many 5's"
 	icon_state = "smallbusiness"
-	var/rotation_flags = TRUE
 	resistance_flags = FLAMMABLE
 	max_integrity = 100
 	integrity_failure = 30
@@ -161,20 +168,17 @@
 	w_class = WEIGHT_CLASS_TINY
 
 
-GLOBAL_LIST_INIT(micro_bricks_recipes, list ( \
-	new /datum/stack_recipe("Road fourway", /obj/structure/micro_brick/road_fourway, 2, time = 0.2 SECONDS, one_per_turf = TRUE, on_floor = TRUE), \
-	new /datum/stack_recipe("Road threeway", /obj/structure/micro_brick/road_threeway, 2, time = 0.2 SECONDS, one_per_turf = TRUE, on_floor = TRUE), \
-	new /datum/stack_recipe("Road straight", /obj/structure/micro_brick/road_straight, 2, time = 0.2 SECONDS, one_per_turf = TRUE, on_floor = TRUE), \
-	new /datum/stack_recipe("Road turn", /obj/structure/micro_brick/Road_turn, 2, time = 0.2 SECONDS, one_per_turf = TRUE, on_floor = TRUE), \
-	null, \
-	new /datum/stack_recipe("Small houses", /obj/structure/micro_brick/small_house, 5, time = 0.2 SECONDS, one_per_turf = TRUE, on_floor = TRUE), \
-	new /datum/stack_recipe("Small business", /obj/structure/micro_brick/small_business, 5, time = 0.2 SECONDS, one_per_turf = TRUE, on_floor = TRUE), \
-	new /datum/stack_recipe("Small warehouse", /obj/structure/micro_brick/small_warehouse, 5, time = 0.2 SECONDS, one_per_turf = TRUE, on_floor = TRUE), \
-	new /datum/stack_recipe("Small museum", /obj/structure/micro_brick/small_museum, 5, time = 0.2 SECONDS, one_per_turf = TRUE, on_floor = TRUE), \
-	null, \
-	new /datum/stack_recipe("Small moon", /obj/item/moon, 5, time = 0.2 SECONDS, crafting_flags = NONE), \
-	null, \
-	))
+GLOBAL_LIST_INIT(micro_bricks_recipes, list(
+	new /datum/stack_recipe("Road fourway", /obj/structure/micro_brick/road_fourway, 2, time = 0.2 SECONDS, crafting_flags = CRAFT_ONE_PER_TURF | CRAFT_ON_SOLID_GROUND, category = CAT_MISC),
+	new /datum/stack_recipe("Road threeway", /obj/structure/micro_brick/road_threeway, 2, time = 0.2 SECONDS, crafting_flags = CRAFT_ONE_PER_TURF | CRAFT_ON_SOLID_GROUND, category = CAT_MISC),
+	new /datum/stack_recipe("Road straight", /obj/structure/micro_brick/road_straight, 2, time = 0.2 SECONDS, crafting_flags = CRAFT_ONE_PER_TURF | CRAFT_ON_SOLID_GROUND, category = CAT_MISC),
+	new /datum/stack_recipe("Road turn", /obj/structure/micro_brick/Road_turn, 2, time = 0.2 SECONDS, crafting_flags = CRAFT_ONE_PER_TURF | CRAFT_ON_SOLID_GROUND, category = CAT_MISC),
+	new /datum/stack_recipe("Small houses", /obj/structure/micro_brick/small_house, 5, time = 0.2 SECONDS, crafting_flags = CRAFT_ONE_PER_TURF | CRAFT_ON_SOLID_GROUND, category = CAT_MISC),
+	new /datum/stack_recipe("Small business", /obj/structure/micro_brick/small_business, 5, time = 0.2 SECONDS, crafting_flags = CRAFT_ONE_PER_TURF | CRAFT_ON_SOLID_GROUND, category = CAT_MISC),
+	new /datum/stack_recipe("Small warehouse", /obj/structure/micro_brick/small_warehouse, 5, time = 0.2 SECONDS, crafting_flags = CRAFT_ONE_PER_TURF | CRAFT_ON_SOLID_GROUND, category = CAT_MISC),
+	new /datum/stack_recipe("Small museum", /obj/structure/micro_brick/small_museum, 5, time = 0.2 SECONDS, crafting_flags = CRAFT_ONE_PER_TURF | CRAFT_ON_SOLID_GROUND, category = CAT_MISC),
+	new /datum/stack_recipe("Small moon", /obj/item/moon, 5, time = 0.2 SECONDS, crafting_flags = NONE, category = CAT_MISC),
+))
 
 /obj/item/stack/sheet/micro_bricks/get_main_recipes()
 	. = ..()
