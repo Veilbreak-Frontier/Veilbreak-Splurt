@@ -7,7 +7,7 @@
 	SIGNAL_HANDLER
 	if(!spraycan.actually_paints)
 		return
-	if(is_color_dark(spraycan.paint_color, threshold = 55))
+	if(is_dark_color)
 		set_opacity(255)
 	else
 		set_opacity(initial(opacity))
@@ -24,7 +24,7 @@
 	SIGNAL_HANDLER
 	if(!spraycan.actually_paints)
 		return
-	veil_tinted = is_color_dark(spraycan.paint_color, threshold = 55)
+	veil_tinted = is_dark_color
 	if(!density)
 		return
 	set_opacity(veil_tinted ? 255 : initial(opacity))
@@ -54,7 +54,7 @@
 	SIGNAL_HANDLER
 	if(!spraycan.actually_paints || !glass)
 		return
-	veil_tinted = is_color_dark(spraycan.paint_color, threshold = 55)
+	veil_tinted = is_dark_color
 	if(!density || !visible)
 		return
 	set_opacity(veil_tinted)
