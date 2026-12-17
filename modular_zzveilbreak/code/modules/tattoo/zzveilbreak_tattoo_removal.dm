@@ -50,7 +50,7 @@
 	var/mob/living/carbon/human/patient = get_patient(operating_on)
 	if(!ishuman(patient) || isprotean(patient) || issynthetic(patient))
 		return FALSE
-	return length(get_accessible_custom_tattoos(patient, operated_zone)) > 0
+	return length(get_accessible_custom_tattoos(patient, operated_zone)) > 0 && ..()
 
 /datum/surgery_operation/limb/remove_custom_tattoo/tool_check(obj/item/tool)
 	if(istype(tool, /obj/item/weldingtool))
@@ -182,13 +182,13 @@
 	desc = "Scrape away a custom tattoo on a mechanical patient."
 	operation_flags = OPERATION_SELF_OPERABLE | OPERATION_AFFECTS_MOOD | OPERATION_MECHANIC
 	required_bodytype = BODYTYPE_ROBOTIC
-	all_surgery_states_required = SURGERY_SKIN_OPEN | SURGERY_VESSELS_CLAMPED
+	all_surgery_states_required = SURGERY_SKIN_OPEN
 
 /datum/surgery_operation/limb/remove_custom_tattoo/mechanic/snowflake_check_availability(atom/movable/operating_on, mob/living/surgeon, tool, operated_zone)
 	var/mob/living/carbon/human/patient = get_patient(operating_on)
 	if(!ishuman(patient) || isprotean(patient))
 		return FALSE
-	return length(get_accessible_custom_tattoos(patient, operated_zone)) > 0
+	return length(get_accessible_custom_tattoos(patient, operated_zone)) > 0 && ..()
 
 /datum/surgery_operation/limb/protean_tattoo_flush
 	name = "flush nanite tattoo pigments"
@@ -200,7 +200,7 @@
 	time = 4 SECONDS
 	operation_flags = OPERATION_SELF_OPERABLE | OPERATION_AFFECTS_MOOD | OPERATION_MECHANIC
 	required_bodytype = BODYTYPE_NANO
-	all_surgery_states_required = SURGERY_SKIN_OPEN | SURGERY_VESSELS_CLAMPED
+	all_surgery_states_required = SURGERY_SKIN_OPEN
 
 /datum/surgery_operation/limb/protean_tattoo_flush/snowflake_check_availability(atom/movable/operating_on, mob/living/surgeon, tool, operated_zone)
 	var/mob/living/carbon/human/patient = get_patient(operating_on)
@@ -218,6 +218,7 @@
 		return FALSE
 
 	operation_args[VEILBREAK_OPERATION_TATTOO] = target_tattoo
+	operation_args[OPERATION_TARGET_ZONE] = target_tattoo.body_part
 	display_results(
 		surgeon,
 		patient,
