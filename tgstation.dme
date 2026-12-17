@@ -12094,4 +12094,5 @@
 #include "modular_zzveilbreak\code\modules\microbricks\micro_bricks.dm"
 #include "modular_zzveilbreak\code\modules\structures\window_tint.dm"
 #include "modular_zzveilbreak\code\modules\toys\lovedice.dm"
+#include "modular_zzveilbreak\code\modules\reagent_forging\bluespace_smithing_fix.dm"
 // END_INCLUDE
