@@ -11608,6 +11608,7 @@
 #include "modular_zzveilbreak\code\datums\components\spawner.dm"
 #include "modular_zzveilbreak\code\datums\elements\holder_micro.dm"
 #include "modular_zzveilbreak\code\datums\quirks\ignite.dm"
+#include "modular_zzveilbreak\code\datums\quirks\lisp.dm"
 #include "modular_zzveilbreak\code\datums\quirks\static.dm"
 #include "modular_zzveilbreak\code\datums\quirks\negative\hard_of_hearing.dm"
 #include "modular_zzveilbreak\code\datums\quirks\Will_to_live.dm"
