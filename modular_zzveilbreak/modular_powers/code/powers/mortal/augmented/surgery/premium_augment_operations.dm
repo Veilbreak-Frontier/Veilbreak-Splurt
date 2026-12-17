@@ -58,7 +58,7 @@
 
 /datum/surgery_operation/limb/premium_augment_access/snowflake_check_availability(atom/movable/operating_on, mob/living/surgeon, tool, operated_zone)
 	var/mob/living/carbon/human/patient = get_patient(operating_on)
-	return ishuman(patient) && length(get_premium_augments_for_zone(patient, operated_zone)) > 0
+	return ishuman(patient) && length(get_premium_augments_for_zone(patient, operated_zone)) > 0 && ..()
 
 /datum/surgery_operation/limb/premium_augment_access/on_preop(obj/item/bodypart/limb, mob/living/surgeon, obj/item/tool, list/operation_args)
 	var/mob/living/carbon/human/patient = limb.owner
@@ -113,7 +113,7 @@
 
 /datum/surgery_operation/limb/premium_augment_maintenance/snowflake_check_availability(atom/movable/operating_on, mob/living/surgeon, tool, operated_zone)
 	var/mob/living/carbon/human/patient = get_patient(operating_on)
-	return ishuman(patient) && length(get_premium_augments_for_zone(patient, operated_zone)) > 0
+	return ishuman(patient) && length(get_premium_augments_for_zone(patient, operated_zone)) > 0 && ..()
 
 /datum/surgery_operation/limb/premium_augment_maintenance/on_preop(obj/item/bodypart/limb, mob/living/surgeon, obj/item/tool, list/operation_args)
 	var/mob/living/carbon/human/patient = limb.owner
@@ -162,12 +162,12 @@
 	name = "open premium augment hatch"
 	operation_flags = parent_type::operation_flags | OPERATION_MECHANIC | OPERATION_SELF_OPERABLE
 	required_bodytype = BODYTYPE_ROBOTIC
-	all_surgery_states_required = SURGERY_SKIN_OPEN | SURGERY_VESSELS_CLAMPED
+	all_surgery_states_required = SURGERY_SKIN_OPEN
 
 /datum/surgery_operation/limb/premium_augment_maintenance/mechanic
 	name = "service premium augment"
 	operation_flags = parent_type::operation_flags | OPERATION_MECHANIC | OPERATION_SELF_OPERABLE
 	required_bodytype = BODYTYPE_ROBOTIC
-	all_surgery_states_required = SURGERY_SKIN_OPEN | SURGERY_VESSELS_CLAMPED
+	all_surgery_states_required = SURGERY_SKIN_OPEN
 
 #undef VEILBREAK_OPERATION_PREMIUM_ORGAN
