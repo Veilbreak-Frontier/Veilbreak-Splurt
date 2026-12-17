@@ -11770,6 +11770,7 @@
 #include "modular_zzveilbreak\code\modules\surgery\operations\operation_revival.dm"
 #include "modular_zzveilbreak\code\modules\surgery\operations\operation_subsystem_upgrades.dm"
 #include "modular_zzveilbreak\code\modules\surgery\operations\operation_zombie.dm"
+#include "modular_zzveilbreak\code\modules\surgery\organs\external\mushroom_cap.dm"
 #include "modular_zzveilbreak\code\modules\surgery\organs\internal\cyberimp\cortical_brain_override.dm"
 #include "modular_zzveilbreak\code\modules\surgery\organs\internal\ears\_ears.dm"
 #include "modular_zzveilbreak\code\modules\surgery\organs\internal\lungs\delirium_breath.dm"
