@@ -91,6 +91,7 @@
 	messenger = /obj/item/storage/backpack/messenger/explorer
 
 	backpack_contents = list(
+		/obj/item/choice_beacon/explorer_weapon_kit = 1,
 		/obj/item/gun/energy/recharge/kinetic_accelerator = 1,
 		/obj/item/extraction_pack = 1,
 		/obj/item/knife/combat/survival = 1,
@@ -101,6 +102,44 @@
 	box = /obj/item/storage/box/survival/mining
 	chameleon_extras = /obj/item/gun/energy/recharge/kinetic_accelerator
 	wintercoat = /obj/item/clothing/suit/hooded/wintercoat/miner
+
+/obj/item/choice_beacon/explorer_weapon_kit
+	name = "expeditionary handgun delivery beacon"
+	desc = "A single-use Nanotrasen expeditionary requisition beacon. Activate in hand to call down an off-station handgun fitted with an outback firing pin."
+	company_source = "Nanotrasen Expeditionary Logistics"
+	company_message = span_bold("Supply pod incoming, please stand back from the landing site.")
+
+/obj/item/choice_beacon/explorer_weapon_kit/generate_display_names()
+	return list(
+		"Murphy Service Pistol (9mm)" = /obj/item/gun/ballistic/automatic/pistol/sec_glock,
+		"Eland Revolver (.35 Sol)" = /obj/item/gun/ballistic/revolver/sol,
+		"Plasma Projector" = /obj/item/gun/ballistic/automatic/pistol/plasma_thrower,
+		"12 Gauge Revolver" = /obj/item/gun/ballistic/revolver/shotgun_revolver,
+	)
+
+/obj/item/choice_beacon/explorer_weapon_kit/spawn_option(choice_path, mob/living/user)
+	var/turf/target_turf = get_turf(user)
+	var/obj/item/gun/spawned_gun = new choice_path()
+	if(spawned_gun.pin)
+		qdel(spawned_gun.pin)
+	var/obj/item/firing_pin/explorer/outback_pin = new()
+	outback_pin.gun_insert(new_gun = spawned_gun, starting = TRUE)
+
+	var/list/pod_contents = list(spawned_gun)
+	if(istype(spawned_gun, /obj/item/gun/ballistic/automatic/pistol/sec_glock))
+		pod_contents += new /obj/item/ammo_box/magazine/security()
+	else if(istype(spawned_gun, /obj/item/gun/ballistic/revolver/sol))
+		pod_contents += new /obj/item/ammo_box/c35sol()
+	else if(istype(spawned_gun, /obj/item/gun/ballistic/automatic/pistol/plasma_thrower))
+		pod_contents += new /obj/item/ammo_box/magazine/recharge/plasma_battery()
+	else if(istype(spawned_gun, /obj/item/gun/ballistic/revolver/shotgun_revolver))
+		pod_contents += new /obj/item/ammo_box/advanced/s12gauge/bean()
+
+	podspawn(list(
+		"target" = target_turf,
+		"style" = /datum/pod_style/centcom,
+		"spawn" = pod_contents,
+	))
 
 /obj/effect/landmark/start/explorer
 	name = JOB_EXPLORER
