@@ -12093,4 +12093,5 @@
 #include "modular_oculis\modules\drinks\code\status_effects.dm"
 #include "modular_zzveilbreak\code\modules\microbricks\micro_bricks.dm"
 #include "modular_zzveilbreak\code\modules\structures\window_tint.dm"
+#include "modular_zzveilbreak\code\modules\toys\lovedice.dm"
 // END_INCLUDE
