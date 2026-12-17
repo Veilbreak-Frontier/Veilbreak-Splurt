@@ -8,22 +8,19 @@
 	var/extra_pairs = 1
 	var/veil_species_granted = FALSE
 
-/datum/quirk/multiple_arms/add_to_holder(mob/living/new_holder, quirk_transfer = FALSE, client/client_source, announce = TRUE)
-	if(ishuman(new_holder))
-		var/mob/living/carbon/human/human_holder = new_holder
-		for(var/datum/quirk/multiple_arms/existing in human_holder.quirks)
-			if(existing == src)
-				continue
-			if(existing.extra_pairs >= extra_pairs)
-				qdel(src)
-				return FALSE
-			human_holder.remove_quirk(existing.type)
-	return ..()
-
 /datum/quirk/multiple_arms/add_unique(client/client_source)
 	var/mob/living/carbon/human/human_holder = quirk_holder
 	if(!istype(human_holder))
 		return
+
+	for(var/datum/quirk/multiple_arms/existing in human_holder.quirks)
+		if(existing == src)
+			continue
+		if(existing.extra_pairs >= extra_pairs)
+			qdel(src)
+			return
+		human_holder.remove_quirk(existing.type)
+
 	RegisterSignal(human_holder, COMSIG_MOB_HUD_CREATED, PROC_REF(on_hud_created))
 	apply_extra_arms()
 
@@ -55,11 +52,9 @@
 		UnregisterSignal(human_holder, COMSIG_MOB_HUD_CREATED)
 		for(var/i in human_holder.hand_bodyparts.len to 3 step -1)
 			var/obj/item/bodypart/extra_arm = human_holder.hand_bodyparts[i]
-			if(extra_arm)
-				human_holder.dropItemToGround(human_holder.get_item_for_held_index(i), TRUE)
-				extra_arm.drop_limb(special = TRUE, move_to_floor = FALSE)
-				qdel(extra_arm)
 			human_holder.hand_bodyparts[i] = null
+			extra_arm?.drop_limb(special = TRUE, move_to_floor = FALSE)
+			qdel(extra_arm)
 		human_holder.hand_bodyparts.len = 2
 		human_holder.held_items.len = 2
 		human_holder.set_num_hands(2)
@@ -90,9 +85,10 @@
 	. = ..()
 	for(var/datum/quirk/multiple_arms/existing in human_who_gained_species.quirks)
 		return
-	var/datum/quirk/multiple_arms/one_pair/quirk = new()
-	quirk.veil_species_granted = TRUE
-	quirk.add_to_holder(human_who_gained_species, announce = FALSE)
+	if(human_who_gained_species.add_quirk(/datum/quirk/multiple_arms/one_pair, announce = FALSE))
+		for(var/datum/quirk/multiple_arms/one_pair/added in human_who_gained_species.quirks)
+			added.veil_species_granted = TRUE
+			break
 
 /datum/species/moth/on_species_loss(mob/living/carbon/human/human, datum/species/new_species, pref_load)
 	for(var/datum/quirk/multiple_arms/existing in human.quirks)
