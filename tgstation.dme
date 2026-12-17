@@ -11706,6 +11706,7 @@
 #include "modular_zzveilbreak\code\modules\jobs\job_types\_job.dm"
 #include "modular_zzveilbreak\code\modules\jobs\fair_single_slot.dm"
 #include "modular_zzveilbreak\code\modules\jobs\job_types\security_languages.dm"
+#include "modular_zzveilbreak\code\modules\jobs\job_types\explorer.dm"
 #include "modular_zzveilbreak\code\modules\jukebox_online\_jukebox_online_defines.dm"
 #include "modular_zzveilbreak\code\modules\jukebox_online\jukebox_api.dm"
 #include "modular_zzveilbreak\code\modules\jukebox_online\jukebox_library.dm"
