@@ -12089,4 +12089,6 @@
 #include "modular_zzveilbreak\modules\taur_mechanics\taur_body_overrides.dm"
 #include "modular_zzveilbreak\modules\taur_mechanics\taur_leg_surgery.dm"
 #include "modular_zzveilbreak\modular_skyrat\modules\verbs\code\subtle.dm"
+#include "modular_oculis\modules\drinks\code\drinks.dm"
+#include "modular_oculis\modules\drinks\code\status_effects.dm"
 // END_INCLUDE
