@@ -12091,4 +12091,5 @@
 #include "modular_zzveilbreak\modular_skyrat\modules\verbs\code\subtle.dm"
 #include "modular_oculis\modules\drinks\code\drinks.dm"
 #include "modular_oculis\modules\drinks\code\status_effects.dm"
+#include "modular_zzveilbreak\code\modules\microbricks\micro_bricks.dm"
 // END_INCLUDE
