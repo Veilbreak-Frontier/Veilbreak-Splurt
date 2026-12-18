@@ -11707,6 +11707,7 @@
 #include "modular_zzveilbreak\code\modules\jobs\fair_single_slot.dm"
 #include "modular_zzveilbreak\code\modules\jobs\job_types\security_languages.dm"
 #include "modular_zzveilbreak\code\modules\jobs\job_types\explorer.dm"
+#include "modular_zzveilbreak\code\modules\flora\layenia_crystals.dm"
 #include "modular_zzveilbreak\code\modules\jobs\job_types\stowaway.dm"
 #include "modular_zzveilbreak\code\modules\shuttle\diy_shuttle_crafting.dm"
 #include "modular_zzveilbreak\code\modules\mob\living\carbon\human\species_types\jelly_split.dm"
