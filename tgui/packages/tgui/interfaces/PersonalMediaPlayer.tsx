@@ -41,6 +41,7 @@ interface MediaPlayerData {
   status_message: string;
   uploading: boolean;
   upload_ack: number;
+  upload_session: number;
   pending_metadata_track_id: string | null;
   tracks: MediaTrack[];
 }
@@ -69,6 +70,14 @@ export const PersonalMediaPlayer = () => {
       ackWaiterRef.current();
     }
   }, [upload_ack]);
+  const sessionRef = useRef(upload_session);
+  const sessionWaiterRef = useRef<(() => void) | null>(null);
+  sessionRef.current = upload_session;
+  useEffect(() => {
+    if (sessionWaiterRef.current) {
+      sessionWaiterRef.current();
+    }
+  }, [upload_session]);
 
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
@@ -97,6 +106,7 @@ export const PersonalMediaPlayer = () => {
     status_message = '',
     uploading: serverUploading = false,
     upload_ack = -1,
+    upload_session = 0,
     pending_metadata_track_id = null,
     tracks = [],
   } = data || {};
@@ -168,19 +178,36 @@ export const PersonalMediaPlayer = () => {
         reader.readAsDataURL(file);
       });
       const base64Data = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
-      const CHUNK_SIZE = 12288;
+      const CHUNK_SIZE = 16384;
       const totalChunks = Math.max(1, Math.ceil(base64Data.length / CHUNK_SIZE));
-      ackRef.current = -999;
-      act('upload_start', {
-        filename: file.name,
-        total: totalChunks,
-        expected_bytes: file.size,
-      });
-      let startWait = 0;
-      while (ackRef.current !== -1) {
-        await new Promise((r) => setTimeout(r, 50));
-        startWait++;
-        if (startWait > 40) {
+      const sessionId = Math.floor(Math.random() * 100000000) + 1;
+
+      let startRetries = 0;
+      while (sessionRef.current !== sessionId) {
+        act('upload_start', {
+          filename: file.name,
+          total: totalChunks,
+          expected_bytes: file.size,
+          session: sessionId,
+        });
+        await new Promise<void>((resolve) => {
+          const timer = setTimeout(() => {
+            sessionWaiterRef.current = null;
+            resolve();
+          }, 350);
+          sessionWaiterRef.current = () => {
+            if (sessionRef.current === sessionId) {
+              clearTimeout(timer);
+              sessionWaiterRef.current = null;
+              resolve();
+            }
+          };
+        });
+        if (sessionRef.current === sessionId) {
+          break;
+        }
+        startRetries++;
+        if (startRetries > 10) {
           throw new Error('Server did not acknowledge upload_start.');
         }
       }
@@ -224,9 +251,11 @@ export const PersonalMediaPlayer = () => {
           }
         }
       }
+
       if (ackRef.current < totalChunks - 1) {
         throw new Error('Upload incomplete before finish. Please try again.');
       }
+
       setUploadPercent(90);
       setLocalProgress(`Step 3/3: Converting ${file.name} to OGG on backend...`);
       act('upload_finish');

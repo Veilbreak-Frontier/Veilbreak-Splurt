@@ -30,6 +30,7 @@
 	var/upload_total_chunks = 0
 	var/upload_expected_bytes = 0
 	var/upload_ack = -1
+	var/upload_session = 0
 	var/ipod_64k_var_pad_v1 = 0
 	var/upload_chunk_total = 0
 	var/pending_metadata_track_id
@@ -306,6 +307,8 @@
 
 		if("upload_start")
 			var/filename = params["filename"]
+			var/session_id = text2num(params["session"])
+			var/session = text2num(params["session"])
 			var/total = text2num(params["total"])
 			var/expected_bytes = text2num(params["expected_bytes"])
 			if(!filename || isnull(total) || total <= 0)
@@ -315,6 +318,8 @@
 			upload_total_chunks = total
 			upload_expected_bytes = expected_bytes || 0
 			upload_ack = -1
+			upload_session = session_id || world.time
+			upload_session = session || 1
 			status_message = "Starting upload of [filename] (0/[total])..."
 			return TRUE
 
