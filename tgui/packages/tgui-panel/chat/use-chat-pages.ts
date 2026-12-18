@@ -6,6 +6,10 @@ import {
   currentPageIdAtom,
   mainPage,
 } from './atom';
+// VEILBREAK EDIT START - Persist chat tab changes immediately
+import { scheduleServerSettingsBackup } from '../settings/serverSync';
+import { saveChatToStorage } from './helpers';
+// VEILBREAK EDIT END
 import { createPage } from './model';
 import { chatRenderer } from './renderer';
 import type { Page } from './types';
@@ -28,6 +32,12 @@ export function useChatPages() {
     }));
 
     chatRenderer.changePage(draft);
+    // VEILBREAK EDIT START - Persist chat tab changes immediately
+    setTimeout(() => {
+      saveChatToStorage();
+      scheduleServerSettingsBackup(true);
+    }, 0);
+    // VEILBREAK EDIT END
   }
 
   function changeChatPage(page: Page): void {
@@ -62,6 +72,12 @@ export function useChatPages() {
     draftPages[toIndex] = tmp;
 
     setPages(draftPages);
+    // VEILBREAK EDIT START - Persist chat tab changes immediately
+    setTimeout(() => {
+      saveChatToStorage();
+      scheduleServerSettingsBackup(true);
+    }, 0);
+    // VEILBREAK EDIT END
   }
 
   function moveChatRight(): void {
@@ -80,6 +96,12 @@ export function useChatPages() {
     draftPages[toIndex] = tmp;
 
     setPages(draftPages);
+    // VEILBREAK EDIT START - Persist chat tab changes immediately
+    setTimeout(() => {
+      saveChatToStorage();
+      scheduleServerSettingsBackup(true);
+    }, 0);
+    // VEILBREAK EDIT END
   }
 
   function removeChatPage(): void {
@@ -99,6 +121,12 @@ export function useChatPages() {
     setPages(finalPages);
     setCurrentPageId(finalPages[0]);
     chatRenderer.changePage(finalRecord[finalPages[0]]);
+    // VEILBREAK EDIT START - Persist chat tab changes immediately
+    setTimeout(() => {
+      saveChatToStorage();
+      scheduleServerSettingsBackup(true);
+    }, 0);
+    // VEILBREAK EDIT END
   }
 
   function toggleAcceptedType(type: string): void {
@@ -116,6 +144,12 @@ export function useChatPages() {
       ...pagesRecord,
       [currentPageId]: draft,
     });
+    // VEILBREAK EDIT START - Persist chat tab changes immediately
+    setTimeout(() => {
+      saveChatToStorage();
+      scheduleServerSettingsBackup(true);
+    }, 0);
+    // VEILBREAK EDIT END
   }
 
   function updateChatPage(page: Partial<Page>): void {
@@ -128,6 +162,12 @@ export function useChatPages() {
       ...pagesRecord,
       [currentPageId]: draft,
     });
+    // VEILBREAK EDIT START - Persist chat tab changes immediately
+    setTimeout(() => {
+      saveChatToStorage();
+      scheduleServerSettingsBackup(true);
+    }, 0);
+    // VEILBREAK EDIT END
   }
 
   return {

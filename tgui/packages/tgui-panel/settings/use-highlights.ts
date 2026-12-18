@@ -1,4 +1,7 @@
 import { storage } from 'common/storage';
+// VEILBREAK EDIT START - Sync highlight changes to server immediately
+import { scheduleServerSettingsBackup } from './serverSync';
+// VEILBREAK EDIT END
 import { useAtom, useAtomValue } from 'jotai';
 import { createUuid } from 'tgui-core/uuid';
 import { chatRenderer } from '../chat/renderer';
@@ -16,6 +19,9 @@ export function useHighlights() {
       ...settings,
       ...update,
     });
+    // VEILBREAK EDIT START - Sync highlight changes to server immediately
+    scheduleServerSettingsBackup(true);
+    // VEILBREAK EDIT END
     chatRenderer.setHighlight(
       update.highlightSettings,
       update.highlightSettingById,

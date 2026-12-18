@@ -3,6 +3,9 @@ import DOMPurify from 'dompurify';
 import { useAtom, useAtomValue } from 'jotai';
 import { useEffect } from 'react';
 import { settingsLoadedAtom } from '../settings/atoms';
+// VEILBREAK EDIT START - Chat tabs server sync
+import { getLocalSyncTimestamp, getServerBackup, scheduleServerSettingsBackup, setLocalSyncTimestamp } from '../settings/serverSync';
+// VEILBREAK EDIT END
 import { chatLoadedAtom, versionAtom } from './atom';
 import { MESSAGE_SAVE_INTERVAL } from './constants';
 import { saveChatToStorage } from './helpers';
@@ -50,10 +53,24 @@ export function useChatPersistence() {
   }, [loaded]);
 
   async function loadChatFromStorage(): Promise<void> {
-    const [state, messages] = await Promise.all([
+    // VEILBREAK EDIT START - Restore chat tabs/state from server backup if missing or newer
+    let [state, messages] = await Promise.all([
       storage.get('chat-state'),
       storage.get('chat-messages'),
     ]);
+    const [backup, localUpdatedAt] = await Promise.all([
+      getServerBackup(),
+      getLocalSyncTimestamp(),
+    ]);
+    const serverUpdatedAt = backup?.updatedAt ?? 0;
+    if (backup?.chatState && (!state || serverUpdatedAt > localUpdatedAt)) {
+      state = backup.chatState;
+      if (serverUpdatedAt > 0) {
+        await setLocalSyncTimestamp(serverUpdatedAt);
+      }
+      console.log('Restored chat tabs/state from server backup');
+    }
+    // VEILBREAK EDIT END
 
     surfaceStorageDiagnostics(storage.diagnostics);
 
@@ -67,6 +84,9 @@ export function useChatPersistence() {
     } else if (state && 'version' in state && state.version === version) {
       console.log('Loaded chat state from storage:', state);
       startChatStateMigration(state);
+      // VEILBREAK EDIT START - Sync loaded chat tabs/state to server
+      scheduleServerSettingsBackup(false);
+      // VEILBREAK EDIT END
     } else {
       // Discard incompatible versions
       console.log('Discarded incompatible chat state from storage:', state);
