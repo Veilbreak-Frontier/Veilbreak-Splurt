@@ -30,6 +30,7 @@
 	var/upload_total_chunks = 0
 	var/upload_expected_bytes = 0
 	var/upload_ack = -1
+	var/ipod_64k_var_pad_v1 = 0
 	var/upload_chunk_total = 0
 	var/pending_metadata_track_id
 	var/mob/living/current_listener
