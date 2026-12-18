@@ -62,6 +62,8 @@ export const PersonalMediaPlayer = () => {
 
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
+  const [localProgress, setLocalProgress] = useState('');
+  const [uploadPercent, setUploadPercent] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
 
   const [editingTrackId, setEditingTrackId] = useState<string | null>(null);
@@ -143,6 +145,8 @@ export const PersonalMediaPlayer = () => {
 
     setUploading(true);
     setUploadError('');
+    setUploadPercent(5);
+    setLocalProgress(`Step 1/3: Reading ${file.name}...`);
 
     try {
       const dataUrl: string = await new Promise((resolve, reject) => {
@@ -152,16 +156,34 @@ export const PersonalMediaPlayer = () => {
         reader.readAsDataURL(file);
       });
       const base64Data = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
-      act('upload_b64', {
-        filename: file.name,
-        data_b64: base64Data,
-      });
+      const CHUNK_SIZE = 16384;
+      const totalChunks = Math.max(1, Math.ceil(base64Data.length / CHUNK_SIZE));
+      for (let i = 0; i < totalChunks; i++) {
+        const slice = base64Data.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
+        const pct = 10 + Math.round(((i + 1) / totalChunks) * 75);
+        setUploadPercent(pct);
+        setLocalProgress(
+          `Step 2/3: Uploading ${file.name} (${i + 1}/${totalChunks} chunks)...`,
+        );
+        act('upload_chunk', {
+          filename: file.name,
+          index: i,
+          total: totalChunks,
+          chunk: slice,
+        });
+        await new Promise((r) => setTimeout(r, 25));
+      }
+      setUploadPercent(90);
+      setLocalProgress(`Step 3/3: Converting ${file.name} to OGG on backend...`);
+      act('upload_finish');
     } catch (err: any) {
       setUploadError(
         err?.message || 'Failed to read audio file.',
       );
+      setUploadPercent(0);
     } finally {
       setUploading(false);
+      setLocalProgress('');
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
       }
@@ -204,11 +226,11 @@ export const PersonalMediaPlayer = () => {
                 fontSize="16px"
                 color={playing ? 'green' : 'gray'}
               >
-                {playing && current_track_title
+                {Boolean(playing) && current_track_title
                   ? current_track_title
                   : 'Stopped'}
               </Box>
-              {playing && (current_track_artist || current_track_album) && (
+              {Boolean(playing) && (current_track_artist || current_track_album) && (
                 <Box textAlign="center" fontSize="12px" color="label" mt={0.5}>
                   {[current_track_artist, current_track_album]
                     .filter(Boolean)
@@ -216,7 +238,7 @@ export const PersonalMediaPlayer = () => {
                 </Box>
               )}
 
-              {playing && (
+              {Boolean(playing) && (
                 <Flex align="center" mt={1.5}>
                   <Flex.Item grow mr={1}>
                     <Box height="8px" backgroundColor="black" position="relative">
@@ -313,20 +335,42 @@ export const PersonalMediaPlayer = () => {
                 </Flex.Item>
               </Flex>
 
-              {uploadError && (
+              {Boolean(uploading || serverUploading) && (
+                <Flex align="center" mt={1}>
+                  <Flex.Item grow mr={1}>
+                    <Box height="10px" backgroundColor="black" position="relative">
+                      <Box
+                        position="absolute"
+                        height="100%"
+                        width={`${serverUploading ? 92 : uploadPercent}%`}
+                        backgroundColor={serverUploading ? '#46b546' : '#3b82f6'}
+                      />
+                    </Box>
+                  </Flex.Item>
+                  <Flex.Item width="45px" textAlign="right" fontSize="12px" bold>
+                    {serverUploading ? '92%' : `${uploadPercent}%`}
+                  </Flex.Item>
+                </Flex>
+              )}
+              {Boolean(uploadError) && (
                 <Box color="red" mt={1} fontSize="12px">
                   {uploadError}
                 </Box>
               )}
-              {!uploadError && status_message && (
-                <Box color="yellow" mt={1} fontSize="12px">
-                  {status_message}
+              {!uploadError && Boolean(localProgress || status_message) && (
+                <Box
+                  color={uploading || serverUploading ? 'teal' : 'green'}
+                  mt={1}
+                  fontSize="12px"
+                  bold={Boolean(uploading || serverUploading)}
+                >
+                  {localProgress || status_message}
                 </Box>
               )}
             </Section>
           </Flex.Item>
 
-          {editingTrackId && (
+          {Boolean(editingTrackId) && (
             <Flex.Item>
               <Section
                 title="Track Metadata Editor (Missing or Custom Tags)"

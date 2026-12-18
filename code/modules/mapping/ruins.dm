@@ -147,21 +147,24 @@
 		var/failed_to_place = TRUE
 		var/target_z = 0
 		var/turf/placed_turf //Where the ruin ended up if we succeeded
-		outer:
-			while(placement_tries > 0)
-				placement_tries--
-				target_z = pick(z_levels)
+		while(placement_tries > 0)
+			placement_tries--
+			target_z = pick(z_levels)
+			if(forced_z)
+				target_z = forced_z
+			var/missing_below = FALSE
+			if(current_pick.always_spawn_with) //If the ruin has part below, make sure that z exists.
+				for(var/v in current_pick.always_spawn_with)
+					if(current_pick.always_spawn_with[v] == PLACE_BELOW)
+						var/turf/T = locate(1,1,target_z)
+						if(!GET_TURF_BELOW(T))
+							missing_below = TRUE
+							break
+			if(missing_below)
 				if(forced_z)
-					target_z = forced_z
-				if(current_pick.always_spawn_with) //If the ruin has part below, make sure that z exists.
-					for(var/v in current_pick.always_spawn_with)
-						if(current_pick.always_spawn_with[v] == PLACE_BELOW)
-							var/turf/T = locate(1,1,target_z)
-							if(!GET_TURF_BELOW(T))
-								if(forced_z)
-									continue outer
-								else
-									break outer
+					continue
+				else
+					break
 
 				placed_turf = current_pick.try_to_place(target_z,whitelist_typecache,forced_turf,clear_below)
 				if(!placed_turf)

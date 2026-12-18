@@ -25,6 +25,9 @@
 	var/track_start_time = 0
 	var/status_message = ""
 	var/uploading = FALSE
+	var/list/upload_chunks
+	var/upload_filename
+	var/upload_chunk_total = 0
 	var/pending_metadata_track_id
 	var/mob/living/current_listener
 	var/mob/tracked_carrier
@@ -296,6 +299,36 @@
 			SSipod.sync_tracks_async(src)
 			return TRUE
 
+		if("upload_chunk")
+			var/idx = text2num(params["index"])
+			var/total = text2num(params["total"])
+			var/chunk = params["chunk"]
+			var/filename = params["filename"]
+			if(!chunk || !filename || isnull(idx) || isnull(total))
+				return TRUE
+			if(idx == 0 || !islist(upload_chunks))
+				upload_chunks = list()
+				upload_filename = filename
+			upload_chunks += chunk
+			status_message = "Uploading [filename] ([idx + 1]/[total])..."
+			return TRUE
+
+		if("upload_finish")
+			if(!islist(upload_chunks) || !upload_filename)
+				status_message = "Upload failed: missing file chunks."
+				return TRUE
+			var/full_b64 = jointext(upload_chunks, "")
+			var/fname = upload_filename
+			upload_chunks = null
+			upload_filename = null
+			if(!SSipod.api_healthy)
+				status_message = "Audio backend is offline—cannot upload right now."
+				return TRUE
+			uploading = TRUE
+			status_message = "Converting [fname] on audio backend..."
+			SSipod.upload_track_async(fname, full_b64, user?.ckey, src)
+			return TRUE
+
 		if("upload_b64")
 			if(uploading)
 				status_message = "An upload is already in progress."
@@ -368,41 +401,3 @@
 			return TRUE
 
 	return FALSE
-
-// Completely replace the legacy iZune Spaceman Headphones across loadouts, vendors, and any direct spawns.
-/datum/loadout_item/ears/ipod
-	name = "Fenotech Earpod"
-	item_path = /obj/item/clothing/ears/ipod/online
-
-/obj/machinery/vending/autodrobe/Initialize(mapload)
-	. = ..()
-	if(products && (/obj/item/clothing/ears/ipod in products))
-		var/amount = products[/obj/item/clothing/ears/ipod]
-		products -= /obj/item/clothing/ears/ipod
-		products[/obj/item/clothing/ears/ipod/online] = amount
-
-/obj/item/clothing/ears/ipod/Initialize(mapload)
-	if(type == /obj/item/clothing/ears/ipod)
-		if(loc)
-			new /obj/item/clothing/ears/ipod/online(loc)
-		return INITIALIZE_HINT_QDEL
-	return ..()
-
-// Completely replace the legacy iZune Spaceman Headphones across loadouts, vendors, and any direct spawns.
-/datum/loadout_item/ears/ipod
-	name = "Fenotech Earpod"
-	item_path = /obj/item/clothing/ears/ipod/online
-
-/obj/machinery/vending/autodrobe/Initialize(mapload)
-	. = ..()
-	if(products && (/obj/item/clothing/ears/ipod in products))
-		var/amount = products[/obj/item/clothing/ears/ipod]
-		products -= /obj/item/clothing/ears/ipod
-		products[/obj/item/clothing/ears/ipod/online] = amount
-
-/obj/item/clothing/ears/ipod/Initialize(mapload)
-	if(type == /obj/item/clothing/ears/ipod)
-		if(loc)
-			new /obj/item/clothing/ears/ipod/online(loc)
-		return INITIALIZE_HINT_QDEL
-	return ..()
