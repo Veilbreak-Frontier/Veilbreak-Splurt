@@ -14,9 +14,6 @@ import { setupHotReloading } from 'tgui-dev-server/link/client';
 import { App } from './app';
 import { bus } from './events/listeners';
 import { setupPanelFocusHacks } from './panelFocus';
-// VEILBREAK EDIT START - Chat settings server sync
-import { handleServerSettingsRestore } from './settings/serverSync';
-// VEILBREAK EDIT END
 import { wsSend } from './websocket/helpers';
 
 const root = createRoot(document.getElementById('react-root')!);
@@ -43,12 +40,6 @@ function setupApp() {
 
   // Dispatch incoming messages as store actions
   Byond.subscribe((type, payload) => {
-    // VEILBREAK EDIT START - Restore chat settings from server backup
-    if (type === 'settings/restore') {
-      handleServerSettingsRestore(payload);
-      return;
-    }
-    // VEILBREAK EDIT END
     bus.dispatch({ type, payload });
     wsSend({ type, payload });
   });

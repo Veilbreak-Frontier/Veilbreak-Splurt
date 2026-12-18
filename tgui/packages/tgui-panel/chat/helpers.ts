@@ -1,7 +1,4 @@
 import { storage } from 'common/storage';
-// VEILBREAK EDIT START - Chat tabs server sync
-import { scheduleServerSettingsBackup } from '../settings/serverSync';
-// VEILBREAK EDIT END
 import { store } from '../events/store';
 import {
   allChatAtom,
@@ -101,7 +98,4 @@ export function saveChatState(state: StoredChatSettings): void {
     ...state,
     pageById,
   });
-  // VEILBREAK EDIT START - Sync saved chat tabs/state to server
-  scheduleServerSettingsBackup(false);
-  // VEILBREAK EDIT END
 }
