@@ -152,7 +152,7 @@
 
 /proc/veil_register_rdd_crystals()
 	var/static/crystals_registered = FALSE
-	if(crystals_registered || !GLOB.rdd_designs)
+	if(crystals_registered)
 		return
 	crystals_registered = TRUE
 	GLOB.rdd_designs["Crystals"] = list(
@@ -180,5 +180,9 @@
 	return ..()
 
 /obj/item/construction/rdd/Initialize(mapload)
+	veil_register_rdd_crystals()
+	return ..()
+
+/obj/item/construction/rdd/ui_static_data(mob/user)
 	veil_register_rdd_crystals()
 	return ..()
