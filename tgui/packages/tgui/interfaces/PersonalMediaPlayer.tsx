@@ -29,10 +29,11 @@ interface MediaPlayerData {
   public_api_url?: string;
   api_healthy: boolean;
   uploader_ckey: string;
+  is_admin?: boolean;
   playing: boolean;
   speaker_mode: boolean;
   volume: number;
-  sound_loops: boolean;
+  playback_mode: number;
   current_track_id: string | null;
   current_track_title: string | null;
   current_track_artist: string | null;
@@ -65,10 +66,11 @@ export const PersonalMediaPlayer = () => {
     public_api_url = 'https://veilbreak-frontier.net/earpod',
     api_healthy = false,
     uploader_ckey = 'Unknown',
+    is_admin = false,
     playing = false,
     speaker_mode = true,
     volume = 50,
-    sound_loops = false,
+    playback_mode = 0,
     current_track_title = null,
     current_track_artist = null,
     current_track_album = null,
@@ -104,13 +106,31 @@ export const PersonalMediaPlayer = () => {
     }
   }, [pending_metadata_track_id, tracks]);
 
+  const [liveOffsetDs, setLiveOffsetDs] = useState(0);
+  useEffect(() => {
+    setLiveOffsetDs(0);
+    if (!playing || current_track_duration <= 0) return;
+    const timer = setInterval(() => {
+      setLiveOffsetDs((prev) => prev + 10);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [playing, track_progress, current_track_duration]);
+
+  const smoothProgress = useMemo(() => {
+    if (!playing || current_track_duration <= 0) return 0;
+    const raw = track_progress + liveOffsetDs;
+    return playback_mode === 1
+      ? raw % current_track_duration
+      : Math.min(current_track_duration, raw);
+  }, [playing, track_progress, liveOffsetDs, current_track_duration, playback_mode]);
+
   const progressPercent = useMemo(() => {
     if (current_track_duration <= 0) return 0;
     return Math.min(
       100,
-      Math.max(0, (track_progress / current_track_duration) * 100),
+      Math.max(0, (smoothProgress / current_track_duration) * 100),
     );
-  }, [track_progress, current_track_duration]);
+  }, [smoothProgress, current_track_duration]);
 
   const filteredTracks = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -217,7 +237,7 @@ export const PersonalMediaPlayer = () => {
                   <Button
                     icon={api_healthy ? 'check-circle' : 'times-circle'}
                     color={api_healthy ? 'green' : 'red'}
-                    content={api_healthy ? 'Audio Backend Online' : 'Backend Offline'}
+                    content={api_healthy ? 'Cloud Library Online' : 'Backend Offline'}
                     tooltip={`Backend service: ${api_url}`}
                   />
                   <Button
@@ -261,7 +281,7 @@ export const PersonalMediaPlayer = () => {
                     </Box>
                   </Flex.Item>
                   <Flex.Item width="85px" textAlign="right" fontSize="12px">
-                    {formatDeciseconds(track_progress)} /{' '}
+                    {formatDeciseconds(smoothProgress)} /{' '}
                     {formatDeciseconds(current_track_duration)}
                   </Flex.Item>
                 </Flex>
@@ -270,6 +290,12 @@ export const PersonalMediaPlayer = () => {
               <Flex align="center" justify="space-between" mt={1.5}>
                 <Flex.Item>
                   <Button
+                    icon="step-backward"
+                    disabled={tracks.length === 0}
+                    tooltip="Previous track"
+                    onClick={() => act('prev_track')}
+                  />
+                  <Button
                     icon="stop"
                     color="red"
                     disabled={!playing}
@@ -277,6 +303,12 @@ export const PersonalMediaPlayer = () => {
                   >
                     Stop
                   </Button>
+                  <Button
+                    icon="step-forward"
+                    disabled={tracks.length === 0}
+                    tooltip="Next track"
+                    onClick={() => act('next_track')}
+                  />
                 </Flex.Item>
                 <Flex.Item>
                   <Button
@@ -296,11 +328,31 @@ export const PersonalMediaPlayer = () => {
                 </Flex.Item>
                 <Flex.Item>
                   <Button
-                    icon={sound_loops ? 'sync' : 'arrow-right'}
-                    color={sound_loops ? 'blue' : 'default'}
-                    onClick={() => act('set_loop', { looping: !sound_loops })}
+                    icon={
+                      playback_mode === 1
+                        ? 'sync'
+                        : playback_mode === 2
+                          ? 'forward'
+                          : 'arrow-right'
+                    }
+                    color={
+                      playback_mode === 1
+                        ? 'blue'
+                        : playback_mode === 2
+                          ? 'teal'
+                          : 'default'
+                    }
+                    onClick={() =>
+                      act('set_playback_mode', {
+                        mode: (playback_mode + 1) % 3,
+                      })
+                    }
                   >
-                    {sound_loops ? 'Looping' : 'Play Once'}
+                    {playback_mode === 1
+                      ? 'Loop Track'
+                      : playback_mode === 2
+                        ? 'Auto-Next'
+                        : 'Play Once'}
                   </Button>
                 </Flex.Item>
                 <Flex.Item>
@@ -455,7 +507,7 @@ export const PersonalMediaPlayer = () => {
                   <Table.Cell width="150px">Artist</Table.Cell>
                   <Table.Cell width="140px">Album</Table.Cell>
                   <Table.Cell width="65px">Time</Table.Cell>
-                  <Table.Cell width="85px">Actions</Table.Cell>
+                  <Table.Cell width={is_admin ? "115px" : "85px"}>Actions</Table.Cell>
                 </Table.Row>
                 {filteredTracks.length === 0 ? (
                   <Table.Row>
@@ -503,6 +555,14 @@ export const PersonalMediaPlayer = () => {
                           tooltip="Edit song metadata"
                           onClick={() => openEditorForTrack(track)}
                         />
+                        {Boolean(is_admin) && (
+                          <Button.Confirm
+                            icon="trash"
+                            color="red"
+                            tooltip="Admin: Delete track"
+                            onClick={() => act('delete_track', { track_id: track.id })}
+                          />
+                        )}
                       </Table.Cell>
                     </Table.Row>
                   ))

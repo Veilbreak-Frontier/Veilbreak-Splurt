@@ -168,73 +168,6 @@ SUBSYSTEM_DEF(ipod)
 	if(ipod)
 		SStgui.update_uis(ipod)
 
-/datum/controller/subsystem/ipod/proc/submit_local_upload_async(abs_file_path, original_name, uploader_ckey, obj/item/clothing/ears/ipod/online/notify_ipod)
-	var/request_key = "[++next_request_id]"
-	var/datum/http_request/request = new()
-	if(!request)
-		if(notify_ipod)
-			notify_ipod.uploading = FALSE
-			notify_ipod.status_message = "HTTP subsystem unavailable."
-			SStgui.update_uis(notify_ipod)
-		return
-	var/body = json_encode(list(
-		"file_path" = abs_file_path,
-		"original_name" = original_name,
-		"uploaded_by" = uploader_ckey,
-	))
-	active_requests[request_key] = list(
-		"request" = request,
-		"start" = world.time,
-		"ipod" = notify_ipod ? WEAKREF(notify_ipod) : null,
-	)
-	request.prepare(RUSTG_HTTP_METHOD_POST, "[api_url]/upload_local", body, list("Content-Type" = "application/json"))
-	request.begin_async()
-	addtimer(CALLBACK(src, PROC_REF(poll_local_upload), request_key), 0.5 SECONDS)
-
-/datum/controller/subsystem/ipod/proc/poll_local_upload(request_key)
-	var/list/req_data = active_requests[request_key]
-	if(!req_data)
-		return
-	var/datum/http_request/request = req_data["request"]
-	var/obj/item/clothing/ears/ipod/online/ipod = req_data["ipod"]?.resolve()
-	if(world.time > req_data["start"] + (45 SECONDS))
-		active_requests -= request_key
-		if(ipod)
-			ipod.uploading = FALSE
-			ipod.status_message = "Audio conversion timed out."
-			SStgui.update_uis(ipod)
-		return
-	if(!request.is_complete())
-		addtimer(CALLBACK(src, PROC_REF(poll_local_upload), request_key), 0.5 SECONDS)
-		return
-
-	active_requests -= request_key
-	var/datum/http_response/response = request.into_response()
-	if(ipod)
-		ipod.uploading = FALSE
-	if(isnull(response) || response.errored || response.status_code != 200)
-		api_healthy = FALSE
-		if(ipod)
-			var/list/err_json = response?.body ? json_decode(response.body) : null
-			ipod.status_message = (islist(err_json) && err_json["detail"]) ? err_json["detail"] : "Backend rejected or failed to convert the audio file."
-			SStgui.update_uis(ipod)
-		return
-
-	api_healthy = TRUE
-	var/list/decoded = json_decode(response.body)
-	var/list/track = islist(decoded) ? decoded["track"] : null
-	var/needs_meta = islist(decoded) ? !!decoded["needs_metadata"] : FALSE
-	if(islist(track) && track["id"])
-		library_tracks[track["id"]] = track
-		if(ipod)
-			if(needs_meta)
-				ipod.pending_metadata_track_id = track["id"]
-				ipod.status_message = "Uploaded! Some tags were missing—enter them below and click Save."
-			else
-				ipod.pending_metadata_track_id = null
-				ipod.status_message = "Track converted to OGG and added to library!"
-	sync_tracks_async(ipod)
-
 /datum/controller/subsystem/ipod/proc/save_metadata_async(track_id, title, artist, album, obj/item/clothing/ears/ipod/online/notify_ipod)
 	if(!track_id)
 		return
@@ -269,68 +202,6 @@ SUBSYSTEM_DEF(ipod)
 		return
 	active_requests -= request_key
 	var/obj/item/clothing/ears/ipod/online/ipod = req_data["ipod"]?.resolve()
-	sync_tracks_async(ipod)
-
-/datum/controller/subsystem/ipod/proc/upload_track_async(filename, data_b64, uploader_ckey, obj/item/clothing/ears/ipod/online/notify_ipod, expected_bytes = 0)
-	if(!filename || !data_b64)
-		return
-	var/request_key = "[++next_request_id]"
-	var/datum/http_request/request = new()
-	if(!request)
-		return
-	var/body = json_encode(list(
-		"filename" = filename,
-		"data_b64" = data_b64,
-		"uploaded_by" = uploader_ckey || "Unknown",
-		"expected_bytes" = expected_bytes > 0 ? expected_bytes : null,
-	))
-	active_requests[request_key] = list(
-		"request" = request,
-		"start" = world.time,
-		"ipod" = notify_ipod ? WEAKREF(notify_ipod) : null,
-	)
-	request.prepare(RUSTG_HTTP_METHOD_POST, "[api_url]/upload_b64", body, list("Content-Type" = "application/json"))
-	request.begin_async()
-	addtimer(CALLBACK(src, PROC_REF(poll_upload), request_key), 0.5 SECONDS)
-
-/datum/controller/subsystem/ipod/proc/poll_upload(request_key)
-	var/list/req_data = active_requests[request_key]
-	if(!req_data)
-		return
-	var/datum/http_request/request = req_data["request"]
-	var/obj/item/clothing/ears/ipod/online/ipod = req_data["ipod"]?.resolve()
-	if(world.time > req_data["start"] + (45 SECONDS))
-		active_requests -= request_key
-		if(ipod)
-			ipod.uploading = FALSE
-			ipod.status_message = "Upload timed out waiting for audio conversion."
-			SStgui.update_uis(ipod)
-		return
-	if(!request.is_complete())
-		addtimer(CALLBACK(src, PROC_REF(poll_upload), request_key), 0.5 SECONDS)
-		return
-
-	active_requests -= request_key
-	var/datum/http_response/response = request.into_response()
-	if(ipod)
-		ipod.uploading = FALSE
-	if(isnull(response) || response.errored || response.status_code != 200)
-		var/list/err = istext(response?.body) ? json_decode(response.body) : null
-		if(ipod)
-			ipod.status_message = err?["detail"] || "Upload failed (API offline or invalid audio file)."
-			SStgui.update_uis(ipod)
-		return
-
-	api_healthy = TRUE
-	var/list/decoded = json_decode(response.body)
-	var/list/track = decoded?["track"]
-	if(ipod && islist(track))
-		if(decoded["needs_metadata"])
-			ipod.pending_metadata_track_id = track["id"]
-			ipod.status_message = "Uploaded! Missing tags detected—fill in the metadata below and click Save."
-		else
-			ipod.pending_metadata_track_id = null
-			ipod.status_message = "Track converted and added to library!"
 	sync_tracks_async(ipod)
 
 /datum/controller/subsystem/ipod/proc/ensure_track_audio_async(track_id, obj/item/clothing/ears/ipod/online/autoplay_ipod, mob/living/autoplay_user)
@@ -411,3 +282,27 @@ SUBSYSTEM_DEF(ipod)
 		var/val = trim(file2text(cfg_file))
 		if(val)
 			public_api_url = val
+
+/datum/controller/subsystem/ipod/proc/record_play_async(track_id)
+	if(!track_id)
+		return
+	var/datum/http_request/request = new()
+	if(!request)
+		return
+	request.prepare(RUSTG_HTTP_METHOD_POST, "[api_url]/tracks/[url_encode(track_id)]/play", "", "")
+	request.begin_async()
+
+/datum/controller/subsystem/ipod/proc/delete_track_async(track_id, obj/item/clothing/ears/ipod/online/notify_ipod)
+	if(!track_id)
+		return
+	library_tracks -= track_id
+	var/ogg_path = "[get_sounds_dir()]/[track_id].ogg"
+	if(fexists(ogg_path))
+		fdel(ogg_path)
+	var/datum/http_request/request = new()
+	if(!request)
+		return
+	request.prepare(RUSTG_HTTP_METHOD_DELETE, "[api_url]/tracks/[url_encode(track_id)]", "", "")
+	request.begin_async()
+	if(notify_ipod)
+		SStgui.update_uis(notify_ipod)
