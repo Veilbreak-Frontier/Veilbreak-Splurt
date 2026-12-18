@@ -374,28 +374,26 @@ export const PersonalMediaPlayer = () => {
 
           <Flex.Item>
             <Section title="Upload Audio File (WAV, MP3, OGG, FLAC, M4A)">
-              <Flex align="center" justify="space-between">
-                <Flex.Item grow mr={1}>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a,.opus,.aac"
-                    disabled={uploading || serverUploading}
-                    onChange={handleFileSelected}
-                    style={{ width: '100%' }}
-                  />
-                </Flex.Item>
-                <Flex.Item>
-                  <Button
-                    icon="upload"
-                    color="blue"
-                    disabled={uploading || serverUploading}
-                    onClick={() => fileInputRef.current?.click()}
-                  >
-                    {uploading || serverUploading ? 'Converting & Uploading...' : 'Choose File'}
-                  </Button>
-                </Flex.Item>
-              </Flex>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a,.opus,.aac"
+                disabled={uploading || serverUploading}
+                onChange={handleFileSelected}
+                style={{ display: 'none' }}
+              />
+              <Button
+                fluid
+                textAlign="center"
+                icon="upload"
+                color="blue"
+                disabled={uploading || serverUploading}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                {uploading || serverUploading
+                  ? 'Converting & Uploading...'
+                  : 'Choose Audio File to Upload'}
+              </Button>
 
               {Boolean(uploading || serverUploading) && (
                 <Flex align="center" mt={1}>
