@@ -26,6 +26,7 @@ interface MediaTrack {
 
 interface MediaPlayerData {
   api_url: string;
+  public_api_url?: string;
   api_healthy: boolean;
   uploader_ckey: string;
   playing: boolean;
@@ -40,8 +41,6 @@ interface MediaPlayerData {
   track_progress: number;
   status_message: string;
   uploading: boolean;
-  upload_ack: number;
-  upload_session: number;
   pending_metadata_track_id: string | null;
   tracks: MediaTrack[];
 }
@@ -62,7 +61,8 @@ const formatDeciseconds = (ds: number): string => {
 export const PersonalMediaPlayer = () => {
   const { act, data } = useBackend<MediaPlayerData>();
   const {
-    api_url = 'http://localhost:8003',
+    api_url = 'http://127.0.0.1:8003',
+    public_api_url = 'https://veilbreak-frontier.net/earpod',
     api_healthy = false,
     uploader_ckey = 'Unknown',
     playing = false,
@@ -76,30 +76,11 @@ export const PersonalMediaPlayer = () => {
     track_progress = 0,
     status_message = '',
     uploading: serverUploading = false,
-    upload_ack = -1,
-    upload_session = 0,
     pending_metadata_track_id = null,
     tracks = [],
   } = data || {};
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const ackRef = useRef(upload_ack);
-  const ackWaiterRef = useRef<(() => void) | null>(null);
-  ackRef.current = upload_ack;
-  useEffect(() => {
-    if (ackWaiterRef.current) {
-      ackWaiterRef.current();
-    }
-  }, [upload_ack]);
-
-  const sessionRef = useRef(upload_session);
-  const sessionWaiterRef = useRef<(() => void) | null>(null);
-  sessionRef.current = upload_session;
-  useEffect(() => {
-    if (sessionWaiterRef.current) {
-      sessionWaiterRef.current();
-    }
-  }, [upload_session]);
 
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
@@ -165,79 +146,49 @@ export const PersonalMediaPlayer = () => {
   ) => {
     const file = event.target.files?.[0];
     if (!file) return;
+    if (file.size > 35 * 1024 * 1024) {
+      setUploadError('File exceeds the 35 MB maximum upload limit.');
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
+
+    const uploadBase = (
+      public_api_url || 'https://veilbreak-frontier.net/earpod'
+    ).replace(/\/+$/, '');
 
     setUploading(true);
     setUploadError('');
-    setUploadPercent(5);
-    setLocalProgress(`Step 1/3: Reading ${file.name}...`);
+    setUploadPercent(30);
+    setLocalProgress(
+      `Uploading ${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB) via cloud proxy...`,
+    );
 
     try {
-      const dataUrl: string = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ''));
-        reader.onerror = () => reject(new Error('Failed to read selected file.'));
-        reader.readAsDataURL(file);
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('uploaded_by', uploader_ckey || 'Unknown');
+
+      setUploadPercent(65);
+      const response = await fetch(`${uploadBase}/upload`, {
+        method: 'POST',
+        body: formData,
       });
-      const base64Data = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
-      const CHUNK_SIZE = 8192;
-      const totalChunks = Math.max(1, Math.ceil(base64Data.length / CHUNK_SIZE));
-      // Keep sessionId <= 999,999 so BYOND 32-bit float never loses integer precision
-      let sessionId = Math.floor(Math.random() * 900000) + 100000;
-      if (sessionId === sessionRef.current) {
-        sessionId += 1;
-      }
 
-      for (let i = 0; i < totalChunks; i++) {
-        const slice = base64Data.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
-        const pct = 10 + Math.round(((i + 1) / totalChunks) * 75);
-        setUploadPercent(pct);
-        setLocalProgress(
-          `Step 2/3: Uploading ${file.name} (${i + 1}/${totalChunks} chunks)...`,
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(
+          result?.detail || `Upload failed (HTTP ${response.status}).`,
         );
-        let retries = 0;
-        while (!(sessionRef.current === sessionId && ackRef.current >= i)) {
-          act('upload_chunk', {
-            filename: file.name,
-            session: sessionId,
-            index: i,
-            total: totalChunks,
-            expected_bytes: file.size,
-            chunk: slice,
-          });
-          await new Promise<void>((resolve) => {
-            const timer = setTimeout(() => {
-              ackWaiterRef.current = null;
-              sessionWaiterRef.current = null;
-              resolve();
-            }, 350);
-            const checkDone = () => {
-              if (sessionRef.current === sessionId && ackRef.current >= i) {
-                clearTimeout(timer);
-                ackWaiterRef.current = null;
-                sessionWaiterRef.current = null;
-                resolve();
-              }
-            };
-            ackWaiterRef.current = checkDone;
-            sessionWaiterRef.current = checkDone;
-          });
-          if (!(sessionRef.current === sessionId && ackRef.current >= i)) {
-            retries++;
-            if (retries > 12) {
-              throw new Error(
-                `Upload stalled on chunk ${i + 1}/${totalChunks}. Please try again.`,
-              );
-            }
-          }
-        }
       }
 
-      setUploadPercent(90);
-      setLocalProgress(`Step 3/3: Converting ${file.name} to OGG on backend...`);
-      act('upload_finish');
+      setUploadPercent(100);
+      act('upload_complete', {
+        track_id: result?.track?.id || '',
+        needs_metadata: result?.needs_metadata ? 1 : 0,
+      });
     } catch (err: any) {
       setUploadError(
-        err?.message || 'Failed to upload audio file.',
+        err?.message || 'Failed to upload audio file to backend.',
       );
       setUploadPercent(0);
     } finally {
