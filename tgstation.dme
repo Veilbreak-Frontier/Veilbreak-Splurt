@@ -11722,6 +11722,7 @@
 #include "modular_zzveilbreak\code\modules\ipod_online\_ipod_online_defines.dm"
 #include "modular_zzveilbreak\code\modules\ipod_online\ipod_subsystem.dm"
 #include "modular_zzveilbreak\code\modules\ipod_online\ipod_item.dm"
+#include "modular_zzveilbreak\code\modules\loadout\ears_override.dm"
 #include "modular_zzveilbreak\code\modules\loadout\donator_public.dm"
 #include "modular_zzveilbreak\code\modules\machinery\flatpacker_override.dm"
 #include "modular_zzveilbreak\code\modules\mentor\mentor_mouse.dm"
