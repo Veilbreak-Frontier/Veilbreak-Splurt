@@ -145,37 +145,20 @@ export const PersonalMediaPlayer = () => {
     setUploadError('');
 
     try {
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append('uploaded_by', uploader_ckey);
-
-      const response = await fetch(`${api_url}/upload`, {
-        method: 'POST',
-        body: formData,
+      const dataUrl: string = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Failed to read selected file.'));
+        reader.readAsDataURL(file);
       });
-
-      const payload = await response.json();
-      if (!response.ok) {
-        throw new Error(payload?.detail || `Upload failed (${response.status})`);
-      }
-
-      const uploadedTrack: MediaTrack | undefined = payload?.track;
-      const needsMetadata = Boolean(payload?.needs_metadata);
-
-      if (uploadedTrack && needsMetadata) {
-        setEditingTrackId(uploadedTrack.id);
-        setEditTitle(uploadedTrack.title || '');
-        setEditArtist(uploadedTrack.artist || '');
-        setEditAlbum(uploadedTrack.album || '');
-      }
-
-      act('upload_complete', {
-        track_id: uploadedTrack?.id,
-        needs_metadata: needsMetadata,
+      const base64Data = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
+      act('upload_b64', {
+        filename: file.name,
+        data_b64: base64Data,
       });
     } catch (err: any) {
       setUploadError(
-        err?.message || 'Failed to upload audio file to backend.',
+        err?.message || 'Failed to read audio file.',
       );
     } finally {
       setUploading(false);

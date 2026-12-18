@@ -387,3 +387,22 @@
 			new /obj/item/clothing/ears/ipod/online(loc)
 		return INITIALIZE_HINT_QDEL
 	return ..()
+
+// Completely replace the legacy iZune Spaceman Headphones across loadouts, vendors, and any direct spawns.
+/datum/loadout_item/ears/ipod
+	name = "Fenotech Earpod"
+	item_path = /obj/item/clothing/ears/ipod/online
+
+/obj/machinery/vending/autodrobe/Initialize(mapload)
+	. = ..()
+	if(products && (/obj/item/clothing/ears/ipod in products))
+		var/amount = products[/obj/item/clothing/ears/ipod]
+		products -= /obj/item/clothing/ears/ipod
+		products[/obj/item/clothing/ears/ipod/online] = amount
+
+/obj/item/clothing/ears/ipod/Initialize(mapload)
+	if(type == /obj/item/clothing/ears/ipod)
+		if(loc)
+			new /obj/item/clothing/ears/ipod/online(loc)
+		return INITIALIZE_HINT_QDEL
+	return ..()
