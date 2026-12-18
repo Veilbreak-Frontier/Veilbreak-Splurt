@@ -168,8 +168,15 @@ export const PersonalMediaPlayer = () => {
         reader.readAsDataURL(file);
       });
       const base64Data = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
-      const CHUNK_SIZE = 32768;
+      const CHUNK_SIZE = 16384;
       const totalChunks = Math.max(1, Math.ceil(base64Data.length / CHUNK_SIZE));
+      act('upload_start', {
+        filename: file.name,
+        total: totalChunks,
+        expected_bytes: file.size,
+      });
+      await new Promise((r) => setTimeout(r, 80));
+
       for (let i = 0; i < totalChunks; i++) {
         const slice = base64Data.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
         const pct = 10 + Math.round(((i + 1) / totalChunks) * 75);
@@ -190,7 +197,7 @@ export const PersonalMediaPlayer = () => {
             const timer = setTimeout(() => {
               ackWaiterRef.current = null;
               resolve();
-            }, 600);
+            }, 350);
             ackWaiterRef.current = () => {
               if (ackRef.current >= i) {
                 clearTimeout(timer);
@@ -201,13 +208,16 @@ export const PersonalMediaPlayer = () => {
           });
           if (ackRef.current < i) {
             retries++;
-            if (retries > 10) {
+            if (retries > 12) {
               throw new Error(
-                `Server did not acknowledge chunk ${i + 1}/${totalChunks}.`,
+                `Upload stalled on chunk ${i + 1}/${totalChunks}. Please try again.`,
               );
             }
           }
         }
+      }
+      if (ackRef.current < totalChunks - 1) {
+        throw new Error('Upload incomplete before finish. Please try again.');
       }
       setUploadPercent(90);
       setLocalProgress(`Step 3/3: Converting ${file.name} to OGG on backend...`);

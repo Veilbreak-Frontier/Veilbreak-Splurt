@@ -304,6 +304,20 @@
 			SSipod.sync_tracks_async(src)
 			return TRUE
 
+		if("upload_start")
+			var/filename = params["filename"]
+			var/total = text2num(params["total"])
+			var/expected_bytes = text2num(params["expected_bytes"])
+			if(!filename || isnull(total) || total <= 0)
+				return TRUE
+			upload_chunks = list()
+			upload_filename = filename
+			upload_total_chunks = total
+			upload_expected_bytes = expected_bytes || 0
+			upload_ack = -1
+			status_message = "Starting upload of [filename] (0/[total])..."
+			return TRUE
+
 		if("upload_chunk")
 			var/idx = text2num(params["index"])
 			var/total = text2num(params["total"])
@@ -312,25 +326,30 @@
 			var/expected_bytes = text2num(params["expected_bytes"])
 			if(!chunk || !filename || isnull(idx) || isnull(total))
 				return TRUE
-			if(idx == 0 || !islist(upload_chunks))
+			if(idx == 0 && (!islist(upload_chunks) || upload_filename != filename))
 				upload_chunks = list()
 				upload_filename = filename
 				upload_total_chunks = total
 				upload_expected_bytes = expected_bytes || 0
-			if(idx == length(upload_chunks))
+				upload_ack = -1
+			if(islist(upload_chunks) && idx == length(upload_chunks))
 				upload_chunks += chunk
-			upload_ack = idx
-			status_message = "Uploading [filename] ([length(upload_chunks)]/[total])..."
+				upload_ack = idx
+				status_message = "Uploading [filename] ([length(upload_chunks)]/[total])..."
 			return TRUE
 
 		if("upload_finish")
-			if(!islist(upload_chunks) || !upload_filename)
-				status_message = "Upload failed: missing file chunks."
+			if(!islist(upload_chunks) || !length(upload_chunks) || !upload_filename)
+				status_message = "Upload failed: missing file chunks (received [islist(upload_chunks) ? length(upload_chunks) : 0]/[upload_total_chunks])."
+				upload_chunks = null
+				upload_filename = null
+				upload_ack = -1
 				return TRUE
 			if(upload_total_chunks > 0 && length(upload_chunks) != upload_total_chunks)
 				status_message = "Upload incomplete ([length(upload_chunks)]/[upload_total_chunks] chunks arrived). Please try again."
 				upload_chunks = null
 				upload_filename = null
+				upload_ack = -1
 				return TRUE
 			var/full_b64 = jointext(upload_chunks, "")
 			var/fname = upload_filename
