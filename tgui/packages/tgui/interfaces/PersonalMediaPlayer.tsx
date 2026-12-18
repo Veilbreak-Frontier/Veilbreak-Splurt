@@ -40,6 +40,7 @@ interface MediaPlayerData {
   track_progress: number;
   status_message: string;
   uploading: boolean;
+  upload_ack: number;
   pending_metadata_track_id: string | null;
   tracks: MediaTrack[];
 }
@@ -60,6 +61,14 @@ const formatDeciseconds = (ds: number): string => {
 export const PersonalMediaPlayer = () => {
   const { act, data } = useBackend<MediaPlayerData>();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const ackRef = useRef(upload_ack);
+  const ackWaiterRef = useRef<(() => void) | null>(null);
+  ackRef.current = upload_ack;
+  useEffect(() => {
+    if (ackWaiterRef.current) {
+      ackWaiterRef.current();
+    }
+  }, [upload_ack]);
 
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
@@ -87,6 +96,7 @@ export const PersonalMediaPlayer = () => {
     track_progress = 0,
     status_message = '',
     uploading: serverUploading = false,
+    upload_ack = -1,
     pending_metadata_track_id = null,
     tracks = [],
   } = data || {};
@@ -158,7 +168,7 @@ export const PersonalMediaPlayer = () => {
         reader.readAsDataURL(file);
       });
       const base64Data = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
-      const CHUNK_SIZE = 16384;
+      const CHUNK_SIZE = 32768;
       const totalChunks = Math.max(1, Math.ceil(base64Data.length / CHUNK_SIZE));
       for (let i = 0; i < totalChunks; i++) {
         const slice = base64Data.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
@@ -167,21 +177,44 @@ export const PersonalMediaPlayer = () => {
         setLocalProgress(
           `Step 2/3: Uploading ${file.name} (${i + 1}/${totalChunks} chunks)...`,
         );
-        act('upload_chunk', {
-          filename: file.name,
-          index: i,
-          total: totalChunks,
-          expected_bytes: file.size,
-          chunk: slice,
-        });
-        await new Promise((r) => setTimeout(r, 55));
+        let retries = 0;
+        while (ackRef.current < i) {
+          act('upload_chunk', {
+            filename: file.name,
+            index: i,
+            total: totalChunks,
+            expected_bytes: file.size,
+            chunk: slice,
+          });
+          await new Promise<void>((resolve) => {
+            const timer = setTimeout(() => {
+              ackWaiterRef.current = null;
+              resolve();
+            }, 600);
+            ackWaiterRef.current = () => {
+              if (ackRef.current >= i) {
+                clearTimeout(timer);
+                ackWaiterRef.current = null;
+                resolve();
+              }
+            };
+          });
+          if (ackRef.current < i) {
+            retries++;
+            if (retries > 10) {
+              throw new Error(
+                `Server did not acknowledge chunk ${i + 1}/${totalChunks}.`,
+              );
+            }
+          }
+        }
       }
       setUploadPercent(90);
       setLocalProgress(`Step 3/3: Converting ${file.name} to OGG on backend...`);
       act('upload_finish');
     } catch (err: any) {
       setUploadError(
-        err?.message || 'Failed to read audio file.',
+        err?.message || 'Failed to upload audio file.',
       );
       setUploadPercent(0);
     } finally {
@@ -198,7 +231,7 @@ export const PersonalMediaPlayer = () => {
       width={760}
       height={760}
       theme="ntos"
-      title="iZune Personal Media Player"
+      title="Fenotech Earpod Media Player"
     >
       <Window.Content>
         <Flex direction="column" height="100%">

@@ -29,6 +29,7 @@
 	var/upload_filename
 	var/upload_total_chunks = 0
 	var/upload_expected_bytes = 0
+	var/upload_ack = -1
 	var/upload_chunk_total = 0
 	var/pending_metadata_track_id
 	var/mob/living/current_listener
@@ -315,7 +316,9 @@
 				upload_filename = filename
 				upload_total_chunks = total
 				upload_expected_bytes = expected_bytes || 0
-			upload_chunks += chunk
+			if(idx == length(upload_chunks))
+				upload_chunks += chunk
+			upload_ack = idx
 			status_message = "Uploading [filename] ([length(upload_chunks)]/[total])..."
 			return TRUE
 
@@ -335,6 +338,7 @@
 			upload_filename = null
 			upload_total_chunks = 0
 			upload_expected_bytes = 0
+			upload_ack = -1
 			if(!SSipod.api_healthy)
 				status_message = "Audio backend is offline - cannot upload right now."
 				return TRUE
