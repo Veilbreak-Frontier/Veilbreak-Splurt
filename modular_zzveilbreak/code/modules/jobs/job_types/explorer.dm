@@ -92,6 +92,7 @@
 
 	backpack_contents = list(
 		/obj/item/choice_beacon/explorer_weapon_kit = 1,
+		/obj/item/choice_beacon/explorer_longarm_kit = 1,
 		/obj/item/gun/energy/recharge/kinetic_accelerator = 1,
 		/obj/item/extraction_pack = 1,
 		/obj/item/knife/combat/survival = 1,
@@ -134,6 +135,55 @@
 		pod_contents += new /obj/item/ammo_box/magazine/recharge/plasma_battery()
 	else if(istype(spawned_gun, /obj/item/gun/ballistic/revolver/shotgun_revolver))
 		pod_contents += new /obj/item/ammo_box/advanced/s12gauge/bean()
+
+	podspawn(list(
+		"target" = target_turf,
+		"style" = /datum/pod_style/centcom,
+		"spawn" = pod_contents,
+	))
+
+/obj/item/choice_beacon/explorer_longarm_kit
+	name = "expeditionary longarm delivery beacon"
+	desc = "A single-use Nanotrasen expeditionary requisition beacon. Activate in hand to call down an off-station longarm fitted with an outback firing pin."
+	company_source = "Nanotrasen Expeditionary Logistics"
+	company_message = span_bold("Supply pod incoming, please stand back from the landing site.")
+
+/obj/item/choice_beacon/explorer_longarm_kit/generate_display_names()
+	return list(
+		"Woodstock Shotgun (12g)" = /obj/item/gun/ballistic/shotgun/riot,
+		"Double-Barreled Shotgun (12g)" = /obj/item/gun/ballistic/shotgun/doublebarrel,
+		"MP-S5 VIG (9x17mm)" = /obj/item/gun/ballistic/automatic/mps5,
+		"Miecz SMG" = /obj/item/gun/ballistic/automatic/miecz,
+		"NTS-24 \"Bulwark\" (6.8mm)" = /obj/item/gun/ballistic/automatic/bulwark,
+		"Carwo-Cawil Battle Rifle (.40 Sol)" = /obj/item/gun/ballistic/automatic/sol_rifle,
+		"Rengo Precision Rifle (.310)" = /obj/item/gun/ballistic/rifle/boltaction/sporterized,
+		"Sakhno Precision Rifle (.310)" = /obj/item/gun/ballistic/rifle/boltaction,
+		"Allstar SC-1 Laser Carbine" = /obj/item/gun/energy/laser,
+		"Heroic Laser Musket" = /obj/item/gun/energy/laser/musket/prime,
+	)
+
+/obj/item/choice_beacon/explorer_longarm_kit/spawn_option(choice_path, mob/living/user)
+	var/turf/target_turf = get_turf(user)
+	var/obj/item/gun/spawned_gun = new choice_path()
+	if(spawned_gun.pin)
+		qdel(spawned_gun.pin)
+	var/obj/item/firing_pin/explorer/outback_pin = new()
+	outback_pin.gun_insert(new_gun = spawned_gun, starting = TRUE)
+
+	var/list/pod_contents = list(spawned_gun)
+	if(istype(spawned_gun, /obj/item/gun/ballistic/shotgun/riot) || istype(spawned_gun, /obj/item/gun/ballistic/shotgun/doublebarrel))
+		pod_contents += new /obj/item/ammo_box/advanced/s12gauge/bean()
+	else if(istype(spawned_gun, /obj/item/gun/ballistic/automatic/mps5))
+		pod_contents += new /obj/item/ammo_box/magazine/mps5()
+	else if(istype(spawned_gun, /obj/item/gun/ballistic/automatic/miecz))
+		pod_contents += new /obj/item/ammo_box/magazine/miecz()
+	else if(istype(spawned_gun, /obj/item/gun/ballistic/automatic/bulwark))
+		pod_contents += new /obj/item/ammo_box/magazine/c68()
+	else if(istype(spawned_gun, /obj/item/gun/ballistic/automatic/sol_rifle))
+		pod_contents += new /obj/item/ammo_box/magazine/c40sol_rifle/standard()
+	else if(istype(spawned_gun, /obj/item/gun/ballistic/rifle/boltaction/sporterized) || istype(spawned_gun, /obj/item/gun/ballistic/rifle/boltaction))
+		pod_contents += new /obj/item/ammo_box/speedloader/strilka310()
+		pod_contents += new /obj/item/ammo_box/speedloader/strilka310()
 
 	podspawn(list(
 		"target" = target_turf,
