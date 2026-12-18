@@ -39,6 +39,7 @@ interface MediaPlayerData {
   current_track_duration: number;
   track_progress: number;
   status_message: string;
+  uploading: boolean;
   pending_metadata_track_id: string | null;
   tracks: MediaTrack[];
 }
@@ -85,6 +86,7 @@ export const PersonalMediaPlayer = () => {
     current_track_duration = 0,
     track_progress = 0,
     status_message = '',
+    uploading: serverUploading = false,
     pending_metadata_track_id = null,
     tracks = [],
   } = data || {};
