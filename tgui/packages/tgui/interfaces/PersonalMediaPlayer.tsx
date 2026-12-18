@@ -168,14 +168,22 @@ export const PersonalMediaPlayer = () => {
         reader.readAsDataURL(file);
       });
       const base64Data = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
-      const CHUNK_SIZE = 16384;
+      const CHUNK_SIZE = 12288;
       const totalChunks = Math.max(1, Math.ceil(base64Data.length / CHUNK_SIZE));
+      ackRef.current = -999;
       act('upload_start', {
         filename: file.name,
         total: totalChunks,
         expected_bytes: file.size,
       });
-      await new Promise((r) => setTimeout(r, 80));
+      let startWait = 0;
+      while (ackRef.current !== -1) {
+        await new Promise((r) => setTimeout(r, 50));
+        startWait++;
+        if (startWait > 40) {
+          throw new Error('Server did not acknowledge upload_start.');
+        }
+      }
 
       for (let i = 0; i < totalChunks; i++) {
         const slice = base64Data.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
