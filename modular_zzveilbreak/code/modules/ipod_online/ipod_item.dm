@@ -127,6 +127,8 @@
 		return FALSE
 
 	var/sound_path = "[SSipod.get_sounds_dir()]/[track_id].ogg"
+	if(fexists(sound_path) && length(file(sound_path)) <= 0)
+		fdel(sound_path)
 	if(!fexists(sound_path))
 		status_message = "Fetching audio stream from backend..."
 		SStgui.update_uis(src)
@@ -238,7 +240,7 @@
 	SStgui.update_uis(src)
 
 /obj/item/clothing/ears/ipod/online/ui_state(mob/user)
-	return GLOB.inventory_state
+	return GLOB.deep_inventory_state
 
 /obj/item/clothing/ears/ipod/online/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
@@ -246,6 +248,15 @@
 		SSipod.sync_tracks_async(src)
 		ui = new(user, src, "PersonalMediaPlayer")
 		ui.open()
+
+/obj/item/clothing/ears/ipod/online/ui_close(mob/user)
+	. = ..()
+	if(!uploading && islist(upload_chunks))
+		upload_chunks = null
+		upload_filename = null
+		upload_total_chunks = 0
+		upload_expected_bytes = 0
+		upload_ack = -1
 
 /obj/item/clothing/ears/ipod/online/ui_data(mob/user)
 	var/list/tracks_list = list()
@@ -307,43 +318,33 @@
 			SSipod.sync_tracks_async(src)
 			return TRUE
 
-		if("upload_start")
-			var/filename = params["filename"]
-			var/session_id = text2num(params["session"])
-			var/total = text2num(params["total"])
-			var/expected_bytes = text2num(params["expected_bytes"])
-			if(!filename || isnull(total) || total <= 0)
-				return TRUE
-			upload_chunks = list()
-			upload_filename = filename
-			upload_total_chunks = total
-			upload_expected_bytes = expected_bytes || 0
-			upload_ack = -1
-			upload_session = session_id || world.time
-			status_message = "Starting upload of [filename] (0/[total])..."
-			return TRUE
-
 		if("upload_chunk")
+			if(uploading)
+				return TRUE
 			var/idx = text2num(params["index"])
 			var/total = text2num(params["total"])
 			var/chunk = params["chunk"]
 			var/filename = params["filename"]
 			var/expected_bytes = text2num(params["expected_bytes"])
+			var/session_id = text2num(params["session"])
 			if(!chunk || !filename || isnull(idx) || isnull(total))
 				return TRUE
-			if(idx == 0 && (!islist(upload_chunks) || upload_filename != filename))
+			if(idx == 0 && (!session_id || upload_session != session_id))
 				upload_chunks = list()
 				upload_filename = filename
 				upload_total_chunks = total
 				upload_expected_bytes = expected_bytes || 0
 				upload_ack = -1
-			if(islist(upload_chunks) && idx == length(upload_chunks))
+				upload_session = session_id || 1
+			if(islist(upload_chunks) && idx == length(upload_chunks) && (!session_id || upload_session == session_id))
 				upload_chunks += chunk
 				upload_ack = idx
 				status_message = "Uploading [filename] ([length(upload_chunks)]/[total])..."
 			return TRUE
 
 		if("upload_finish")
+			if(uploading)
+				return TRUE
 			if(!islist(upload_chunks) || !length(upload_chunks) || !upload_filename)
 				status_message = "Upload failed: missing file chunks (received [islist(upload_chunks) ? length(upload_chunks) : 0]/[upload_total_chunks])."
 				upload_chunks = null

@@ -336,9 +336,11 @@ SUBSYSTEM_DEF(ipod)
 		return
 	var/dest_path = "[get_sounds_dir()]/[track_id].ogg"
 	if(fexists(dest_path))
-		if(autoplay_ipod)
-			autoplay_ipod.play_track(track_id, autoplay_user)
-		return
+		if(length(file(dest_path)) > 0)
+			if(autoplay_ipod)
+				autoplay_ipod.play_track(track_id, autoplay_user)
+			return
+		fdel(dest_path)
 	if(downloading_tracks[track_id])
 		if(autoplay_ipod)
 			downloading_tracks[track_id] = list(
@@ -359,6 +361,8 @@ SUBSYSTEM_DEF(ipod)
 		"start" = world.time,
 		"track_id" = track_id,
 	)
+	if(!fexists("[get_sounds_dir()]/.keep"))
+		text2file("", "[get_sounds_dir()]/.keep")
 	request.prepare(RUSTG_HTTP_METHOD_GET, "[api_url]/tracks/[track_id]/audio", "", "", dest_path)
 	request.begin_async()
 	addtimer(CALLBACK(src, PROC_REF(poll_track_audio), request_key), 0.5 SECONDS)
@@ -388,7 +392,10 @@ SUBSYSTEM_DEF(ipod)
 	var/datum/http_response/response = request.into_response()
 	var/obj/item/clothing/ears/ipod/online/ipod = waiters?["ipod"]?.resolve()
 	var/mob/living/user = waiters?["user"]?.resolve()
-	if(isnull(response) || response.errored || response.status_code != 200 || !fexists("[get_sounds_dir()]/[track_id].ogg"))
+	var/final_path = "[get_sounds_dir()]/[track_id].ogg"
+	if(isnull(response) || response.errored || response.status_code != 200 || !fexists(final_path) || length(file(final_path)) <= 0)
+		if(fexists(final_path))
+			fdel(final_path)
 		if(ipod)
 			ipod.status_message = "Failed to fetch audio file from backend (HTTP [response?.status_code || "err"])."
 			SStgui.update_uis(ipod)

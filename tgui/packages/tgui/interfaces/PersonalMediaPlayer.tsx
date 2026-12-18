@@ -181,36 +181,10 @@ export const PersonalMediaPlayer = () => {
       const base64Data = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
       const CHUNK_SIZE = 16384;
       const totalChunks = Math.max(1, Math.ceil(base64Data.length / CHUNK_SIZE));
-      const sessionId = Math.floor(Math.random() * 100000000) + 1;
-
-      let startRetries = 0;
-      while (sessionRef.current !== sessionId) {
-        act('upload_start', {
-          filename: file.name,
-          total: totalChunks,
-          expected_bytes: file.size,
-          session: sessionId,
-        });
-        await new Promise<void>((resolve) => {
-          const timer = setTimeout(() => {
-            sessionWaiterRef.current = null;
-            resolve();
-          }, 350);
-          sessionWaiterRef.current = () => {
-            if (sessionRef.current === sessionId) {
-              clearTimeout(timer);
-              sessionWaiterRef.current = null;
-              resolve();
-            }
-          };
-        });
-        if (sessionRef.current === sessionId) {
-          break;
-        }
-        startRetries++;
-        if (startRetries > 10) {
-          throw new Error('Server did not acknowledge upload_start.');
-        }
+      // Keep sessionId <= 999,999 so BYOND 32-bit float never loses integer precision
+      let sessionId = Math.floor(Math.random() * 900000) + 100000;
+      if (sessionId === sessionRef.current) {
+        sessionId += 1;
       }
 
       for (let i = 0; i < totalChunks; i++) {
@@ -221,9 +195,10 @@ export const PersonalMediaPlayer = () => {
           `Step 2/3: Uploading ${file.name} (${i + 1}/${totalChunks} chunks)...`,
         );
         let retries = 0;
-        while (ackRef.current < i) {
+        while (!(sessionRef.current === sessionId && ackRef.current >= i)) {
           act('upload_chunk', {
             filename: file.name,
+            session: sessionId,
             index: i,
             total: totalChunks,
             expected_bytes: file.size,
@@ -232,17 +207,21 @@ export const PersonalMediaPlayer = () => {
           await new Promise<void>((resolve) => {
             const timer = setTimeout(() => {
               ackWaiterRef.current = null;
+              sessionWaiterRef.current = null;
               resolve();
             }, 350);
-            ackWaiterRef.current = () => {
-              if (ackRef.current >= i) {
+            const checkDone = () => {
+              if (sessionRef.current === sessionId && ackRef.current >= i) {
                 clearTimeout(timer);
                 ackWaiterRef.current = null;
+                sessionWaiterRef.current = null;
                 resolve();
               }
             };
+            ackWaiterRef.current = checkDone;
+            sessionWaiterRef.current = checkDone;
           });
-          if (ackRef.current < i) {
+          if (!(sessionRef.current === sessionId && ackRef.current >= i)) {
             retries++;
             if (retries > 12) {
               throw new Error(
@@ -251,10 +230,6 @@ export const PersonalMediaPlayer = () => {
             }
           }
         }
-      }
-
-      if (ackRef.current < totalChunks - 1) {
-        throw new Error('Upload incomplete before finish. Please try again.');
       }
 
       setUploadPercent(90);
@@ -402,7 +377,7 @@ export const PersonalMediaPlayer = () => {
                     ref={fileInputRef}
                     type="file"
                     accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a,.opus,.aac"
-                    disabled={uploading}
+                    disabled={uploading || serverUploading}
                     onChange={handleFileSelected}
                     style={{ width: '100%' }}
                   />
@@ -411,10 +386,10 @@ export const PersonalMediaPlayer = () => {
                   <Button
                     icon="upload"
                     color="blue"
-                    disabled={uploading}
+                    disabled={uploading || serverUploading}
                     onClick={() => fileInputRef.current?.click()}
                   >
-                    {uploading ? 'Converting & Uploading...' : 'Choose File'}
+                    {uploading || serverUploading ? 'Converting & Uploading...' : 'Choose File'}
                   </Button>
                 </Flex.Item>
               </Flex>
