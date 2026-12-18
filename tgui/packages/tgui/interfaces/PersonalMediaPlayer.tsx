@@ -171,9 +171,10 @@ export const PersonalMediaPlayer = () => {
           filename: file.name,
           index: i,
           total: totalChunks,
+          expected_bytes: file.size,
           chunk: slice,
         });
-        await new Promise((r) => setTimeout(r, 25));
+        await new Promise((r) => setTimeout(r, 55));
       }
       setUploadPercent(90);
       setLocalProgress(`Step 3/3: Converting ${file.name} to OGG on backend...`);

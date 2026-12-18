@@ -9,6 +9,7 @@ SUBSYSTEM_DEF(ipod)
 	var/api_healthy = FALSE
 	var/cached_music_dir
 	var/list/library_tracks = list()
+	var/list/downloading_tracks = list()
 	var/list/available_channels = list()
 	var/list/active_requests = list()
 	var/next_request_id = 0
@@ -158,6 +159,8 @@ SUBSYSTEM_DEF(ipod)
 			for(var/list/t in decoded["tracks"])
 				if(islist(t) && t["id"])
 					library_tracks[t["id"]] = t
+					if(!fexists("[get_sounds_dir()]/[t["id"]].ogg"))
+						ensure_track_audio_async(t["id"])
 
 	var/obj/item/clothing/ears/ipod/online/ipod = req_data["ipod"]?.resolve()
 	if(ipod)
@@ -266,7 +269,7 @@ SUBSYSTEM_DEF(ipod)
 	var/obj/item/clothing/ears/ipod/online/ipod = req_data["ipod"]?.resolve()
 	sync_tracks_async(ipod)
 
-/datum/controller/subsystem/ipod/proc/upload_track_async(filename, data_b64, uploader_ckey, obj/item/clothing/ears/ipod/online/notify_ipod)
+/datum/controller/subsystem/ipod/proc/upload_track_async(filename, data_b64, uploader_ckey, obj/item/clothing/ears/ipod/online/notify_ipod, expected_bytes = 0)
 	if(!filename || !data_b64)
 		return
 	var/request_key = "[++next_request_id]"
@@ -277,6 +280,7 @@ SUBSYSTEM_DEF(ipod)
 		"filename" = filename,
 		"data_b64" = data_b64,
 		"uploaded_by" = uploader_ckey || "Unknown",
+		"expected_bytes" = expected_bytes > 0 ? expected_bytes : null,
 	))
 	active_requests[request_key] = list(
 		"request" = request,
@@ -326,3 +330,68 @@ SUBSYSTEM_DEF(ipod)
 			ipod.pending_metadata_track_id = null
 			ipod.status_message = "Track converted and added to library!"
 	sync_tracks_async(ipod)
+
+/datum/controller/subsystem/ipod/proc/ensure_track_audio_async(track_id, obj/item/clothing/ears/ipod/online/autoplay_ipod, mob/living/autoplay_user)
+	if(!track_id)
+		return
+	var/dest_path = "[get_sounds_dir()]/[track_id].ogg"
+	if(fexists(dest_path))
+		if(autoplay_ipod)
+			autoplay_ipod.play_track(track_id, autoplay_user)
+		return
+	if(downloading_tracks[track_id])
+		if(autoplay_ipod)
+			downloading_tracks[track_id] = list(
+				"ipod" = WEAKREF(autoplay_ipod),
+				"user" = autoplay_user ? WEAKREF(autoplay_user) : null,
+			)
+		return
+	var/request_key = "[++next_request_id]"
+	var/datum/http_request/request = new()
+	if(!request)
+		return
+	downloading_tracks[track_id] = list(
+		"ipod" = autoplay_ipod ? WEAKREF(autoplay_ipod) : null,
+		"user" = autoplay_user ? WEAKREF(autoplay_user) : null,
+	)
+	active_requests[request_key] = list(
+		"request" = request,
+		"start" = world.time,
+		"track_id" = track_id,
+	)
+	request.prepare(RUSTG_HTTP_METHOD_GET, "[api_url]/tracks/[track_id]/audio", "", "", dest_path)
+	request.begin_async()
+	addtimer(CALLBACK(src, PROC_REF(poll_track_audio), request_key), 0.5 SECONDS)
+
+/datum/controller/subsystem/ipod/proc/poll_track_audio(request_key)
+	var/list/req_data = active_requests[request_key]
+	if(!req_data)
+		return
+	var/datum/http_request/request = req_data["request"]
+	var/track_id = req_data["track_id"]
+	if(world.time > req_data["start"] + (30 SECONDS))
+		active_requests -= request_key
+		var/list/waiters = downloading_tracks[track_id]
+		downloading_tracks -= track_id
+		var/obj/item/clothing/ears/ipod/online/ipod = waiters?["ipod"]?.resolve()
+		if(ipod)
+			ipod.status_message = "Timed out fetching audio file from backend."
+			SStgui.update_uis(ipod)
+		return
+	if(!request.is_complete())
+		addtimer(CALLBACK(src, PROC_REF(poll_track_audio), request_key), 0.5 SECONDS)
+		return
+
+	active_requests -= request_key
+	var/list/waiters = downloading_tracks[track_id]
+	downloading_tracks -= track_id
+	var/datum/http_response/response = request.into_response()
+	var/obj/item/clothing/ears/ipod/online/ipod = waiters?["ipod"]?.resolve()
+	var/mob/living/user = waiters?["user"]?.resolve()
+	if(isnull(response) || response.errored || response.status_code != 200 || !fexists("[get_sounds_dir()]/[track_id].ogg"))
+		if(ipod)
+			ipod.status_message = "Failed to fetch audio file from backend (HTTP [response?.status_code || "err"])."
+			SStgui.update_uis(ipod)
+		return
+	if(ipod)
+		ipod.play_track(track_id, user)

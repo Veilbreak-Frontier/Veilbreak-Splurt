@@ -27,6 +27,8 @@
 	var/uploading = FALSE
 	var/list/upload_chunks
 	var/upload_filename
+	var/upload_total_chunks = 0
+	var/upload_expected_bytes = 0
 	var/upload_chunk_total = 0
 	var/pending_metadata_track_id
 	var/mob/living/current_listener
@@ -123,9 +125,10 @@
 
 	var/sound_path = "[SSipod.get_sounds_dir()]/[track_id].ogg"
 	if(!fexists(sound_path))
-		status_message = "Audio file is still processing or missing on disk."
+		status_message = "Fetching audio stream from backend..."
 		SStgui.update_uis(src)
-		return FALSE
+		SSipod.ensure_track_audio_async(track_id, src, user)
+		return TRUE
 
 	stop_playback()
 
@@ -304,29 +307,40 @@
 			var/total = text2num(params["total"])
 			var/chunk = params["chunk"]
 			var/filename = params["filename"]
+			var/expected_bytes = text2num(params["expected_bytes"])
 			if(!chunk || !filename || isnull(idx) || isnull(total))
 				return TRUE
 			if(idx == 0 || !islist(upload_chunks))
 				upload_chunks = list()
 				upload_filename = filename
+				upload_total_chunks = total
+				upload_expected_bytes = expected_bytes || 0
 			upload_chunks += chunk
-			status_message = "Uploading [filename] ([idx + 1]/[total])..."
+			status_message = "Uploading [filename] ([length(upload_chunks)]/[total])..."
 			return TRUE
 
 		if("upload_finish")
 			if(!islist(upload_chunks) || !upload_filename)
 				status_message = "Upload failed: missing file chunks."
 				return TRUE
+			if(upload_total_chunks > 0 && length(upload_chunks) != upload_total_chunks)
+				status_message = "Upload incomplete ([length(upload_chunks)]/[upload_total_chunks] chunks arrived). Please try again."
+				upload_chunks = null
+				upload_filename = null
+				return TRUE
 			var/full_b64 = jointext(upload_chunks, "")
 			var/fname = upload_filename
+			var/exp_bytes = upload_expected_bytes
 			upload_chunks = null
 			upload_filename = null
+			upload_total_chunks = 0
+			upload_expected_bytes = 0
 			if(!SSipod.api_healthy)
-				status_message = "Audio backend is offline—cannot upload right now."
+				status_message = "Audio backend is offline - cannot upload right now."
 				return TRUE
 			uploading = TRUE
 			status_message = "Converting [fname] on audio backend..."
-			SSipod.upload_track_async(fname, full_b64, user?.ckey, src)
+			SSipod.upload_track_async(fname, full_b64, user?.ckey, src, exp_bytes)
 			return TRUE
 
 		if("upload_b64")
