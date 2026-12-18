@@ -289,6 +289,8 @@
 		"track_progress" = progress,
 		"status_message" = status_message,
 		"uploading" = uploading,
+		"upload_ack" = upload_ack,
+		"upload_session" = upload_session,
 		"pending_metadata_track_id" = pending_metadata_track_id,
 		"tracks" = tracks_list,
 	)
@@ -308,7 +310,6 @@
 		if("upload_start")
 			var/filename = params["filename"]
 			var/session_id = text2num(params["session"])
-			var/session = text2num(params["session"])
 			var/total = text2num(params["total"])
 			var/expected_bytes = text2num(params["expected_bytes"])
 			if(!filename || isnull(total) || total <= 0)
@@ -319,7 +320,6 @@
 			upload_expected_bytes = expected_bytes || 0
 			upload_ack = -1
 			upload_session = session_id || world.time
-			upload_session = session || 1
 			status_message = "Starting upload of [filename] (0/[total])..."
 			return TRUE
 

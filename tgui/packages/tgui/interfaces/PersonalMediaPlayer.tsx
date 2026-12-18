@@ -61,35 +61,6 @@ const formatDeciseconds = (ds: number): string => {
 
 export const PersonalMediaPlayer = () => {
   const { act, data } = useBackend<MediaPlayerData>();
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const ackRef = useRef(upload_ack);
-  const ackWaiterRef = useRef<(() => void) | null>(null);
-  ackRef.current = upload_ack;
-  useEffect(() => {
-    if (ackWaiterRef.current) {
-      ackWaiterRef.current();
-    }
-  }, [upload_ack]);
-  const sessionRef = useRef(upload_session);
-  const sessionWaiterRef = useRef<(() => void) | null>(null);
-  sessionRef.current = upload_session;
-  useEffect(() => {
-    if (sessionWaiterRef.current) {
-      sessionWaiterRef.current();
-    }
-  }, [upload_session]);
-
-  const [uploading, setUploading] = useState(false);
-  const [uploadError, setUploadError] = useState('');
-  const [localProgress, setLocalProgress] = useState('');
-  const [uploadPercent, setUploadPercent] = useState(0);
-  const [searchQuery, setSearchQuery] = useState('');
-
-  const [editingTrackId, setEditingTrackId] = useState<string | null>(null);
-  const [editTitle, setEditTitle] = useState('');
-  const [editArtist, setEditArtist] = useState('');
-  const [editAlbum, setEditAlbum] = useState('');
-
   const {
     api_url = 'http://localhost:8003',
     api_healthy = false,
@@ -110,6 +81,36 @@ export const PersonalMediaPlayer = () => {
     pending_metadata_track_id = null,
     tracks = [],
   } = data || {};
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const ackRef = useRef(upload_ack);
+  const ackWaiterRef = useRef<(() => void) | null>(null);
+  ackRef.current = upload_ack;
+  useEffect(() => {
+    if (ackWaiterRef.current) {
+      ackWaiterRef.current();
+    }
+  }, [upload_ack]);
+
+  const sessionRef = useRef(upload_session);
+  const sessionWaiterRef = useRef<(() => void) | null>(null);
+  sessionRef.current = upload_session;
+  useEffect(() => {
+    if (sessionWaiterRef.current) {
+      sessionWaiterRef.current();
+    }
+  }, [upload_session]);
+
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+  const [localProgress, setLocalProgress] = useState('');
+  const [uploadPercent, setUploadPercent] = useState(0);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const [editingTrackId, setEditingTrackId] = useState<string | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editArtist, setEditArtist] = useState('');
+  const [editAlbum, setEditAlbum] = useState('');
 
   useEffect(() => {
     if (!pending_metadata_track_id) return;
