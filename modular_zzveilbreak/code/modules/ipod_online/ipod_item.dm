@@ -25,14 +25,6 @@
 	var/track_start_time = 0
 	var/status_message = ""
 	var/uploading = FALSE
-	var/list/upload_chunks
-	var/upload_filename
-	var/upload_total_chunks = 0
-	var/upload_expected_bytes = 0
-	var/upload_ack = -1
-	var/upload_session = 0
-	var/ipod_64k_var_pad_v1 = 0
-	var/upload_chunk_total = 0
 	var/pending_metadata_track_id
 	var/mob/living/current_listener
 	var/mob/tracked_carrier
@@ -249,15 +241,6 @@
 		ui = new(user, src, "PersonalMediaPlayer")
 		ui.open()
 
-/obj/item/clothing/ears/ipod/online/ui_close(mob/user)
-	. = ..()
-	if(!uploading && islist(upload_chunks))
-		upload_chunks = null
-		upload_filename = null
-		upload_total_chunks = 0
-		upload_expected_bytes = 0
-		upload_ack = -1
-
 /obj/item/clothing/ears/ipod/online/ui_data(mob/user)
 	var/list/tracks_list = list()
 	for(var/track_id in SSipod.library_tracks)
@@ -286,6 +269,7 @@
 
 	return list(
 		"api_url" = SSipod.api_url,
+		"public_api_url" = SSipod.public_api_url,
 		"api_healthy" = SSipod.api_healthy,
 		"uploader_ckey" = user?.ckey || "Unknown",
 		"playing" = playing,
@@ -300,8 +284,6 @@
 		"track_progress" = progress,
 		"status_message" = status_message,
 		"uploading" = uploading,
-		"upload_ack" = upload_ack,
-		"upload_session" = upload_session,
 		"pending_metadata_track_id" = pending_metadata_track_id,
 		"tracks" = tracks_list,
 	)
@@ -318,78 +300,6 @@
 			SSipod.sync_tracks_async(src)
 			return TRUE
 
-		if("upload_chunk")
-			if(uploading)
-				return TRUE
-			var/idx = text2num(params["index"])
-			var/total = text2num(params["total"])
-			var/chunk = params["chunk"]
-			var/filename = params["filename"]
-			var/expected_bytes = text2num(params["expected_bytes"])
-			var/session_id = text2num(params["session"])
-			if(!chunk || !filename || isnull(idx) || isnull(total))
-				return TRUE
-			if(idx == 0 && (!session_id || upload_session != session_id))
-				upload_chunks = list()
-				upload_filename = filename
-				upload_total_chunks = total
-				upload_expected_bytes = expected_bytes || 0
-				upload_ack = -1
-				upload_session = session_id || 1
-			if(islist(upload_chunks) && idx == length(upload_chunks) && (!session_id || upload_session == session_id))
-				upload_chunks += chunk
-				upload_ack = idx
-				status_message = "Uploading [filename] ([length(upload_chunks)]/[total])..."
-			return TRUE
-
-		if("upload_finish")
-			if(uploading)
-				return TRUE
-			if(!islist(upload_chunks) || !length(upload_chunks) || !upload_filename)
-				status_message = "Upload failed: missing file chunks (received [islist(upload_chunks) ? length(upload_chunks) : 0]/[upload_total_chunks])."
-				upload_chunks = null
-				upload_filename = null
-				upload_ack = -1
-				return TRUE
-			if(upload_total_chunks > 0 && length(upload_chunks) != upload_total_chunks)
-				status_message = "Upload incomplete ([length(upload_chunks)]/[upload_total_chunks] chunks arrived). Please try again."
-				upload_chunks = null
-				upload_filename = null
-				upload_ack = -1
-				return TRUE
-			var/full_b64 = jointext(upload_chunks, "")
-			var/fname = upload_filename
-			var/exp_bytes = upload_expected_bytes
-			upload_chunks = null
-			upload_filename = null
-			upload_total_chunks = 0
-			upload_expected_bytes = 0
-			upload_ack = -1
-			if(!SSipod.api_healthy)
-				status_message = "Audio backend is offline - cannot upload right now."
-				return TRUE
-			uploading = TRUE
-			status_message = "Converting [fname] on audio backend..."
-			SSipod.upload_track_async(fname, full_b64, user?.ckey, src, exp_bytes)
-			return TRUE
-
-		if("upload_b64")
-			if(uploading)
-				status_message = "An upload is already in progress."
-				return TRUE
-			var/filename = params["filename"]
-			var/data_b64 = params["data_b64"]
-			if(!filename || !data_b64)
-				status_message = "No file data received."
-				return TRUE
-			if(!SSipod.api_healthy)
-				status_message = "Audio backend is offline—cannot upload right now."
-				return TRUE
-			uploading = TRUE
-			status_message = "Uploading and converting audio..."
-			SSipod.upload_track_async(filename, data_b64, user?.ckey, src)
-			return TRUE
-
 		if("upload_complete")
 			var/track_id = params["track_id"]
 			var/needs_meta = !!params["needs_metadata"]
@@ -399,6 +309,8 @@
 			else
 				pending_metadata_track_id = null
 				status_message = "Track uploaded and added to library!"
+			if(track_id)
+				SSipod.ensure_track_audio_async(track_id)
 			SSipod.sync_tracks_async(src)
 			return TRUE
 

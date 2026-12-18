@@ -179,7 +179,7 @@ export const PersonalMediaPlayer = () => {
         reader.readAsDataURL(file);
       });
       const base64Data = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
-      const CHUNK_SIZE = 16384;
+      const CHUNK_SIZE = 8192;
       const totalChunks = Math.max(1, Math.ceil(base64Data.length / CHUNK_SIZE));
       // Keep sessionId <= 999,999 so BYOND 32-bit float never loses integer precision
       let sessionId = Math.floor(Math.random() * 900000) + 100000;

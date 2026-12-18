@@ -6,6 +6,7 @@ SUBSYSTEM_DEF(ipod)
 	wait = 30 SECONDS
 
 	var/api_url = "http://localhost:8003"
+	var/public_api_url = "https://veilbreak-frontier.net/earpod"
 	var/api_healthy = FALSE
 	var/cached_music_dir
 	var/list/library_tracks = list()
@@ -17,6 +18,7 @@ SUBSYSTEM_DEF(ipod)
 /datum/controller/subsystem/ipod/Initialize()
 	if(!length(available_channels))
 		populate_channels()
+	load_public_url_config()
 	load_library_from_disk()
 	check_health_async()
 	sync_tracks_async()
@@ -402,3 +404,10 @@ SUBSYSTEM_DEF(ipod)
 		return
 	if(ipod)
 		ipod.play_track(track_id, user)
+
+/datum/controller/subsystem/ipod/proc/load_public_url_config()
+	var/cfg_file = "[get_music_dir()]/public_api_url.txt"
+	if(fexists(cfg_file))
+		var/val = trim(file2text(cfg_file))
+		if(val)
+			public_api_url = val
