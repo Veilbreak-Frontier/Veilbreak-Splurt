@@ -199,13 +199,31 @@
 		if(owner.held_items.len < 4)
 			owner.change_number_of_hands(4)
 		if(!left_arm.owner)
-			left_arm.try_attach_limb(owner, special = TRUE)
+			if(owner.hand_bodyparts.len >= 3)
+				var/obj/item/bodypart/arm = owner.hand_bodyparts[3]
+				if(arm && arm != left_arm)
+					owner.hand_bodyparts[3] = null
+					arm.drop_limb(special = TRUE, move_to_floor = FALSE)
+					qdel(arm)
+			if(left_arm.try_attach_limb(owner, special = TRUE) && owner.hand_bodyparts.len >= 3)
+				owner.hand_bodyparts[3] = left_arm
 		if(!right_arm.owner)
-			right_arm.try_attach_limb(owner, special = TRUE)
+			if(owner.hand_bodyparts.len >= 4)
+				var/obj/item/bodypart/arm = owner.hand_bodyparts[4]
+				if(arm && arm != right_arm)
+					owner.hand_bodyparts[4] = null
+					arm.drop_limb(special = TRUE, move_to_floor = FALSE)
+					qdel(arm)
+			if(right_arm.try_attach_limb(owner, special = TRUE) && owner.hand_bodyparts.len >= 4)
+				owner.hand_bodyparts[4] = right_arm
 	else
 		if(left_arm.owner)
+			if(owner.hand_bodyparts.len >= 3 && owner.hand_bodyparts[3] == left_arm)
+				owner.hand_bodyparts[3] = null
 			left_arm.drop_limb(special = TRUE, dismembered = FALSE, move_to_floor = FALSE)
 		if(right_arm.owner)
+			if(owner.hand_bodyparts.len >= 4 && owner.hand_bodyparts[4] == right_arm)
+				owner.hand_bodyparts[4] = null
 			right_arm.drop_limb(special = TRUE, dismembered = FALSE, move_to_floor = FALSE)
 
 /obj/item/bodypart/chest/moth/try_attach_limb(mob/living/carbon/new_owner, special, lazy)
@@ -218,7 +236,21 @@
 /obj/item/bodypart/chest/moth/on_removal(mob/living/carbon/old_owner)
 	sync_inner_arms(FALSE)
 	if(old_owner && !(locate(/datum/quirk/multiple_arms) in old_owner.quirks))
-		old_owner.change_number_of_hands(2)
+		for(var/i in old_owner.held_items.len to 3 step -1)
+			if(i <= 2)
+				break
+			old_owner.dropItemToGround(old_owner.held_items[i])
+		for(var/i in old_owner.hand_bodyparts.len to 3 step -1)
+			if(i <= 2)
+				break
+			var/obj/item/bodypart/arm = old_owner.hand_bodyparts[i]
+			old_owner.hand_bodyparts[i] = null
+			arm?.drop_limb(special = TRUE, move_to_floor = FALSE)
+			qdel(arm)
+		if(old_owner.hand_bodyparts.len > 2)
+			old_owner.hand_bodyparts.len = 2
+		if(old_owner.held_items.len > 2)
+			old_owner.held_items.len = 2
 	. = ..()
 
 /obj/item/bodypart/arm/left/moth/inner

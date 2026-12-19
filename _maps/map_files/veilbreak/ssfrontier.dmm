@@ -18589,7 +18589,7 @@
 /area/station/service/library)
 "jFw" = (
 /obj/structure/marker_beacon/burgundy,
-/obj/machinery/gateway,
+/obj/machinery/gateway/centerstation,
 /obj/effect/turf_decal/bot_white,
 /turf/open/floor/wood/parquet,
 /area/station/command/gateway)
