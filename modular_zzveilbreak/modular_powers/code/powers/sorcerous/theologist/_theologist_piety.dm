@@ -28,32 +28,28 @@
 	if(is_chaplain_job(attached_mob.mind?.assigned_role))
 		max_piety *= 2
 
-	RegisterWithParent()
-
 /datum/component/theologist_piety/RegisterWithParent()
 	. = ..()
+	RegisterSignal(attached_mob, COMSIG_MOB_HUD_CREATED, PROC_REF(on_hud_created))
 	if(attached_mob.hud_used)
-		install_piety_hud(parent)
-	else
-		RegisterSignal(attached_mob, COMSIG_MOB_HUD_CREATED, PROC_REF(on_hud_created))
+		install_piety_hud(attached_mob)
 
 /datum/component/theologist_piety/UnregisterFromParent()
 	. = ..()
-	if(attached_mob) // prevents runtiming when adding/removing duplicate components
-		UnregisterSignal(attached_mob, COMSIG_MOB_HUD_CREATED)
-
-/datum/component/theologist_piety/Destroy()
-	UnregisterFromParent()
-
-	if(!attached_mob)
+	if(!attached_mob) // prevents runtiming when adding/removing duplicate components
 		return
-
-	if(attached_mob.hud_used && theologist_ui)
+	UnregisterSignal(attached_mob, COMSIG_MOB_HUD_CREATED)
+	if(attached_mob.hud_used && !QDELETED(theologist_ui))
 		attached_mob.hud_used.remove_screen_object(HUD_THEOLOGIST_PIETY)
-		theologist_ui = null
+	theologist_ui = null
 
-	attached_mob = null
-	return ..()
+/datum/component/theologist_piety/Destroy(force)
+	. = ..()
+	if(attached_mob)
+		if(attached_mob.hud_used && !QDELETED(theologist_ui))
+			attached_mob.hud_used.remove_screen_object(HUD_THEOLOGIST_PIETY)
+		theologist_ui = null
+		attached_mob = null
 
 /// Signal handler when the base hud has finished initializing.
 /datum/component/theologist_piety/proc/on_hud_created(datum/source)
@@ -67,24 +63,32 @@
 
 /// Applies the piety hud to the mob's UI.
 /datum/component/theologist_piety/proc/install_piety_hud(mob/living/living_holder)
-	if(theologist_ui) // already installed
+	var/datum/hud/hud_used = living_holder?.hud_used
+	if(!hud_used)
 		return
 
-	var/datum/hud/hud_used = living_holder.hud_used
-	theologist_ui = hud_used.add_screen_object(/atom/movable/screen/theologist_piety, HUD_THEOLOGIST_PIETY, HUD_GROUP_INFO, update_screen = FALSE)
-	update_screen_loc()
+	if(QDELETED(theologist_ui))
+		theologist_ui = null
+	else if(theologist_ui && theologist_ui.hud != hud_used)
+		qdel(theologist_ui)
+		theologist_ui = null
 
-	// Set initial text so it isn't blank until first adjust.
-	theologist_ui.maptext = FORMAT_PIETY_TEXT(piety)
+	if(!theologist_ui)
+		theologist_ui = hud_used.add_screen_object(/atom/movable/screen/theologist_piety, HUD_THEOLOGIST_PIETY, HUD_GROUP_INFO, update_screen = FALSE)
+		// Set initial text so it isn't blank until first adjust.
+		theologist_ui.maptext = FORMAT_PIETY_TEXT(piety)
+
+	update_screen_loc()
 
 	hud_used.show_hud(hud_used.hud_version)
 
 /// Refreshes where the piety HUD should sit based on whether cultivator energy is also present.
 /datum/component/theologist_piety/proc/update_screen_loc()
-	if(!theologist_ui || !attached_mob)
+	if(QDELETED(theologist_ui) || !attached_mob)
 		return
 
-	theologist_ui.screen_loc = attached_mob.GetComponent(/datum/component/cultivator_energy) ? THEOLOGIST_ALT_UI_SCREEN_LOC : THEOLOGIST_UI_SCREEN_LOC
+	var/datum/component/cultivator_energy/energy_component = attached_mob.GetComponent(/datum/component/cultivator_energy)
+	theologist_ui.screen_loc = !QDELETED(energy_component) ? THEOLOGIST_ALT_UI_SCREEN_LOC : THEOLOGIST_UI_SCREEN_LOC
 
 /// Handler for adjusting piety.
 /datum/component/theologist_piety/proc/adjust_piety(amount, override_cap)

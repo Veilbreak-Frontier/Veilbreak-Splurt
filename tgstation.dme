@@ -12045,6 +12045,7 @@
 #include "modular_zzveilbreak\modular_powers\code\powers\sorcerous\theologist\revered_flash_heal.dm"
 #include "modular_zzveilbreak\modular_powers\code\powers\sorcerous\theologist\shared_breath_of_life.dm"
 #include "modular_zzveilbreak\modular_powers\code\powers\sorcerous\theologist\shared_martyr_sacrifice.dm"
+#include "modular_zzveilbreak\modular_powers\code\powers\sorcerous\theologist\soothing_hymn.dm"
 #include "modular_zzveilbreak\modular_powers\code\powers\sorcerous\theologist\twisted_fixed_fate.dm"
 #include "modular_zzveilbreak\modular_powers\code\powers\sorcerous\theologist\twisted_pious_touch.dm"
 #include "modular_zzveilbreak\modules\preferences_preview_fix.dm"
