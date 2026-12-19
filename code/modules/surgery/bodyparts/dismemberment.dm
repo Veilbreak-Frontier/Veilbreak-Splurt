@@ -265,7 +265,7 @@
 	if(!can_attach_limb(new_limb_owner, special))
 		return FALSE
 
-	var/obj/item/bodypart/existing_limb = new_limb_owner.get_bodypart(body_zone, include_stumps = TRUE)
+	var/obj/item/bodypart/existing_limb = body_zone ? new_limb_owner.get_bodypart(body_zone, include_stumps = TRUE) : null
 	if(existing_limb)
 		if(existing_limb.type != stump_typepath)
 			stack_trace("Attempted to attach a limb to [new_limb_owner] in zone [body_zone] where they already have a non-stump limb")
@@ -277,15 +277,16 @@
 	new_limb_owner.add_bodypart(src, special, lazy)
 
 	if(!lazy)
-		LAZYREMOVE(new_limb_owner.body_zone_dismembered_by, body_zone)
+		if(body_zone)
+			LAZYREMOVE(new_limb_owner.body_zone_dismembered_by, body_zone)
 
-		if(special) //non conventional limb attachment
-			for(var/obj/item/organ/organ as anything in new_limb_owner.organs)
-				if(deprecise_zone(organ.zone) != body_zone)
-					continue
-				if(organ.bodypart_owner == src) // someone manually updated the organs already
-					continue
-				organ.bodypart_insert(src)
+			if(special) //non conventional limb attachment
+				for(var/obj/item/organ/organ as anything in new_limb_owner.organs)
+					if(deprecise_zone(organ.zone) != body_zone)
+						continue
+					if(organ.bodypart_owner == src) // someone manually updated the organs already
+						continue
+					organ.bodypart_insert(src)
 
 		for(var/datum/wound/wound as anything in wounds)
 			// we have to remove the wound from the limb wound list first, so that we can reapply it fresh with the new person
@@ -293,7 +294,7 @@
 			LAZYREMOVE(wounds, wound)
 			wound.apply_wound(src, TRUE, wound_source = wound.wound_source)
 
-		if(new_limb_owner.mob_mood?.has_mood_of_category("dismembered_[body_zone]") && !(bodypart_flags & BODYPART_STUMP))
+		if(body_zone && new_limb_owner.mob_mood?.has_mood_of_category("dismembered_[body_zone]") && !(bodypart_flags & BODYPART_STUMP))
 			new_limb_owner.clear_mood_event("dismembered_[body_zone]")
 			new_limb_owner.add_mood_event("phantom_pain_[body_zone]", /datum/mood_event/reattachment, src)
 

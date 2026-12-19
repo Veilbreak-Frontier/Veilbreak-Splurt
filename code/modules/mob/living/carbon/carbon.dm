@@ -887,7 +887,7 @@
 
 	new_bodypart.on_adding(src)
 	bodyparts += new_bodypart
-	if(!IS_STUMP(new_bodypart))
+	if(new_bodypart.body_zone && !IS_STUMP(new_bodypart))
 		real_bodypart_cache[new_bodypart.body_zone] = new_bodypart
 	new_bodypart.update_owner(src)
 
@@ -927,7 +927,8 @@
 
 	old_bodypart.on_removal(src)
 	bodyparts -= old_bodypart
-	real_bodypart_cache -= old_bodypart.body_zone
+	if(old_bodypart.body_zone)
+		real_bodypart_cache -= old_bodypart.body_zone
 
 	switch(old_bodypart.body_part)
 		if(LEG_LEFT, LEG_RIGHT)

@@ -121,11 +121,13 @@
 	name = "Space-Ruin NTSS Homestead"
 	description = "A wrecked ship."
 
+/* // VEILBREAK EDIT - Disabled: _maps/RandomRuins/SpaceRuins/skyrat/medieval1.dmm does not exist on disk
 /datum/map_template/ruin/space/skyrat/medieval1
 	id = "medieval1"
 	suffix = "medieval1.dmm"
 	name = "Space-Ruin Medieval 1"
 	description = "A forgotten peice of history left overrun with a reminder of what brought its destruction"
+*/
 
 /datum/map_template/ruin/space/skyrat/cargodiselost
 	id = "CargodiseLost"
