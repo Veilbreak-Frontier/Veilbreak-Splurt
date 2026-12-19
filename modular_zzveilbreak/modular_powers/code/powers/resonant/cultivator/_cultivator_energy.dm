@@ -27,38 +27,40 @@
 	if(!isliving(parent))
 		return COMPONENT_INCOMPATIBLE
 	attached_mob = parent
-	RegisterWithParent()
 	START_PROCESSING(SSfastprocess, src)
 
 /datum/component/cultivator_energy/RegisterWithParent()
 	. = ..()
+	RegisterSignal(attached_mob, COMSIG_MOB_HUD_CREATED, PROC_REF(on_hud_created))
 	if(attached_mob.hud_used)
-		install_energy_hud(parent)
-	else
-		RegisterSignal(attached_mob, COMSIG_MOB_HUD_CREATED, PROC_REF(on_hud_created))
+		install_energy_hud(attached_mob)
 
 /datum/component/cultivator_energy/UnregisterFromParent()
 	. = ..()
-	if(attached_mob) // prevents runtiming when adding/removing duplicate components
-		UnregisterSignal(attached_mob, COMSIG_MOB_HUD_CREATED)
+	if(!attached_mob) // prevents runtiming when adding/removing duplicate components
+		return
+	UnregisterSignal(attached_mob, COMSIG_MOB_HUD_CREATED)
 
-/datum/component/cultivator_energy/Destroy()
-	UnregisterFromParent()
-	STOP_PROCESSING(SSfastprocess, src)
-
-	// Scoots the theologist UI if it exists
-	var/datum/component/theologist_piety/theologist_piety = attached_mob?.GetComponent(/datum/component/theologist_piety)
+	// Scoots the theologist UI back now that we've been removed from parent's components
+	var/datum/component/theologist_piety/theologist_piety = attached_mob.GetComponent(/datum/component/theologist_piety)
 	theologist_piety?.update_screen_loc()
 
-	if(!attached_mob)
-		return
-
-	if(attached_mob.hud_used && cultivator_ui)
+	if(attached_mob.hud_used && !QDELETED(cultivator_ui))
 		attached_mob.hud_used.remove_screen_object(HUD_CULTIVATOR_ENERGY)
+	cultivator_ui = null
+
+/datum/component/cultivator_energy/Destroy(force)
+	STOP_PROCESSING(SSfastprocess, src)
+	. = ..()
+	if(attached_mob)
+		if(attached_mob.hud_used && !QDELETED(cultivator_ui))
+			attached_mob.hud_used.remove_screen_object(HUD_CULTIVATOR_ENERGY)
 		cultivator_ui = null
 
-	attached_mob = null
-	return ..()
+		var/datum/component/theologist_piety/theologist_piety = attached_mob.GetComponent(/datum/component/theologist_piety)
+		theologist_piety?.update_screen_loc()
+
+		attached_mob = null
 
 // Processing is responsible for most of the aura farming / 'passive energy gain'.
 /datum/component/cultivator_energy/process(seconds_per_tick)
@@ -106,18 +108,24 @@
 
 /// Places the energy HUD on the player's UI
 /datum/component/cultivator_energy/proc/install_energy_hud(mob/living/living_holder)
-	if(cultivator_ui) // already installed
+	var/datum/hud/hud_used = living_holder?.hud_used
+	if(!hud_used)
 		return
 
-	var/datum/hud/hud_used = living_holder.hud_used
-	cultivator_ui = hud_used.add_screen_object(/atom/movable/screen/cultivator_energy, HUD_CULTIVATOR_ENERGY, HUD_GROUP_INFO, update_screen = FALSE)
+	if(QDELETED(cultivator_ui))
+		cultivator_ui = null
+	else if(cultivator_ui && cultivator_ui.hud != hud_used)
+		qdel(cultivator_ui)
+		cultivator_ui = null
+
+	if(!cultivator_ui)
+		cultivator_ui = hud_used.add_screen_object(/atom/movable/screen/cultivator_energy, HUD_CULTIVATOR_ENERGY, HUD_GROUP_INFO, update_screen = FALSE)
+		// Set initial text so it isn't blank until first adjust.
+		cultivator_ui.maptext = FORMAT_ENERGY_TEXT(energy)
 
 	// Scoots the theologist UI if it exists
 	var/datum/component/theologist_piety/theologist_piety = living_holder.GetComponent(/datum/component/theologist_piety)
 	theologist_piety?.update_screen_loc()
-
-	// Set initial text so it isn't blank until first adjust.
-	cultivator_ui.maptext = FORMAT_ENERGY_TEXT(energy)
 
 	hud_used.show_hud(hud_used.hud_version)
 
