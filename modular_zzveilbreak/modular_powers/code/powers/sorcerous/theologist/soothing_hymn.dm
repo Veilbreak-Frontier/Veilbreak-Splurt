@@ -36,7 +36,7 @@
 	if(!power_holder)
 		return
 	for(var/datum/song/song as anything in SSinstruments?.songs)
-		if(is_valid_song(song, check_player = TRUE))
+		if(is_valid_song(song, strict = TRUE))
 			track_song(song)
 
 /datum/power/theologist/soothing_hymn/remove()
@@ -77,10 +77,10 @@
 	return FALSE
 
 /// Validates that a song is actively playing from a real instrument and (after startup) played by power_holder rather than an automated circuit.
-/datum/power/theologist/soothing_hymn/proc/is_valid_song(datum/song/song, check_player = TRUE)
+/datum/power/theologist/soothing_hymn/proc/is_valid_song(datum/song/song, strict = TRUE)
 	if(QDELETED(song) || !song.playing || song.volume <= 0)
 		return FALSE
-	if(check_player && song.music_player != power_holder)
+	if(strict && song.music_player != power_holder)
 		return FALSE
 	if(!is_valid_instrument(song.parent))
 		return FALSE
@@ -89,11 +89,11 @@
 	return TRUE
 
 /// Starts tracking a newly played instrument song on power_holder.
-/datum/power/theologist/soothing_hymn/proc/on_starting_instrument(datum/source, datum/song/starting_song)
+/datum/power/theologist/soothing_hymn/proc/on_starting_instrument(datum/source, datum/song/song)
 	SIGNAL_HANDLER
-	if(!is_valid_song(starting_song, check_player = FALSE))
+	if(!is_valid_song(song, strict = FALSE))
 		return
-	track_song(starting_song)
+	track_song(song)
 
 /// Registers stop/deletion hooks for a validated song and refreshes processing/VFX.
 /datum/power/theologist/soothing_hymn/proc/track_song(datum/song/song)
@@ -180,7 +180,7 @@
 
 	var/list/mob/living/targets = list()
 	for(var/datum/song/song as anything in songs?.Copy())
-		if(!is_valid_song(song, check_player = TRUE))
+		if(!is_valid_song(song, strict = TRUE))
 			untrack_song(song)
 			continue
 
