@@ -1,5 +1,5 @@
 // Tiered purchasable Multiple Arms quirks with scaling quirk point costs (4 / 6 / 8)
-// + Meridian-Rift physical inner moth chest-arms (left_inner / right_inner)
+// + Meridian-Rift physical inner moth chest-arms (left_arm / right_arm)
 // + Universal color-matched extra arms overlay on any species' chest.
 
 /datum/quirk/multiple_arms
@@ -48,9 +48,9 @@
 	var/obj/item/bodypart/chest/chest = human_holder.get_bodypart(BODY_ZONE_CHEST)
 	if(istype(chest))
 		chest.ensure_extra_arms_overlay()
-		if(istype(chest, /obj/item/bodypart/chest/moth))
-			var/obj/item/bodypart/chest/moth/moth_chest = chest
-			moth_chest.sync_inner_arms(TRUE)
+		var/obj/item/bodypart/chest/moth/M = chest
+		if(istype(M))
+			M.sync_inner_arms(TRUE)
 
 	if(human_holder.hud_used)
 		human_holder.hud_used.build_hand_slots(update_hud = TRUE)
@@ -64,17 +64,17 @@
 		for(var/datum/quirk/multiple_arms/other in human_holder.quirks)
 			if(other != src)
 				return
-		var/obj/item/bodypart/chest/moth/moth_chest = human_holder.get_bodypart(BODY_ZONE_CHEST)
-		if(istype(moth_chest))
-			moth_chest.sync_inner_arms(FALSE)
+		var/obj/item/bodypart/chest/moth/chest = human_holder.get_bodypart(BODY_ZONE_CHEST)
+		if(istype(chest))
+			chest.sync_inner_arms(FALSE)
 		for(var/i in human_holder.hand_bodyparts.len to 3 step -1)
-			var/obj/item/bodypart/extra_arm = human_holder.hand_bodyparts[i]
+			var/obj/item/bodypart/arm = human_holder.hand_bodyparts[i]
 			human_holder.hand_bodyparts[i] = null
-			if(istype(extra_arm, /obj/item/bodypart/arm/left/moth/inner) || istype(extra_arm, /obj/item/bodypart/arm/right/moth/inner))
-				extra_arm.drop_limb(special = TRUE, dismembered = FALSE, move_to_floor = FALSE)
+			if(istype(arm, /obj/item/bodypart/arm/left/moth/inner) || istype(arm, /obj/item/bodypart/arm/right/moth/inner))
+				arm.drop_limb(special = TRUE, dismembered = FALSE, move_to_floor = FALSE)
 			else
-				extra_arm?.drop_limb(special = TRUE, move_to_floor = FALSE)
-				qdel(extra_arm)
+				arm?.drop_limb(special = TRUE, move_to_floor = FALSE)
+				qdel(arm)
 		human_holder.hand_bodyparts.len = 2
 		human_holder.held_items.len = 2
 		human_holder.set_num_hands(2)
@@ -163,22 +163,22 @@
 // Meridian-Rift inner moth chest-arms
 /obj/item/bodypart/chest/moth
 	can_be_disabled = TRUE
-	var/obj/item/bodypart/arm/left/moth/inner/left_inner
-	var/obj/item/bodypart/arm/right/moth/inner/right_inner
+	var/obj/item/bodypart/arm/left/moth/inner/left_arm
+	var/obj/item/bodypart/arm/right/moth/inner/right_arm
 
 /obj/item/bodypart/chest/moth/Initialize(mapload)
 	. = ..()
-	left_inner = new(src)
-	right_inner = new(src)
+	left_arm = new(src)
+	right_arm = new(src)
 	ensure_extra_arms_overlay()
 	if(loc)
 		update_icon_dropped()
-	RegisterSignal(left_inner, COMSIG_BODYPART_REMOVED, PROC_REF(slurp_up_limbs))
-	RegisterSignal(right_inner, COMSIG_BODYPART_REMOVED, PROC_REF(slurp_up_limbs))
+	RegisterSignal(left_arm, COMSIG_BODYPART_REMOVED, PROC_REF(slurp_up_limbs))
+	RegisterSignal(right_arm, COMSIG_BODYPART_REMOVED, PROC_REF(slurp_up_limbs))
 
 /obj/item/bodypart/chest/moth/Destroy()
-	QDEL_NULL(left_inner)
-	QDEL_NULL(right_inner)
+	QDEL_NULL(left_arm)
+	QDEL_NULL(right_arm)
 	return ..()
 
 /obj/item/bodypart/chest/moth/proc/slurp_up_limbs(datum/source, mob/living/carbon/owner, special, dismembered)
@@ -189,24 +189,24 @@
 
 /obj/item/bodypart/chest/moth/set_disabled(new_disabled, update_limbs)
 	. = ..()
-	left_inner?.set_disabled(new_disabled, update_limbs)
-	right_inner?.set_disabled(new_disabled, update_limbs)
+	left_arm?.set_disabled(new_disabled, update_limbs)
+	right_arm?.set_disabled(new_disabled, update_limbs)
 
 /obj/item/bodypart/chest/moth/proc/sync_inner_arms(enable)
-	if(!owner || !left_inner || !right_inner)
+	if(!owner || !left_arm || !right_arm)
 		return
 	if(enable)
 		if(owner.held_items.len < 4)
 			owner.change_number_of_hands(4)
-		if(!left_inner.owner)
-			left_inner.try_attach_limb(owner, special = TRUE)
-		if(!right_inner.owner)
-			right_inner.try_attach_limb(owner, special = TRUE)
+		if(!left_arm.owner)
+			left_arm.try_attach_limb(owner, special = TRUE)
+		if(!right_arm.owner)
+			right_arm.try_attach_limb(owner, special = TRUE)
 	else
-		if(left_inner.owner)
-			left_inner.drop_limb(special = TRUE, dismembered = FALSE, move_to_floor = FALSE)
-		if(right_inner.owner)
-			right_inner.drop_limb(special = TRUE, dismembered = FALSE, move_to_floor = FALSE)
+		if(left_arm.owner)
+			left_arm.drop_limb(special = TRUE, dismembered = FALSE, move_to_floor = FALSE)
+		if(right_arm.owner)
+			right_arm.drop_limb(special = TRUE, dismembered = FALSE, move_to_floor = FALSE)
 
 /obj/item/bodypart/chest/moth/try_attach_limb(mob/living/carbon/new_owner, special, lazy)
 	. = ..()
@@ -279,19 +279,19 @@
 
 /datum/bodypart_overlay/simple/moth_arms/proc/resolve_arm_appearance(obj/item/bodypart/limb)
 	var/mob/living/carbon/human/human_owner = limb?.owner
-	var/obj/item/bodypart/ref_arm
+	var/obj/item/bodypart/arm
 	if(istype(human_owner))
-		ref_arm = human_owner.get_bodypart(BODY_ZONE_L_ARM) || human_owner.get_bodypart(BODY_ZONE_R_ARM)
-	if(ref_arm && !ref_arm.draw_color)
-		ref_arm.update_draw_color()
+		arm = human_owner.get_bodypart(BODY_ZONE_L_ARM) || human_owner.get_bodypart(BODY_ZONE_R_ARM)
+	if(arm && !arm.draw_color)
+		arm.update_draw_color()
 	if(limb && !limb.draw_color)
 		limb.update_draw_color()
 
-	var/resolved_color = ref_arm?.draw_color || limb?.draw_color
-	if(resolved_color)
+	var/new_color = arm?.draw_color || limb?.draw_color
+	if(new_color)
 		icon = 'modular_zzveilbreak/icons/mob/human/species/moth/moth_arms_greyscale.dmi'
-		draw_color = resolved_color
-	else if(istype(limb, /obj/item/bodypart/chest/moth) || istype(ref_arm, /obj/item/bodypart/arm/left/moth) || istype(ref_arm, /obj/item/bodypart/arm/right/moth))
+		draw_color = new_color
+	else if(istype(limb, /obj/item/bodypart/chest/moth) || istype(arm, /obj/item/bodypart/arm/left/moth) || istype(arm, /obj/item/bodypart/arm/right/moth))
 		icon = 'modular_zzveilbreak/icons/mob/human/species/moth/moth_arms.dmi'
 		draw_color = null
 	else
