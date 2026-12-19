@@ -166,12 +166,14 @@
 				else
 					break
 
-				placed_turf = current_pick.try_to_place(target_z,whitelist_typecache,forced_turf,clear_below)
-				if(!placed_turf)
-					continue
-				else
-					failed_to_place = FALSE
-					break
+			// VEILBREAK EDIT START - Fix try_to_place indentation trapped inside missing_below block
+			placed_turf = current_pick.try_to_place(target_z,whitelist_typecache,forced_turf,clear_below)
+			if(!placed_turf)
+				continue
+			else
+				failed_to_place = FALSE
+				break
+			// VEILBREAK EDIT END
 
 		//That's done remove from priority even if it failed
 		if(forced)
