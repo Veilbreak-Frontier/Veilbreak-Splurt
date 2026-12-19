@@ -12115,4 +12115,5 @@
 #include "modular_zzveilbreak\code\modules\hydroponics\cannabis_grinder_fix.dm"
 #include "modular_zzveilbreak\code\modules\mining\saltmining_overrides.dm"
 #include "modular_zzveilbreak\code\modules\client\linux_fade_fix.dm"
+#include "modular_zzveilbreak\code\modules\research\ai_uplink_brain_research.dm"
 // END_INCLUDE
