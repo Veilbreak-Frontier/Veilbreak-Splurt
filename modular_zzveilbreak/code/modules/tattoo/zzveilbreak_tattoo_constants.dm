@@ -10,10 +10,6 @@
 #define CUSTOM_MAX_TATTOOS_PER_PART 3
 
 // Input length limits
-#define TATTOO_MAX_DESIGN_LENGTH 256
-#define TATTOO_MAX_ARTIST_LENGTH 50
-
-// Input length limits
 #define TATTOO_MAX_DESIGN_LENGTH 100
 #define TATTOO_MAX_ARTIST_LENGTH 50
 
@@ -221,7 +217,6 @@ GLOBAL_LIST_INIT(text_emoji_mappings, list(
 	":earth_asia:" = "🌏",
 	":full_moon:" = "🌕",
 	":sun_with_face:" = "🌞",
-	":star:" = "⭐",
 	":globe:" = "🌐",
 	":volcano:" = "🌋",
 	":mount_fuji:" = "🗻",
@@ -245,7 +240,6 @@ GLOBAL_LIST_INIT(text_emoji_mappings, list(
 	":jack_o_lantern:" = "🎃",
 	":christmas_tree:" = "🎄",
 	":santa:" = "🎅",
-	":angel:" = "👼",
 	":sparkles:" = "✨",
 	":balloon:" = "🎈",
 	":tada:" = "🎉",
@@ -296,7 +290,6 @@ GLOBAL_LIST_INIT(text_emoji_mappings, list(
 	":joystick:" = "🕹",
 	":game_die:" = "🎲",
 	":chess_pawn:" = "♟",
-	":dart:" = "🎯",
 	":bow_and_arrow:" = "🏹",
 	":water_pistol:" = "🔫",
 	":bomb:" = "💣",
@@ -331,7 +324,6 @@ GLOBAL_LIST_INIT(text_emoji_mappings, list(
 	":fire_extinguisher:" = "🧯",
 	":shopping_cart:" = "🛒",
 	":smiley:" = "😃",
-	":smile:" = "😄",
 	":grin:" = "😁",
 	":laughing:" = "😆",
 	":sweat_smile:" = "😅",
@@ -379,7 +371,6 @@ GLOBAL_LIST_INIT(text_emoji_mappings, list(
 	":hot:" = "🥵",
 	":cold:" = "🥶",
 	":woozy:" = "🥴",
-	":dizzy:" = "😵",
 	":exploding_head:" = "🤯",
 	":cowboy:" = "🤠",
 	":partying:" = "🥳",
@@ -417,16 +408,8 @@ GLOBAL_LIST_INIT(text_emoji_mappings, list(
 	":angry:" = "😠",
 	":cursing:" = "🤬",
 	":smiling_imp:" = "😈",
-	":imp:" = "👿",
-	":skull:" = "💀",
-	":skull_crossbones:" = "☠",
 	":hankey:" = "💩",
 	":clown:" = "🤡",
-	":japanese_ogre:" = "👹",
-	":japanese_goblin:" = "👺",
-	":ghost:" = "👻",
-	":alien:" = "👽",
-	":robot:" = "🤖",
 	":smiley_cat:" = "😺",
 	":smile_cat:" = "😸",
 	":joy_cat:" = "😹",

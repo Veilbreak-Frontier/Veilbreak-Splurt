@@ -257,12 +257,18 @@
 				. = TRUE
 
 		if("remove")
+			if(!current_target || QDELETED(current_target) || !user.Adjacent(current_target))
+				to_chat(user, span_warning("You need to be next to your target."))
+				return TRUE
+			if(current_target.client && !current_target.client.prefs?.read_preference(CUSTOM_TATTOO_PREFERENCE_PATH))
+				to_chat(user, span_warning("[current_target] doesn't allow body modifications!"))
+				return TRUE
 			var/index = text2num(params["index"])
 			var/remove_zone = params["zone"]
 			if(!istext(remove_zone) || !remove_zone)
 				remove_zone = ui_data.zone
 
-			if(current_target && remove_zone)
+			if(remove_zone)
 				var/list/tattoos = current_target.get_custom_tattoos(remove_zone)
 				if(index > 0 && index <= length(tattoos))
 					var/datum/custom_tattoo/tattoo = tattoos[index]

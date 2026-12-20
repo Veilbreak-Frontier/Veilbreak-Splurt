@@ -104,10 +104,16 @@
 
 /datum/surgery_operation/limb/remove_custom_tattoo/on_success(obj/item/bodypart/limb, mob/living/surgeon, obj/item/tool, list/operation_args)
 	var/mob/living/carbon/human/patient = limb.owner
+	if(!istype(patient))
+		return
 	var/datum/custom_tattoo/target_tattoo = operation_args[VEILBREAK_OPERATION_TATTOO]
 	if(!target_tattoo || QDELETED(target_tattoo) || !(target_tattoo in patient.custom_body_tattoos))
 		surgeon.balloon_alert(surgeon, "tattoo already removed!")
 		return
+
+	var/saved_design = target_tattoo.design
+	var/effective_zone = target_tattoo.body_part || operation_args[OPERATION_TARGET_ZONE]
+	var/body_part_desc = get_custom_tattoo_body_part_description(effective_zone)
 
 	var/burn_damage = 5
 	var/tool_message = "carefully"
@@ -131,8 +137,6 @@
 		surgeon.balloon_alert(surgeon, "failed to remove tattoo!")
 		return
 
-	var/effective_zone = target_tattoo.body_part || operation_args[OPERATION_TARGET_ZONE]
-	var/body_part_desc = get_custom_tattoo_body_part_description(effective_zone)
 	display_results(
 		surgeon,
 		patient,
@@ -143,21 +147,24 @@
 
 	var/obj/item/bodypart/affected_limb = patient.get_bodypart(effective_zone) || limb
 	if(affected_limb)
+		var/wound_zone = affected_limb.body_zone
 		if(IS_ROBOTIC_LIMB(affected_limb) || IS_NANO_LIMB(affected_limb))
 			affected_limb.receive_damage(brute = 0, fire = burn_damage)
 		else
 			affected_limb.receive_damage(burn = burn_damage)
 			if(burn_damage >= 30)
-				affected_limb.check_wounding(60, WOUND_BURN, effective_zone)
+				affected_limb.check_wounding(60, WOUND_BURN, wound_zone)
 			else if(burn_damage >= 20)
-				affected_limb.check_wounding(40, WOUND_BURN, effective_zone)
+				affected_limb.check_wounding(40, WOUND_BURN, wound_zone)
 			else if(burn_damage >= 10)
-				affected_limb.check_wounding(25, WOUND_BURN, effective_zone)
+				affected_limb.check_wounding(25, WOUND_BURN, wound_zone)
 
-	log_combat(surgeon, patient, "removed a custom tattoo from", addition="TATTOO: [target_tattoo.design] | TOOL: [tool.name]")
+	log_combat(surgeon, patient, "removed a custom tattoo from", addition="TATTOO: [saved_design] | TOOL: [tool.name]")
 
 /datum/surgery_operation/limb/remove_custom_tattoo/on_failure(obj/item/bodypart/limb, mob/living/surgeon, obj/item/tool, list/operation_args)
 	var/mob/living/carbon/human/patient = limb.owner
+	if(!istype(patient))
+		return
 	var/datum/custom_tattoo/target_tattoo = operation_args[VEILBREAK_OPERATION_TATTOO]
 	var/effective_zone = target_tattoo?.body_part || operation_args[OPERATION_TARGET_ZONE]
 	var/obj/item/bodypart/affected_limb = patient.get_bodypart(effective_zone) || limb
@@ -175,7 +182,7 @@
 		failure_damage = 15
 
 	affected_limb.receive_damage(burn = failure_damage)
-	affected_limb.check_wounding(50, WOUND_BURN, effective_zone)
+	affected_limb.check_wounding(50, WOUND_BURN, affected_limb.body_zone)
 
 /datum/surgery_operation/limb/remove_custom_tattoo/mechanic
 	name = "erase custom tattoo"
@@ -204,7 +211,9 @@
 
 /datum/surgery_operation/limb/protean_tattoo_flush/snowflake_check_availability(atom/movable/operating_on, mob/living/surgeon, tool, operated_zone)
 	var/mob/living/carbon/human/patient = get_patient(operating_on)
-	return isprotean(patient) && ..()
+	if(!ishuman(patient) || !isprotean(patient))
+		return FALSE
+	return length(get_accessible_custom_tattoos(patient, operated_zone)) > 0 && ..()
 
 /datum/surgery_operation/limb/protean_tattoo_flush/on_preop(obj/item/bodypart/limb, mob/living/surgeon, obj/item/tool, list/operation_args)
 	var/mob/living/carbon/human/patient = limb.owner

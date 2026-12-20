@@ -30,13 +30,12 @@
 	if(!is_custom_tattoo_visible(viewer, victim))
 		return ""
 
-	var/display_design = parse_text_emojis(design)
+	var/display_design = sanitize_text(design)
+	display_design = parse_text_emojis(display_design)
 	var/display_artist = sanitize_text(artist)
 
 	if(flair && GLOB.custom_tattoo_flairs[flair])
-		display_design = apply_safe_span(display_design, GLOB.custom_tattoo_flairs[flair])
-	else
-		display_design = sanitize_text(display_design)
+		display_design = "<span class='[GLOB.custom_tattoo_flairs[flair]]'>[display_design]</span>"
 
 	var/body_part_description = get_custom_tattoo_body_part_description(body_part)
 	var/temp_tag = is_temporary ? " \[temporary]" : ""
@@ -129,13 +128,13 @@
 	return processed
 
 /proc/apply_safe_span(text, span_class)
-	if(!text || !span_class)
+	if(!text)
 		return text
 
-	if(!(span_class in GLOB.safe_span_classes))
-		return sanitize_text(text)
-
 	var/sanitized_text = sanitize_text(text)
+	if(!span_class || !(span_class in GLOB.safe_span_classes))
+		return sanitized_text
+
 	return "<span class='[span_class]'>[sanitized_text]</span>"
 
 /proc/strip_html_proper(text)

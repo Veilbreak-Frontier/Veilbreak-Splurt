@@ -18,7 +18,9 @@
 /datum/preferences/proc/save_custom_tattoo_data(list/save_data, mob/living/carbon/human/explicit_mob)
 	var/mob/living/carbon/human/H = explicit_mob
 	if(!istype(H) && parent?.mob && istype(parent.mob, /mob/living/carbon/human))
-		H = parent.mob
+		var/mob/living/carbon/human/candidate = parent.mob
+		if(candidate.tattoo_character_slot == default_slot)
+			H = candidate
 
 	var/list/target_list = save_data
 	if(islist(save_data))
@@ -103,6 +105,8 @@
 /datum/preferences/proc/apply_custom_tattoos_to_mob(mob/living/carbon/human/H)
 	if(!istype(H))
 		return
+
+	H.tattoo_character_slot = default_slot
 
 	if(islist(H.custom_body_tattoos))
 		for(var/datum/custom_tattoo/T in H.custom_body_tattoos)

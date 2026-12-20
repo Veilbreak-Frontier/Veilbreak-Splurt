@@ -13,8 +13,14 @@
 	. = ..()
 	AddElement(/datum/element/update_icon_updates_onmob)
 
-/obj/item/custom_tattoo_kit/Destroy()
+/obj/item/custom_tattoo_kit/proc/on_target_qdel(datum/source)
+	SIGNAL_HANDLER
 	current_target = null
+
+/obj/item/custom_tattoo_kit/Destroy()
+	if(current_target)
+		UnregisterSignal(current_target, COMSIG_QDELETING)
+		current_target = null
 	return ..()
 
 /obj/item/custom_tattoo_kit/examine(mob/user)
@@ -35,7 +41,11 @@
 		to_chat(user, span_warning("[human_target] doesn't allow body modifications!"))
 		return TRUE
 
-	current_target = human_target
+	if(current_target != human_target)
+		if(current_target)
+			UnregisterSignal(current_target, COMSIG_QDELETING)
+		current_target = human_target
+		RegisterSignal(current_target, COMSIG_QDELETING, PROC_REF(on_target_qdel))
 	ui_interact(user)
 	return TRUE
 
@@ -73,6 +83,10 @@
 /obj/item/custom_tattoo_kit/proc/can_apply_tattoo(mob/user)
 	if(!current_target || QDELETED(current_target))
 		to_chat(user, span_warning("No target selected."))
+		return FALSE
+
+	if(!user.Adjacent(current_target))
+		to_chat(user, span_warning("You need to be next to [current_target]."))
 		return FALSE
 
 	if(current_target.client && !current_target.client.prefs?.read_preference(CUSTOM_TATTOO_PREFERENCE_PATH))
