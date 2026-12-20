@@ -164,7 +164,9 @@
 
 /datum/job/janitor/New()
 	. = ..()
-	var/list/extra_titles = list()
+	var/list/extra_titles = list(
+		"Rat Catcher",
+	)
 	LAZYOR(alt_titles, extra_titles)
 
 /datum/job/lawyer/New()
