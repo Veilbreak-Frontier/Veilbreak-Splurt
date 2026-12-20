@@ -55,7 +55,9 @@
 
 /datum/job/bridge_assistant/New()
 	. = ..()
-	var/list/extra_titles = list()
+	var/list/extra_titles = list(
+		"Ensign",
+	)
 	LAZYOR(alt_titles, extra_titles)
 
 /datum/job/captain/New()
