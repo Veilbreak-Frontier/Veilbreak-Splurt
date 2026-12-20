@@ -19,6 +19,7 @@
 		if(existing == src)
 			continue
 		if(existing.extra_pairs >= extra_pairs && !existing.veil_species_granted)
+			existing.apply_extra_arms()
 			qdel(src)
 			return
 		human_holder.remove_quirk(existing.type)
@@ -351,3 +352,16 @@
 	if(istype(chest))
 		return chest.has_extra_arms(owner)
 	return TRUE
+
+/obj/machinery/self_actualization_device/eject_new_you()
+	var/mob/living/carbon/human/patient = occupant
+	. = ..()
+	if(!istype(patient) || QDELETED(patient) || occupant == patient)
+		return
+	if(ismoth(patient) && !(locate(/datum/quirk/multiple_arms) in patient.quirks))
+		if(patient.add_quirk(/datum/quirk/multiple_arms/one_pair, announce = FALSE))
+			for(var/datum/quirk/multiple_arms/one_pair/added in patient.quirks)
+				added.veil_species_granted = TRUE
+				break
+	for(var/datum/quirk/multiple_arms/arms_quirk in patient.quirks)
+		arms_quirk.apply_extra_arms()
