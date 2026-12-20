@@ -9,6 +9,7 @@
 	var/list/custom_body_tattoos = list()
 	var/tattoos_signal_registered = FALSE
 	var/list/tattoo_ui_data = list()
+	var/tattoo_character_slot = null
 
 /mob/living/carbon/human/proc/add_custom_tattoo(datum/custom_tattoo/new_tattoo, skip_save = FALSE)
 	if(!istype(new_tattoo) || QDELETED(new_tattoo))
@@ -36,8 +37,9 @@
 	sortTim(custom_body_tattoos, GLOBAL_PROC_REF(cmp_custom_tattoo_layer_asc))
 
 	if(!skip_save && !new_tattoo.is_temporary && client?.prefs)
-		client.prefs.update_tattoo_cache_from_mob(src)
-		client.prefs.save_character()
+		if(isnull(tattoo_character_slot) || client.prefs.default_slot == tattoo_character_slot)
+			client.prefs.update_tattoo_cache_from_mob(src)
+			client.prefs.save_character()
 
 	if(!tattoos_signal_registered)
 		RegisterSignal(src, COMSIG_CARBON_REMOVE_LIMB, PROC_REF(_tattoo_on_limb_removed))
@@ -55,8 +57,9 @@
 	qdel(tattoo)
 
 	if(!skip_save && !was_temp && client?.prefs)
-		client.prefs.update_tattoo_cache_from_mob(src)
-		client.prefs.save_character()
+		if(isnull(tattoo_character_slot) || client.prefs.default_slot == tattoo_character_slot)
+			client.prefs.update_tattoo_cache_from_mob(src)
+			client.prefs.save_character()
 
 	regenerate_icons()
 	return TRUE
@@ -135,11 +138,12 @@
 		return
 
 	var/removed_zone = removed_limb.body_zone
+	var/list/child_zones = GLOB.coverage_relationships[removed_zone]
 	var/list/to_remove = list()
 	for(var/datum/custom_tattoo/T as anything in custom_body_tattoos)
 		if(QDELETED(T))
 			continue
-		if(T.body_part == removed_zone)
+		if(T.body_part == removed_zone || (islist(child_zones) && (T.body_part in child_zones)))
 			to_remove += T
 
 	if(!length(to_remove))
@@ -149,8 +153,9 @@
 		remove_custom_tattoo(T, skip_save = TRUE)
 
 	if(client?.prefs)
-		client.prefs.update_tattoo_cache_from_mob(src)
-		client.prefs.save_character()
+		if(isnull(tattoo_character_slot) || client.prefs.default_slot == tattoo_character_slot)
+			client.prefs.update_tattoo_cache_from_mob(src)
+			client.prefs.save_character()
 
 // Wash off all temporary body writings (e.g., in a shower) without affecting permanent tattoos.
 /mob/living/carbon/human/proc/clear_temporary_tattoos()
