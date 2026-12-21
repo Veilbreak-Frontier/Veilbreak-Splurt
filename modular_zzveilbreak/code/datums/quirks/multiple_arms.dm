@@ -353,11 +353,40 @@
 		return chest.has_extra_arms(owner)
 	return TRUE
 
+
+/mob/living/carbon/on_lost_hand(obj/item/bodypart/arm/lost_hand)
+	if(!lost_hand?.held_index || lost_hand.held_index > hand_bodyparts.len)
+		return
+	if(hand_bodyparts[lost_hand.held_index] == lost_hand)
+		hand_bodyparts[lost_hand.held_index] = null
+
+/mob/living/carbon/human/proc/sync_primary_hand_bodyparts()
+	if(hand_bodyparts.len < 2)
+		hand_bodyparts.len = 2
+	var/obj/item/bodypart/arm/left_arm = get_bodypart(BODY_ZONE_L_ARM)
+	if(istype(left_arm))
+		left_arm.held_index = LEFT_HANDS
+		hand_bodyparts[LEFT_HANDS] = left_arm
+	var/obj/item/bodypart/arm/right_arm = get_bodypart(BODY_ZONE_R_ARM)
+	if(istype(right_arm))
+		right_arm.held_index = RIGHT_HANDS
+		hand_bodyparts[RIGHT_HANDS] = right_arm
+	var/active_count = 0
+	for(var/obj/item/bodypart/arm/hand in hand_bodyparts)
+		if(istype(hand) && !hand.bodypart_disabled)
+			active_count++
+	set_num_hands(hand_bodyparts.len)
+	set_usable_hands(active_count)
+	if(hud_used)
+		hud_used.build_hand_slots(update_hud = TRUE)
+		hud_used.update_locked_slots()
+
 /obj/machinery/self_actualization_device/eject_new_you()
 	var/mob/living/carbon/human/patient = occupant
 	. = ..()
 	if(!istype(patient) || QDELETED(patient) || occupant == patient)
 		return
+	patient.sync_primary_hand_bodyparts()
 	if(ismoth(patient) && !(locate(/datum/quirk/multiple_arms) in patient.quirks))
 		if(patient.add_quirk(/datum/quirk/multiple_arms/one_pair, announce = FALSE))
 			for(var/datum/quirk/multiple_arms/one_pair/added in patient.quirks)
@@ -365,3 +394,4 @@
 				break
 	for(var/datum/quirk/multiple_arms/arms_quirk in patient.quirks)
 		arms_quirk.apply_extra_arms()
+	patient.sync_primary_hand_bodyparts()
