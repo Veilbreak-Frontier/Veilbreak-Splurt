@@ -11690,6 +11690,7 @@
 #include "modular_zzveilbreak\code\modules\customization\splurt_markings_fix.dm"
 #include "modular_zzveilbreak\code\modules\custom\splurt_items_fix.dm"
 #include "modular_zzveilbreak\code\modules\custom\simple_color_fix.dm"
+#include "modular_zzveilbreak\code\modules\mob\living\basic\spider_pet_pickup.dm"
 #include "modular_zzveilbreak\code\modules\dungeons\veilbreak_configuration.dm"
 #include "modular_zzveilbreak\code\modules\dungeons\veilbreak_destination_veilbreak.dm"
 #include "modular_zzveilbreak\code\modules\dungeons\veilbreak_dmm_normalize.dm"
