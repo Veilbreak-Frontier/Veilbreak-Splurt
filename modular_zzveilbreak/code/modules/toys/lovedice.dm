@@ -5,6 +5,7 @@
 	desc = "Contains all the intimate ideas you'll ever need. A game that everyone wins!"
 	icon = 'modular_zzveilbreak/icons/obj/lovedice.dmi'
 	icon_state = "lovedicebag"
+	storage_type = /datum/storage/dice
 
 /obj/item/storage/pill_bottle/lovedice/PopulateContents()
 	new /obj/item/dice/lover/d6_gesture(src)
