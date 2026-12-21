@@ -1,5 +1,6 @@
 // Modular TGS HTTP handler backed by rust_g instead of world.Export()
-// Avoids BYOND 516.1693 world.Export() CLOSE-WAIT hangs against TGS 5.11.0.
+// Also ensures world.sleep_offline = FALSE before TgsNew() so -invisible instances
+// do not stall on TGS's startup sleep(world.tick_lag) tick in BYOND 516.1693.
 
 /datum/tgs_http_handler/rustg
 
@@ -17,5 +18,7 @@
 	return new /datum/tgs_http_result(response.body, TRUE)
 
 /world/InitTgs()
-	TgsNew(new /datum/tgs_event_handler/impl, TGS_SECURITY_TRUSTED, new /datum/tgs_http_handler/rustg)
+	world.sleep_offline = FALSE
+	var/datum/tgs_http_handler/handler = fexists(RUST_G) ? new /datum/tgs_http_handler/rustg : null
+	TgsNew(new /datum/tgs_event_handler/impl, TGS_SECURITY_TRUSTED, handler)
 	GLOB.revdata.load_tgs_info()
