@@ -42,6 +42,52 @@
 		CATEGORY_WASTELAND_GUNS,
 	)
 
+/obj/machinery/computer/order_console/mining/golem
+	order_categories = list(
+		CATEGORY_GOLEM,
+		CATEGORY_MINING,
+		CATEGORY_CONSUMABLES,
+		CATEGORY_TOYS_DRONE,
+		CATEGORY_PKA,
+		CATEGORY_WASTELAND_GUNS,
+	)
+
+/obj/machinery/computer/order_console/mining/interdyne
+	order_categories = list(
+		CATEGORY_MINING,
+		CATEGORY_CONSUMABLES,
+		CATEGORY_TOYS_DRONE,
+		CATEGORY_PKA,
+		CATEGORY_WASTELAND_GUNS,
+	)
+
+/obj/machinery/computer/order_console/mining/ui_static_data(mob/user)
+	var/list/data = ..()
+	if(!forced_express || !islist(data) || !islist(data["order_datums"]))
+		return data
+	var/static/list/express_discount_categories = list(CATEGORY_WASTELAND_GUNS = TRUE)
+	var/static/list/express_category_multipliers = list(CATEGORY_WASTELAND_GUNS = 0.8)
+	for(var/list/entry as anything in data["order_datums"])
+		var/cat = entry["cat"]
+		if(express_discount_categories[cat])
+			entry["cost"] = round(entry["cost"] * express_category_multipliers[cat])
+	return data
+
+/obj/machinery/computer/order_console/mining/purchase_items(obj/item/card/id/card, express = FALSE)
+	if(!express)
+		return ..()
+	var/static/list/express_category_multipliers = list(CATEGORY_WASTELAND_GUNS = 0.8)
+	var/discounted_total = 0
+	for(var/datum/orderable_item/item as anything in grocery_list)
+		var/multiplier = express_category_multipliers[item.category_index] || 1
+		var/unit_cost = round(item.cost_per_order * multiplier)
+		discounted_total += grocery_list[item] * unit_cost
+	var/final_cost = round(discounted_total * express_cost_multiplier)
+	if(subtract_points(final_cost, card))
+		return TRUE
+	say("Sorry, but you do not have enough [credit_type].")
+	return FALSE
+
 /obj/effect/spawner/random/mining_loot/Initialize(mapload)
 	if(loot[/obj/item/guardian_creator/miner])
 		loot[/obj/item/clothing/neck/cloak/wolf_coat] = loot[/obj/item/guardian_creator/miner]
