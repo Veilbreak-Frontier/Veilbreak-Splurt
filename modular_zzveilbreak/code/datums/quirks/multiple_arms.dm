@@ -363,14 +363,22 @@
 /mob/living/carbon/human/proc/sync_primary_hand_bodyparts()
 	if(hand_bodyparts.len < 2)
 		hand_bodyparts.len = 2
+	if(!get_bodypart(BODY_ZONE_L_ARM))
+		regenerate_limb(BODY_ZONE_L_ARM)
+	if(!get_bodypart(BODY_ZONE_R_ARM))
+		regenerate_limb(BODY_ZONE_R_ARM)
 	var/obj/item/bodypart/arm/left_arm = get_bodypart(BODY_ZONE_L_ARM)
 	if(istype(left_arm))
 		left_arm.held_index = LEFT_HANDS
 		hand_bodyparts[LEFT_HANDS] = left_arm
+		if(left_arm.bodypart_disabled)
+			left_arm.set_disabled(FALSE)
 	var/obj/item/bodypart/arm/right_arm = get_bodypart(BODY_ZONE_R_ARM)
 	if(istype(right_arm))
 		right_arm.held_index = RIGHT_HANDS
 		hand_bodyparts[RIGHT_HANDS] = right_arm
+		if(right_arm.bodypart_disabled)
+			right_arm.set_disabled(FALSE)
 	var/active_count = 0
 	for(var/obj/item/bodypart/arm/hand in hand_bodyparts)
 		if(istype(hand) && !hand.bodypart_disabled)
