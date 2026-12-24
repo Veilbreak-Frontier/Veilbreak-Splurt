@@ -12134,4 +12134,5 @@
 #include "modular_zzveilbreak\code\game\objects\items\more_pkas.dm"
 #include "modular_zzveilbreak\code\modules\tgs\tgs_http_fix.dm"
 #include "modular_zzveilbreak\code\controllers\byond_516_genesis_fix.dm"
+#include "modular_zzveilbreak\code\datums\quirks\multiarm_controls.dm"
 // END_INCLUDE
