@@ -1,0 +1,110 @@
+modular_zzveilbreak/code/modules/hydroponics/cannabis_grinder_fix.dm:10:// Prevent dried high-potency cannabis from reacting inside the leaf during on_grind() and losing all reagents.
+modular_zzveilbreak/code/modules/hydroponics/cannabis_grinder_fix.dm:11:/obj/item/food/grown/cannabis/on_grind()
+modular_zzveilbreak/code/modules/hydroponics/cannabis_grinder_fix.dm-12-	. = ..()
+modular_zzveilbreak/code/modules/hydroponics/cannabis_grinder_fix.dm-13-	if(!HAS_TRAIT(src, TRAIT_DRIED) || !reagents)
+modular_zzveilbreak/code/modules/hydroponics/cannabis_grinder_fix.dm-14-		return
+modular_zzveilbreak/code/modules/hydroponics/cannabis_grinder_fix.dm-15-	var/hash_amount = reagents.get_reagent_amount(/datum/reagent/drug/thc)
+modular_zzveilbreak/code/modules/hydroponics/cannabis_grinder_fix.dm-16-	if(hash_amount <= 0)
+modular_zzveilbreak/code/modules/hydroponics/cannabis_grinder_fix.dm-17-		hash_amount = 0.15 * (seed ? seed.potency : 50)
+modular_zzveilbreak/code/modules/hydroponics/cannabis_grinder_fix.dm-18-	reagents.remove_reagent(/datum/reagent/drug/thc, hash_amount)
+modular_zzveilbreak/code/modules/hydroponics/cannabis_grinder_fix.dm-19-	var/was_no_react = (reagents.flags & NO_REACT)
+modular_zzveilbreak/code/modules/hydroponics/cannabis_grinder_fix.dm-20-	reagents.flags |= NO_REACT
+modular_zzveilbreak/code/modules/hydroponics/cannabis_grinder_fix.dm-21-	reagents.add_reagent(/datum/reagent/drug/thc/hash, hash_amount)
+modular_zzveilbreak/code/modules/hydroponics/cannabis_grinder_fix.dm-22-	if(!was_no_react)
+modular_zzveilbreak/code/modules/hydroponics/cannabis_grinder_fix.dm-23-		reagents.flags &= ~NO_REACT
+modular_zzveilbreak/code/modules/hydroponics/cannabis_grinder_fix.dm-24-	return TRUE
+--
+code/game/objects/items.dm:1080:/obj/item/proc/on_grind()
+code/game/objects/items.dm-1081-	PROTECTED_PROC(TRUE)
+code/game/objects/items.dm-1082-
+code/game/objects/items.dm-1083-	return SEND_SIGNAL(src, COMSIG_ITEM_ON_GRIND)
+code/game/objects/items.dm-1084-
+code/game/objects/items.dm-1085-///Grind item, adding grind_results to item's reagents and transfering to target_holder if specified
+code/game/objects/items.dm-1086-/obj/item/proc/grind(datum/reagents/target_holder, mob/user, atom/movable/grinder = loc)
+code/game/objects/items.dm-1087-	SHOULD_NOT_OVERRIDE(TRUE)
+code/game/objects/items.dm-1088-
+code/game/objects/items.dm-1089-	. = FALSE
+code/game/objects/items.dm:1090:	if(on_grind() == -1 || target_holder.holder_full())
+code/game/objects/items.dm-1091-		return
+code/game/objects/items.dm-1092-
+code/game/objects/items.dm-1093-	. = grind_atom(target_holder, user)
+code/game/objects/items.dm-1094-
+code/game/objects/items.dm-1095-	//reccursive grinding to get all them juices
+code/game/objects/items.dm-1096-	var/result
+code/game/objects/items.dm-1097-	for(var/obj/item/ingredient as anything in get_all_contents_type(/obj/item))
+code/game/objects/items.dm-1098-		if(ingredient == src)
+code/game/objects/items.dm-1099-			continue
+code/game/objects/items.dm-1100-
+code/game/objects/items.dm-1101-		result = ingredient.grind(target_holder, user)
+code/game/objects/items.dm-1102-		if(!.)
+code/game/objects/items.dm-1103-			. = result
+code/game/objects/items.dm-1104-
+code/game/objects/items.dm-1105-	if(. && istype(grinder))
+--
+code/game/objects/items/stacks/stack.dm:45:	// these amounts will be multiplied by the stack size in on_grind()
+code/game/objects/items/stacks/stack.dm-46-	/// Amount of matter given back to RCDs
+code/game/objects/items/stacks/stack.dm-47-	var/matter_amount = 0
+code/game/objects/items/stacks/stack.dm-48-	/// What typepath table we create from this stack
+code/game/objects/items/stacks/stack.dm-49-	var/obj/structure/table/table_type
+code/game/objects/items/stacks/stack.dm-50-	/// What typepath stairs do we create from this stack
+code/game/objects/items/stacks/stack.dm-51-	var/obj/structure/stairs/stairs_type
+code/game/objects/items/stacks/stack.dm-52-	/// If TRUE, we'll use a radial instead when displaying recipes
+code/game/objects/items/stacks/stack.dm-53-	var/use_radial = FALSE
+code/game/objects/items/stacks/stack.dm-54-	/// If use_radial is TRUE, this is the radius of the radial
+code/game/objects/items/stacks/stack.dm-55-	var/radial_radius = 52
+code/game/objects/items/stacks/stack.dm-56-
+code/game/objects/items/stacks/stack.dm-57-	// The following are all for medical treatment
+code/game/objects/items/stacks/stack.dm-58-	// They're here instead of /stack/medical
+code/game/objects/items/stacks/stack.dm-59-	// because sticky tape can be used as a makeshift bandage or splint
+code/game/objects/items/stacks/stack.dm-60-
+--
+code/__DEFINES/dcs/signals/signals_object.dm:140:///from base of obj/item/on_grind(): ())
+code/__DEFINES/dcs/signals/signals_object.dm-141-#define COMSIG_ITEM_ON_GRIND "on_grind"
+code/__DEFINES/dcs/signals/signals_object.dm-142-///from base of obj/item/on_juice(): ()
+code/__DEFINES/dcs/signals/signals_object.dm-143-#define COMSIG_ITEM_ON_JUICE "on_juice"
+code/__DEFINES/dcs/signals/signals_object.dm-144-///from /obj/machinery/hydroponics/attackby(obj/item/O, mob/user, list/modifiers, list/attack_modifiers) when an object is used as compost: (mob/user)
+code/__DEFINES/dcs/signals/signals_object.dm-145-#define COMSIG_ITEM_ON_COMPOSTED "on_composted"
+code/__DEFINES/dcs/signals/signals_object.dm-146-///Called when an item has finished being deied by a drying rack
+code/__DEFINES/dcs/signals/signals_object.dm-147-#define COMSIG_ITEM_FINISH_DRYING "item_finish_drying"
+code/__DEFINES/dcs/signals/signals_object.dm-148-///Called after we're done applying the dried status to the item with the dryable element
+code/__DEFINES/dcs/signals/signals_object.dm-149-#define COMSIG_ITEM_DRIED "item_dried"
+code/__DEFINES/dcs/signals/signals_object.dm-150-///from base of obj/item/dropped(): (mob/user)
+code/__DEFINES/dcs/signals/signals_object.dm-151-#define COMSIG_ITEM_DROPPED "item_drop"
+code/__DEFINES/dcs/signals/signals_object.dm-152-///a mob has just dropped an item
+code/__DEFINES/dcs/signals/signals_object.dm-153-#define COMSIG_MOB_DROPPED_ITEM "mob_dropped_item"
+code/__DEFINES/dcs/signals/signals_object.dm-154-///from base of obj/item/pickup(): (/mob/taker)
+code/__DEFINES/dcs/signals/signals_object.dm-155-#define COMSIG_ITEM_PICKUP "item_pickup"
+--
+code/modules/fishing/fish/_fish.dm:507:/obj/item/fish/on_grind()
+code/modules/fishing/fish/_fish.dm-508-	. = ..()
+code/modules/fishing/fish/_fish.dm-509-	if(!reagents)
+code/modules/fishing/fish/_fish.dm-510-		return
+code/modules/fishing/fish/_fish.dm-511-	reagents.convert_reagent(/datum/reagent/consumable/nutriment/protein, /datum/reagent/consumable/liquidgibs, multiplier = 0.4, include_source_subtypes = TRUE)
+code/modules/fishing/fish/_fish.dm-512-	reagents.convert_reagent(/datum/reagent/consumable/nutriment/protein, /datum/reagent/blood, multiplier = 0.2, include_source_subtypes = TRUE)
+code/modules/fishing/fish/_fish.dm-513-
+code/modules/fishing/fish/_fish.dm-514-///When processed, the reagents inside this fish will be passed to the created atoms.
+code/modules/fishing/fish/_fish.dm-515-/obj/item/fish/UsedforProcessing(mob/living/user, obj/item/used_item, list/chosen_option, list/created_atoms)
+code/modules/fishing/fish/_fish.dm-516-	var/created_len = length(created_atoms)
+code/modules/fishing/fish/_fish.dm-517-	for(var/atom/movable/created as anything in created_atoms)
+code/modules/fishing/fish/_fish.dm-518-		if(!created.reagents)
+code/modules/fishing/fish/_fish.dm-519-			continue
+code/modules/fishing/fish/_fish.dm-520-		for(var/datum/reagent/reagent as anything in reagents.reagent_list)
+code/modules/fishing/fish/_fish.dm-521-			var/transfer_vol = reagent.volume / created_len
+code/modules/fishing/fish/_fish.dm-522-			var/datum/reagent/result_reagent = created.reagents.has_reagent(reagent.type)
+--
+modular_skyrat/modules/morenarcotics/code/thc.dm:1:/obj/item/food/grown/cannabis/on_grind()
+modular_skyrat/modules/morenarcotics/code/thc.dm-2-	. = ..()
+modular_skyrat/modules/morenarcotics/code/thc.dm-3-	if(HAS_TRAIT(src, TRAIT_DRIED))
+modular_skyrat/modules/morenarcotics/code/thc.dm-4-		reagents.clear_reagents()
+modular_skyrat/modules/morenarcotics/code/thc.dm-5-		reagents.add_reagent(/datum/reagent/drug/thc/hash, 0.15 * seed.potency)
+modular_skyrat/modules/morenarcotics/code/thc.dm-6-		return TRUE
+modular_skyrat/modules/morenarcotics/code/thc.dm-7-
+modular_skyrat/modules/morenarcotics/code/thc.dm-8-/datum/chemical_reaction/hash
+modular_skyrat/modules/morenarcotics/code/thc.dm-9-	required_reagents = list(/datum/reagent/drug/thc/hash = 10)
+modular_skyrat/modules/morenarcotics/code/thc.dm-10-	reaction_flags = REACTION_INSTANT
+modular_skyrat/modules/morenarcotics/code/thc.dm-11-	reaction_tags = REACTION_TAG_EASY | REACTION_TAG_CHEMICAL
+modular_skyrat/modules/morenarcotics/code/thc.dm-12-
+modular_skyrat/modules/morenarcotics/code/thc.dm-13-/datum/chemical_reaction/hash/on_reaction(datum/reagents/holder, datum/equilibrium/reaction, created_volume)
+modular_skyrat/modules/morenarcotics/code/thc.dm-14-	var/location = get_turf(holder.my_atom)
+modular_skyrat/modules/morenarcotics/code/thc.dm-15-	for(var/i in 1 to created_volume)
+modular_skyrat/modules/morenarcotics/code/thc.dm-16-		new /obj/item/reagent_containers/hash(location)
