@@ -12137,4 +12137,5 @@
 #include "modular_zzveilbreak\code\datums\quirks\multiarm_controls.dm"
 #include "modular_zzveilbreak\code\modules\client\preferences\allergy_preferences.dm"
 #include "modular_zzveilbreak\code\datums\quirks\negative\selectable_allergies.dm"
+#include "modular_zzveilbreak\code\modules\mining\memento_mori_vision.dm"
 // END_INCLUDE
