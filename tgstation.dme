@@ -12127,4 +12127,5 @@
 #include "modular_zzveilbreak\code\datums\components\crafting\_crafting.dm"
 #include "modular_zzveilbreak\code\game\machinery\big_manipulator\manipulator_tasks.dm"
 #include "modular_zzveilbreak\code\modules\manufactorio\machines\sorter.dm"
+#include "modular_zzveilbreak\code\game\objects\items\more_pkas.dm"
 // END_INCLUDE
