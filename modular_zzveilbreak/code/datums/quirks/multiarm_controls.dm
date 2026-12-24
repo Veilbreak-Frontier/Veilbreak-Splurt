@@ -10,9 +10,6 @@
 	description = "Swaps between the left and right hand of your current pair."
 
 /datum/keybinding/mob/swap_hands/down(client/user, turf/target, mousepos_x, mousepos_y)
-	. = ..()
-	if(.)
-		return
 	var/mob/M = user.mob
 	var/other_hand = M.get_inactive_hand_index()
 	if(other_hand)
@@ -20,6 +17,12 @@
 	else
 		M.swap_hand()
 	return TRUE
+
+// Ensure clicking the HUD Swap Hands button (swap_hand(null)) also swaps horizontally within the active pair
+/mob/swap_hand(hand_index, silent = FALSE)
+	if(isnull(hand_index) && held_items.len > 2)
+		hand_index = get_inactive_hand_index()
+	return ..(hand_index, silent)
 
 // Shift+X: Swap vertically between pairs of hands (1/2 <-> 3/4 <-> 5/6 <-> 7/8)
 /datum/keybinding/mob/swap_hands_vertical
