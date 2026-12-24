@@ -146,6 +146,10 @@
 	to_chat(user, span_notice("You take [stored_name] from the pile."))
 
 /obj/structure/item_pile/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	if(istype(tool, /obj/item/stack/package_wrap))
+		balloon_alert(user, "can't wrap!")
+		return ITEM_INTERACT_BLOCKING
+
 	if(tool.type == stored_type && tool.name == stored_name && can_be_piled(tool))
 		if(contents.len >= ITEM_PILE_MAX)
 			to_chat(user, span_warning("The pile is too massive to add any more!"))
