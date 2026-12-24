@@ -10,6 +10,7 @@
 	var/stored_type
 	var/stored_name
 	var/dissolving = FALSE
+	var/var_id_shift_pad = FALSE
 
 /obj/structure/item_pile/Initialize(mapload, obj/item/first_item)
 	. = ..()
