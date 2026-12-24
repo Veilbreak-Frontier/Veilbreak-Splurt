@@ -2,13 +2,14 @@
 /obj/structure/item_pile
 	name = "pile of items"
 	desc = "A large pile of identical items."
-	icon = 'icons/obj/service/hydroponics/harvest.dmi'
-	icon_state = "berrypile"
+	icon = 'icons/obj/mining.dmi'
+	icon_state = "sheet-metal"
 	density = FALSE
 	anchored = FALSE
 	layer = BELOW_OBJ_LAYER
 	var/stored_type
 	var/stored_name
+	var/dissolving = FALSE
 
 /obj/structure/item_pile/Initialize(mapload, obj/item/first_item)
 	. = ..()
@@ -36,6 +37,7 @@
 	return NONE
 
 /obj/structure/item_pile/Destroy(force)
+	dissolving = TRUE
 	if(!force)
 		var/dropped = 0
 		for(var/obj/item/I in contents)
@@ -43,9 +45,14 @@
 				break
 			I.forceMove(drop_location())
 			dropped++
-	for(var/atom/movable/AM as anything in contents)
-		qdel(AM)
+	for(var/obj/item/I in contents)
+		qdel(I)
 	return ..()
+
+/obj/structure/item_pile/Exited(atom/movable/gone, direction)
+	. = ..()
+	if(!dissolving && !QDELETED(src))
+		check_dissolve()
 
 /obj/structure/item_pile/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change = TRUE)
 	. = ..()
@@ -85,7 +92,10 @@
 		spawned++
 	if(contents.len)
 		visible_message(span_warning("The remaining [contents.len] [stored_name]\s dissolve into useless mush!"))
-	qdel(src, force = TRUE)
+	dissolving = TRUE
+	for(var/obj/item/I in contents)
+		qdel(I)
+	qdel(src)
 
 /obj/structure/item_pile/examine(mob/user)
 	. = ..()
@@ -118,7 +128,10 @@
 	check_dissolve()
 
 /obj/structure/item_pile/proc/check_dissolve()
+	if(dissolving)
+		return
 	if(contents.len < ITEM_PILE_THRESHOLD)
+		dissolving = TRUE
 		for(var/obj/item/I in contents)
 			I.forceMove(drop_location())
 		qdel(src)
