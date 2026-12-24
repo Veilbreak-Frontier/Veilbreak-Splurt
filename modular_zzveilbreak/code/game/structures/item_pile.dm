@@ -63,6 +63,30 @@
 			check_dissolve()
 			break
 
+/obj/structure/item_pile/can_be_pulled(user, force)
+	return FALSE
+
+/obj/structure/item_pile/expose_reagents(list/reagents, datum/reagents/source, methods = TOUCH, show_message = TRUE)
+	. = ..()
+	if(!ispath(stored_type, /obj/item/food/monkeycube) || QDELETED(src))
+		return
+	if(!(locate(/datum/reagent/water) in reagents))
+		return
+	var/turf/T = drop_location()
+	var/cap = CONFIG_GET(number/monkeycap)
+	var/allowed = max(0, cap - LAZYLEN(SSmobs.cubemonkeys))
+	var/spawned = 0
+	for(var/i = contents.len to 1 step -1)
+		if(spawned >= allowed)
+			break
+		var/obj/item/food/monkeycube/cube = contents[i]
+		cube.forceMove(T)
+		cube.Expand()
+		spawned++
+	if(contents.len)
+		visible_message(span_warning("The remaining [contents.len] [stored_name]\s dissolve into useless mush!"))
+	qdel(src, force = TRUE)
+
 /obj/structure/item_pile/examine(mob/user)
 	. = ..()
 	. += span_notice("It contains <b>[contents.len]</b> [stored_name]\s.")
