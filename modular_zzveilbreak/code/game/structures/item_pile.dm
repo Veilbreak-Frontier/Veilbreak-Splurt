@@ -393,13 +393,16 @@
 		var/obj/structure/item_pile/pile = morsel
 		pile.dissolving = TRUE
 		var/turf/T = pile.loc
+		var/list/unpacked = list()
 		for(var/i = pile.contents.len to 1 step -1)
 			var/obj/item/I = pile.contents[i]
 			I.forceMove(T)
+			unpacked += I
 		qdel(pile)
-		for(var/obj/item/I in T.contents)
-			.(I, sound)
-			sound = FALSE
+		for(var/obj/item/I as anything in unpacked)
+			if(!QDELETED(I))
+				.(I, sound)
+				sound = FALSE
 		return
 	return ..()
 
