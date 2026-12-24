@@ -25,3 +25,15 @@
 				addtimer(CALLBACK(offhand, TYPE_PROC_REF(/obj/item/gun, process_fire), target, user, TRUE, params, null, bonus_spread), loop_counter)
 		return process_fire(target, user, user.Adjacent(target) && !isturf(target), params, null, bonus_spread)
 	return ..()
+
+/obj/item/gun/energy/recharge/kinetic_accelerator/bdm
+	icon = 'icons/obj/weapons/guns/energy.dmi'
+	icon_state = "kineticgun_evil"
+	base_icon_state = "kineticgun_evil"
+	inhand_icon_state = "kineticgun_evil"
+	lefthand_file = 'icons/mob/inhands/weapons/guns_lefthand.dmi'
+	righthand_file = 'icons/mob/inhands/weapons/guns_righthand.dmi'
+
+/obj/item/gun/energy/recharge/kinetic_accelerator/bdm/update_icon_state()
+	. = ..()
+	icon_state = "kineticgun_evil"
