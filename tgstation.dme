@@ -12135,4 +12135,6 @@
 #include "modular_zzveilbreak\code\modules\tgs\tgs_http_fix.dm"
 #include "modular_zzveilbreak\code\controllers\byond_516_genesis_fix.dm"
 #include "modular_zzveilbreak\code\datums\quirks\multiarm_controls.dm"
+#include "modular_zzveilbreak\code\modules\client\preferences\allergy_preferences.dm"
+#include "modular_zzveilbreak\code\datums\quirks\negative\selectable_allergies.dm"
 // END_INCLUDE
