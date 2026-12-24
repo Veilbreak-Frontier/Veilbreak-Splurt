@@ -4,9 +4,6 @@
 		/datum/preference/choiced/medical_allergy/slot_1,
 		/datum/preference/choiced/medical_allergy/slot_2,
 		/datum/preference/choiced/medical_allergy/slot_3,
-		/datum/preference/choiced/medical_allergy/slot_4,
-		/datum/preference/choiced/medical_allergy/slot_5,
-		/datum/preference/choiced/medical_allergy/slot_6,
 	)
 
 /datum/quirk/item_quirk/allergic/add(client/client_source)
@@ -18,13 +15,13 @@
 		/datum/preference/choiced/medical_allergy/slot_1,
 		/datum/preference/choiced/medical_allergy/slot_2,
 		/datum/preference/choiced/medical_allergy/slot_3,
-		/datum/preference/choiced/medical_allergy/slot_4,
-		/datum/preference/choiced/medical_allergy/slot_5,
-		/datum/preference/choiced/medical_allergy/slot_6,
 	)
 
 	for(var/pref_type in pref_slots)
-		var/choice = client_source?.prefs?.read_preference(pref_type) || "Random"
+		var/default_choice = (pref_type == /datum/preference/choiced/medical_allergy/slot_1) ? "Random" : "None"
+		var/choice = client_source?.prefs?.read_preference(pref_type) || default_choice
+		if(choice == "None")
+			continue
 		if(choice == "Random")
 			random_needed++
 			continue
@@ -32,8 +29,12 @@
 		if(picked_type && !(picked_type in chosen_types))
 			chosen_types += picked_type
 			chem_pool -= picked_type
-		else
+		else if(picked_type)
 			random_needed++
+
+	// Guarantee at least 1 medicine allergy if all 3 slots were set to "None"
+	if(!length(chosen_types) && random_needed <= 0)
+		random_needed = 1
 
 	for(var/i in 1 to random_needed)
 		if(!length(chem_pool))

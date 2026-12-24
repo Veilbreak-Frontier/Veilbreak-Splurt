@@ -122,3 +122,7 @@
 // 6. Keep skillbasedweapon var defined on /obj/projectile/kinetic (upstream already skips reload when kinetic_gun is null)
 /obj/projectile/kinetic
 	var/skillbasedweapon = TRUE
+
+// Reduce .950 JDJ 'Thor' Mining Rifle projectile damage by 20% (2500 -> 2000)
+/obj/projectile/plasma/minerjdj
+	damage = 2000

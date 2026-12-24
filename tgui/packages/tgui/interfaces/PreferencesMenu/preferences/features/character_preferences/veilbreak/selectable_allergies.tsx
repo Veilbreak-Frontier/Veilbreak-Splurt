@@ -7,27 +7,12 @@ export const medical_allergy_1: FeatureChoiced = {
 };
 
 export const medical_allergy_2: FeatureChoiced = {
-  name: 'Medical Allergy 2',
+  name: 'Medical Allergy 2 (Optional)',
   component: FeatureDropdownInput,
 };
 
 export const medical_allergy_3: FeatureChoiced = {
-  name: 'Medical Allergy 3',
-  component: FeatureDropdownInput,
-};
-
-export const medical_allergy_4: FeatureChoiced = {
-  name: 'Medical Allergy 4',
-  component: FeatureDropdownInput,
-};
-
-export const medical_allergy_5: FeatureChoiced = {
-  name: 'Medical Allergy 5',
-  component: FeatureDropdownInput,
-};
-
-export const medical_allergy_6: FeatureChoiced = {
-  name: 'Medical Allergy 6',
+  name: 'Medical Allergy 3 (Optional)',
   component: FeatureDropdownInput,
 };
 

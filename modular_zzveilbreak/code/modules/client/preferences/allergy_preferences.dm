@@ -16,10 +16,10 @@ GLOBAL_LIST_INIT(possible_medical_allergies, init_possible_medical_allergies())
 	should_update_preview = FALSE
 
 /datum/preference/choiced/medical_allergy/init_possible_values()
-	return list("Random") + assoc_to_keys(GLOB.possible_medical_allergies)
+	return list("None", "Random") + assoc_to_keys(GLOB.possible_medical_allergies)
 
 /datum/preference/choiced/medical_allergy/create_default_value()
-	return "Random"
+	return "None"
 
 /datum/preference/choiced/medical_allergy/is_accessible(datum/preferences/preferences)
 	if(!..())
@@ -32,20 +32,14 @@ GLOBAL_LIST_INIT(possible_medical_allergies, init_possible_medical_allergies())
 /datum/preference/choiced/medical_allergy/slot_1
 	savefile_key = "medical_allergy_1"
 
+/datum/preference/choiced/medical_allergy/slot_1/create_default_value()
+	return "Random"
+
 /datum/preference/choiced/medical_allergy/slot_2
 	savefile_key = "medical_allergy_2"
 
 /datum/preference/choiced/medical_allergy/slot_3
 	savefile_key = "medical_allergy_3"
-
-/datum/preference/choiced/medical_allergy/slot_4
-	savefile_key = "medical_allergy_4"
-
-/datum/preference/choiced/medical_allergy/slot_5
-	savefile_key = "medical_allergy_5"
-
-/datum/preference/choiced/medical_allergy/slot_6
-	savefile_key = "medical_allergy_6"
 
 // Optional extra food allergy slots (Food Allergy 1 already exists in code/modules/client/preferences/food_allergy.dm)
 /datum/preference/choiced/food_allergy_extra
