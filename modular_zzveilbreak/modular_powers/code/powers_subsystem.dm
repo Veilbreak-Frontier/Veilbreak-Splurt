@@ -157,11 +157,18 @@ PROCESSING_SUBSYSTEM_DEF(powers)
 	if(bad_power)
 		applied_client.prefs.save_character()
 
+	var/datum/species/actual_species_type = null
+	if(ishuman(user))
+		var/mob/living/carbon/human/human_target = user
+		actual_species_type = human_target.dna?.species?.type
+
 	for(var/power_priority in power_priorities)
 		var/list/priority_powers = powers_by_priority[power_priority]
 		if(isnull(priority_powers))
 			continue
 		for(var/datum/power/power_type as anything in priority_powers)
+			if(actual_species_type && !is_species_appropriate(power_type, actual_species_type))
+				continue
 			if(!user.add_archetype_power(power_type, client_source = applied_client))
 				continue
 			assigned_power_names += power_type.name
