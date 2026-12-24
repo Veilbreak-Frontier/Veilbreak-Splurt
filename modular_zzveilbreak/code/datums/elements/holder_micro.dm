@@ -35,7 +35,7 @@
 		return FALSE
 	if(catcher.incapacitated || !catcher.throw_mode || HAS_TRAIT(catcher, TRAIT_HANDS_BLOCKED))
 		return FALSE
-	if(catcher.get_active_held_item() && catcher.get_inactive_held_item())
+	if(!length(catcher.get_empty_held_indexes()))
 		return FALSE
 	if(!HAS_TRAIT(source, TRAIT_CAN_BE_PICKED_UP) && COMPARE_SIZES_WITH_LIMBLOSS(catcher, source) < 2.0)
 		return FALSE
@@ -50,6 +50,7 @@
 
 	UnregisterSignal(source, list(COMSIG_MOVABLE_PRE_IMPACT, COMSIG_MOVABLE_MOVED))
 	if(throwingdatum && !QDELETED(throwingdatum))
+		throwingdatum.gentle = TRUE
 		qdel(throwingdatum)
 	source.throwing = null
 	catcher.throw_mode_off(THROW_MODE_TOGGLE)
