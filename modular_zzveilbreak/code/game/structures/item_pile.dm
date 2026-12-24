@@ -31,6 +31,18 @@
 	if(held_item.type == stored_type && held_item.name == stored_name && can_be_piled(held_item))
 		context[SCREENTIP_CONTEXT_LMB] = "Add to pile"
 		return CONTEXTUAL_SCREENTIP_SET
+	if(ispath(stored_type, /obj/item/grown/log) && held_item.get_sharpness())
+		context[SCREENTIP_CONTEXT_LMB] = "Chop 1"
+		context[SCREENTIP_CONTEXT_RMB] = "Chop all"
+		return CONTEXTUAL_SCREENTIP_SET
+	if(held_item.tool_behaviour && contents.len)
+		var/obj/item/sample = contents[contents.len]
+		var/list/recipes = list()
+		SEND_SIGNAL(sample, COMSIG_ATOM_TOOL_ACT(held_item.tool_behaviour), user, held_item, recipes)
+		if(length(recipes))
+			context[SCREENTIP_CONTEXT_LMB] = "Process 1"
+			context[SCREENTIP_CONTEXT_RMB] = "Process all"
+			return CONTEXTUAL_SCREENTIP_SET
 	if(held_item.atom_storage)
 		context[SCREENTIP_CONTEXT_LMB] = "Scoop into [held_item.name]"
 		context[SCREENTIP_CONTEXT_RMB] = "Empty matching into pile"
@@ -74,6 +86,56 @@
 /obj/structure/item_pile/can_be_pulled(user, force)
 	return FALSE
 
+/obj/structure/item_pile/mouse_drop_dragged(atom/over_object, mob/user, src_location, over_location, params)
+	if(!over_object || over_object == src || !Adjacent(user) || !over_object.Adjacent(user))
+		return ..()
+
+	if(isturf(over_object))
+		forceMove(over_object)
+		return
+
+	if(istype(over_object, /obj/structure/table) || istype(over_object, /obj/structure/rack))
+		forceMove(get_turf(over_object))
+		return
+
+	if(istype(over_object, /obj/machinery/disposal))
+		var/obj/machinery/disposal/disposal = over_object
+		var/count = contents.len
+		forceMove(disposal)
+		to_chat(user, span_notice("You load the pile of [count] [stored_name]\s into [disposal]."))
+		return
+
+	if(istype(over_object, /obj/machinery/reagentgrinder))
+		return
+
+	if(over_object.atom_storage)
+		var/moved = 0
+		for(var/i = contents.len to 1 step -1)
+			var/obj/item/I = contents[i]
+			if(!over_object.atom_storage.attempt_insert(I, user, override = FALSE, messages = FALSE))
+				break
+			moved++
+		if(moved)
+			to_chat(user, span_notice("You load [moved] [stored_name]\s into [over_object]."))
+			check_dissolve()
+		return
+
+	if(isobj(over_object))
+		var/obj/target_obj = over_object
+		var/moved = 0
+		for(var/i = contents.len to 1 step -1)
+			var/obj/item/I = contents[i]
+			var/res = target_obj.item_interaction(user, I)
+			if(!(res & ITEM_INTERACT_SUCCESS))
+				break
+			moved++
+		if(moved)
+			to_chat(user, span_notice("You load [moved] [stored_name]\s into [target_obj]."))
+			check_dissolve()
+		return
+
+	return ..()
+
 /obj/structure/item_pile/expose_reagents(list/reagents, datum/reagents/source, methods = TOUCH, show_message = TRUE)
 	. = ..()
 	if(!ispath(stored_type, /obj/item/food/monkeycube) || QDELETED(src))
@@ -101,7 +163,7 @@
 /obj/structure/item_pile/examine(mob/user)
 	. = ..()
 	. += span_notice("It contains <b>[contents.len]</b> [stored_name]\s.")
-	. += span_info("Left-click with an empty hand to take one, left-click with a storage bag to scoop, or right-click with a bag to empty matching items into the pile.")
+	. += span_info("Left-click empty-handed to take one, use a bag/RPED to scoop, or use a knife/hatchet (left-click for 1, right-click for all).")
 
 /obj/structure/item_pile/proc/update_appearance_from_contents()
 	var/count = contents.len
@@ -146,6 +208,101 @@
 	take_one(user)
 	to_chat(user, span_notice("You take [stored_name] from the pile."))
 
+/obj/structure/item_pile/proc/chop_logs(mob/living/user, obj/item/tool, bulk = FALSE)
+	if(!contents.len)
+		return ITEM_INTERACT_BLOCKING
+	var/turf/drop_turf = drop_location()
+	if(!bulk)
+		var/obj/item/grown/log/single_log = contents[contents.len]
+		single_log.forceMove(drop_turf)
+		single_log.item_interaction(user, tool)
+		check_dissolve()
+		return ITEM_INTERACT_SUCCESS
+
+	var/delay = clamp(contents.len * 0.15 SECONDS, 0.4 SECONDS, 3 SECONDS)
+	balloon_alert(user, "chopping [contents.len] logs...")
+	if(!do_after(user, delay, target = src))
+		return ITEM_INTERACT_BLOCKING
+	if(!contents.len)
+		return ITEM_INTERACT_BLOCKING
+
+	var/total_logs = contents.len
+	var/total_planks = 0
+	var/plank_type
+	var/plank_name
+	for(var/i = contents.len to 1 step -1)
+		var/obj/item/grown/log/log_item = contents[i]
+		plank_type = log_item.plank_type
+		plank_name = log_item.plank_name
+		total_planks += log_item.plank_count
+		qdel(log_item)
+
+	if(plank_type && total_planks > 0)
+		var/obj/item/stack/proto = new plank_type(drop_turf, 1)
+		var/max_amt = proto.max_amount
+		qdel(proto)
+		while(total_planks > 0)
+			var/spawn_amt = min(total_planks, max_amt)
+			new plank_type(drop_turf, spawn_amt)
+			total_planks -= spawn_amt
+		user.balloon_alert(user, "chopped [total_logs] logs into [plank_name]")
+
+	check_dissolve()
+	return ITEM_INTERACT_SUCCESS
+
+/obj/structure/item_pile/proc/process_pile(mob/living/user, obj/item/tool, bulk = FALSE)
+	if(!contents.len || !tool.tool_behaviour)
+		return NONE
+
+	var/turf/drop_turf = drop_location()
+	var/obj/item/sample = contents[contents.len]
+	var/list/recipes = list()
+	sample.forceMove(drop_turf)
+	SEND_SIGNAL(sample, COMSIG_ATOM_TOOL_ACT(tool.tool_behaviour), user, tool, recipes)
+	if(!length(recipes))
+		if(sample.loc == drop_turf && !QDELETED(sample))
+			sample.forceMove(src)
+		return NONE
+
+	if(!bulk)
+		tool.melee_attack_chain(user, sample)
+		check_dissolve()
+		return ITEM_INTERACT_SUCCESS
+
+	// Put sample back into pile before running the bulk progress bar
+	sample.forceMove(src)
+	var/list/recipe = recipes[1]
+	var/result_type = recipe[TOOL_PROCESSING_RESULT]
+	var/amount_created = recipe[TOOL_PROCESSING_AMOUNT] || 1
+	var/sound_to_play = recipe[TOOL_PROCESSING_SOUND]
+	if(!result_type)
+		return NONE
+
+	if(sound_to_play)
+		playsound(drop_turf, sound_to_play, 50, TRUE)
+
+	var/delay = clamp(contents.len * 0.2 SECONDS, 0.5 SECONDS, 4 SECONDS)
+	balloon_alert(user, "processing [contents.len] [stored_name]\s...")
+	if(!do_after(user, delay, target = src))
+		return ITEM_INTERACT_BLOCKING
+	if(!contents.len)
+		return ITEM_INTERACT_BLOCKING
+
+	var/processed = contents.len
+	var/obj/item/last_spawned
+	for(var/i = contents.len to 1 step -1)
+		var/obj/item/item_to_process = contents[i]
+		for(var/j in 1 to amount_created)
+			last_spawned = new result_type(drop_turf)
+		qdel(item_to_process)
+
+	if(last_spawned && !QDELETED(last_spawned) && last_spawned.loc == drop_turf)
+		try_consolidate_pile(drop_turf, last_spawned)
+
+	user.balloon_alert(user, "processed [processed] [stored_name]\s")
+	check_dissolve()
+	return ITEM_INTERACT_SUCCESS
+
 /obj/structure/item_pile/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
 	if(istype(tool, /obj/item/stack/package_wrap))
 		balloon_alert(user, "can't wrap!")
@@ -160,6 +317,14 @@
 			to_chat(user, span_notice("You add [tool] to the pile."))
 		return ITEM_INTERACT_SUCCESS
 
+	if(ispath(stored_type, /obj/item/grown/log) && tool.get_sharpness())
+		return chop_logs(user, tool, bulk = FALSE)
+
+	if(tool.tool_behaviour)
+		var/proc_res = process_pile(user, tool, bulk = FALSE)
+		if(proc_res != NONE)
+			return proc_res
+
 	if(tool.atom_storage)
 		var/limit = (tool.atom_storage.allow_quick_gather && tool.atom_storage.collection_mode == COLLECT_ONE) ? 1 : contents.len
 		var/collected = 0
@@ -167,7 +332,7 @@
 			if(collected >= limit)
 				break
 			var/obj/item/I = contents[i]
-			if(!tool.atom_storage.attempt_insert(I, user, override = TRUE, messages = FALSE))
+			if(!tool.atom_storage.attempt_insert(I, user, override = FALSE, messages = FALSE))
 				break
 			collected++
 		if(collected > 0)
@@ -180,6 +345,14 @@
 	return NONE
 
 /obj/structure/item_pile/item_interaction_secondary(mob/living/user, obj/item/tool, list/modifiers)
+	if(ispath(stored_type, /obj/item/grown/log) && tool.get_sharpness())
+		return chop_logs(user, tool, bulk = TRUE)
+
+	if(tool.tool_behaviour)
+		var/proc_res = process_pile(user, tool, bulk = TRUE)
+		if(proc_res != NONE)
+			return proc_res
+
 	if(!tool.atom_storage)
 		return NONE
 
@@ -197,6 +370,38 @@
 
 	to_chat(user, span_warning("[tool] has no matching [stored_name]\s to add (or the pile is full)!"))
 	return ITEM_INTERACT_BLOCKING
+
+// Hook storage quick-gather so clicking loose items on a turf with an RPED/bag also scoops matching piles on that turf
+/datum/storage/collect_on_turf(obj/item/thing, mob/user)
+	var/atom/holder = thing.loc
+	if(isturf(holder))
+		for(var/obj/structure/item_pile/pile in holder.contents)
+			if(collection_mode == COLLECT_SAME && pile.stored_type != thing.type)
+				continue
+			for(var/i = pile.contents.len to 1 step -1)
+				var/obj/item/I = pile.contents[i]
+				if(!attempt_insert(I, user, override = FALSE, messages = FALSE))
+					break
+			pile.check_dissolve()
+	return ..()
+
+// Hook recycler so piles entering an active recycler unpack into its single-pass salvage loop
+/obj/machinery/recycler/eat(atom/movable/morsel, sound = TRUE)
+	if(istype(morsel, /obj/structure/item_pile))
+		if(machine_stat & (BROKEN|NOPOWER) || safety_mode)
+			return
+		var/obj/structure/item_pile/pile = morsel
+		pile.dissolving = TRUE
+		var/turf/T = pile.loc
+		for(var/i = pile.contents.len to 1 step -1)
+			var/obj/item/I = pile.contents[i]
+			I.forceMove(T)
+		qdel(pile)
+		for(var/obj/item/I in T.contents)
+			.(I, sound)
+			sound = FALSE
+		return
+	return ..()
 
 /proc/can_be_piled(obj/item/I)
 	if(!istype(I) || QDELETED(I))
