@@ -625,6 +625,7 @@
 #include "code\__DEFINES\~~~veilbreak_defines\veilbreak_verbs.dm"
 #include "code\__DEFINES\~~~veilbreak_defines\atmospherics\atmos_gasses.dm"
 #include "code\__DEFINES\~~~veilbreak_defines\atmospherics\atmos_mapping_helpers.dm"
+#include "code\__DEFINES\~~~veilbreak_defines\item_piles.dm"
 #include "code\__DEFINES\~~~oculis_defines\saltmining.dm"
 #include "code\__HELPERS\_auxtools_api.dm"
 #include "code\__HELPERS\_dreamluau.dm"
@@ -12121,4 +12122,6 @@
 #include "modular_zzveilbreak\code\modules\mining\saltmining_overrides.dm"
 #include "modular_zzveilbreak\code\modules\client\linux_fade_fix.dm"
 #include "modular_zzveilbreak\code\modules\research\ai_uplink_brain_research.dm"
+#include "modular_zzveilbreak\code\game\structures\item_pile.dm"
+#include "modular_zzveilbreak\code\game\objects\items.dm"
 // END_INCLUDE
