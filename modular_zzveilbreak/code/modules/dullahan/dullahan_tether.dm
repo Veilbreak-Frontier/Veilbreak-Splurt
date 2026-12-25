@@ -578,8 +578,12 @@
 	human.become_hearing_sensitive(TRAIT_GENERIC)
 	human.cure_blind(TRAIT_GENERIC)
 	human.reset_perspective(human)
-	human.regenerate_limb(BODY_ZONE_HEAD, noheal = TRUE)
+	human.regenerate_limb(BODY_ZONE_HEAD)
+	human.dna?.species?.regenerate_organs(human, human.dna.species, replace_current = FALSE)
 	human.apply_damage(40, BRUTE, BODY_ZONE_HEAD)
+	human.update_visible_name()
+	human.update_body(is_creating = TRUE)
+	human.regenerate_icons()
 	to_chat(human, span_userdanger("Your detached head was destroyed, snapping a painful replacement back onto your shoulders!"))
 
 /datum/component/dullahan_tether/proc/tug_head_toward_body()
