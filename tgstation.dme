@@ -12148,4 +12148,6 @@
 #include "modular_zzveilbreak\code\modules\client\preferences\custom_fluid_color.dm"
 #include "modular_zzveilbreak\code\modules\research\designs\colony_ore_thumper.dm"
 #include "modular_zzveilbreak\code\modules\lewd\lewd_chemistry\rutt_and_mkultra_overrides.dm"
+#include "modular_zzveilbreak\code\datums\quirks\rapid_recovery.dm"
+#include "modular_zzveilbreak\code\modules\lewd\lewd_arousal\fluid_generation.dm"
 // END_INCLUDE
