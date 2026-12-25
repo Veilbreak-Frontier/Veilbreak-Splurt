@@ -1,9 +1,21 @@
-// Implements the extra Tail inventory HUD slot (ITEM_SLOT_TAIL), tail-organ locking and
-// auto-drop on tail removal, examine descriptions, tailbows, and tailbag slot support.
+// Implements the themed Tail inventory HUD slot (ITEM_SLOT_TAIL) in the main toggleable
+// inventory, tail-organ locking and auto-drop on removal, examine descriptions, and tail items.
 
 #define ITEM_SLOT_TAIL (ITEM_SLOT_EXTRA | (1<<5))
 #define TAIL_LAYER -35.6
 #define ui_tail "WEST+2:10,SOUTH:5"
+
+GLOBAL_LIST_INIT(tail_slot_ui_styles, list(
+	'icons/hud/screen_midnight.dmi' = 'modular_zzveilbreak/icons/hud/tail_midnight.dmi',
+	'icons/hud/screen_retro.dmi' = 'modular_zzveilbreak/icons/hud/tail_retro.dmi',
+	'icons/hud/screen_plasmafire.dmi' = 'modular_zzveilbreak/icons/hud/tail_plasmafire.dmi',
+	'icons/hud/screen_slimecore.dmi' = 'modular_zzveilbreak/icons/hud/tail_slimecore.dmi',
+	'icons/hud/screen_operative.dmi' = 'modular_zzveilbreak/icons/hud/tail_operative.dmi',
+	'icons/hud/screen_clockwork.dmi' = 'modular_zzveilbreak/icons/hud/tail_clockwork.dmi',
+))
+
+/proc/tail_slot_ui_style(ui_style)
+	return GLOB.tail_slot_ui_styles[ui_style] || 'modular_zzveilbreak/icons/hud/tail_midnight.dmi'
 
 /datum/inventory_slot/human/tail
 	name = "tail"
@@ -11,17 +23,23 @@
 	icon_state = "tail"
 	icon_full = "template"
 	screen_loc = ui_tail
-	screen_group = HUD_GROUP_EXTRA_INVENTORY
+	screen_group = HUD_GROUP_TOGGLEABLE_INVENTORY
 	inherit_style = FALSE
 
 /datum/inventory_slot/human/tail/create_element(datum/hud/hud)
-	var/atom/movable/screen/inventory/inv_box = hud.add_screen_object(screen_type, HUD_KEY_ITEM_SLOT(slot_id), screen_group, 'modular_zzveilbreak/icons/hud/tail_slot.dmi', screen_loc)
+	var/atom/movable/screen/inventory/inv_box = hud.add_screen_object(screen_type, HUD_KEY_ITEM_SLOT(slot_id), screen_group, tail_slot_ui_style(hud.ui_style), screen_loc)
 	inv_box.name = name
 	inv_box.icon_state = icon_state
 	inv_box.icon_full = icon_full
 	inv_box.icon_empty = icon_state
 	inv_box.slot_id = slot_id
 	return inv_box
+
+/datum/hud/update_ui_style(new_ui_style)
+	. = ..()
+	var/atom/movable/screen/inventory/tail_inv = screen_objects[HUD_KEY_ITEM_SLOT(ITEM_SLOT_TAIL)]
+	if(istype(tail_inv))
+		tail_inv.icon = tail_slot_ui_style(new_ui_style)
 
 /mob/living/carbon/human
 	var/obj/item/w_tail = null
@@ -30,7 +48,6 @@
 	. = ..()
 	RegisterSignal(src, COMSIG_CARBON_GAIN_ORGAN, PROC_REF(on_tail_organ_changed))
 	RegisterSignal(src, COMSIG_CARBON_LOSE_ORGAN, PROC_REF(on_tail_organ_changed))
-	RegisterSignal(src, COMSIG_ATOM_EXAMINE, PROC_REF(on_tail_slot_examine))
 
 /mob/living/carbon/human/proc/on_tail_organ_changed(datum/source, obj/item/organ/organ, special)
 	SIGNAL_HANDLER
@@ -40,11 +57,10 @@
 		dropItemToGround(w_tail, force = TRUE)
 	hud_used?.update_locked_slots()
 
-/mob/living/carbon/human/proc/on_tail_slot_examine(datum/source, mob/user, list/examine_list)
-	SIGNAL_HANDLER
-	if(!w_tail)
-		return
-	examine_list += "[p_They()] [p_are()] wearing [icon2html(w_tail, user)] \a [w_tail] on [p_their()] tail!"
+/mob/living/carbon/human/examine(mob/user)
+	. = ..()
+	if(w_tail)
+		. += "[capitalize(p_they())] [p_are()] wearing [icon2html(w_tail, user)] \a [w_tail] on [p_their()] tail!"
 
 /mob/living/carbon/human/get_item_by_slot(slot_id)
 	if(slot_id == ITEM_SLOT_TAIL)
@@ -86,6 +102,8 @@
 
 /mob/living/carbon/human/update_worn_tail()
 	remove_overlay(TAIL_LAYER)
+	if(w_tail)
+		w_tail.screen_loc = ui_tail
 	hud_used?.update_inventory_slot(ITEM_SLOT_TAIL)
 	if(!w_tail || HAS_TRAIT(w_tail, TRAIT_NO_WORN_ICON))
 		return
