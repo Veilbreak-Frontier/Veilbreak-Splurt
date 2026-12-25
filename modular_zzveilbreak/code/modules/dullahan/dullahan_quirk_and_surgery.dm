@@ -112,8 +112,8 @@
 /datum/action/cooldown/dullahan_toggle_head
 	name = "Detach / Reattach Part"
 	desc = "Target your head, arm, or leg on the targeting doll to detach it into your hands or reattach it effortlessly."
-	button_icon = 'icons/obj/clothing/neck.dmi'
-	button_icon_state = "petcollar_cyber"
+	button_icon = 'icons/mob/actions/actions_spells.dmi'
+	button_icon_state = "autotomy"
 	cooldown_time = 0.5 SECONDS
 
 /datum/action/cooldown/dullahan_toggle_head/Activate(atom/target)
@@ -141,8 +141,8 @@
 /datum/action/cooldown/dullahan_toggle_view
 	name = "Toggle Head / Body Perspective"
 	desc = "Switch your vision between your detached head and your headless body."
-	button_icon = 'icons/mob/actions/actions_items.dmi'
-	button_icon_state = "bci_eyes"
+	button_icon = 'icons/obj/clothing/head/helmet.dmi'
+	button_icon_state = "skull"
 	cooldown_time = 0.5 SECONDS
 
 /datum/action/cooldown/dullahan_toggle_view/Activate(atom/target)
@@ -162,8 +162,8 @@
 /datum/action/cooldown/dullahan_tug_head
 	name = "Tug Head Tether"
 	desc = "Give your unseen tether a gentle tug to nudge a nearby dropped head one step closer to your body."
-	button_icon = 'icons/obj/clothing/neck.dmi'
-	button_icon_state = "petcollar"
+	button_icon = 'modular_skyrat/modules/modular_items/lewd_items/icons/obj/lewd_clothing/lewd_belts.dmi'
+	button_icon_state = "neckleash_pink"
 	cooldown_time = 4 SECONDS
 
 /datum/action/cooldown/dullahan_tug_head/Activate(atom/target)
