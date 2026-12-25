@@ -26,6 +26,7 @@
 	var/obj/item/bodypart/head/detached_head
 	var/obj/item/dullahan_relay/tether/relay
 	var/viewing_from_body = FALSE
+	var/syncing_perspective = FALSE
 	var/in_relay_speech = FALSE
 	var/obj/item/neck_stash
 	var/list/stored_head_gear = list()
@@ -52,6 +53,8 @@
 	RegisterSignal(human, COMSIG_CLICK_ALT, PROC_REF(on_owner_alt_click))
 	RegisterSignal(human, COMSIG_ATOM_EXAMINE, PROC_REF(on_owner_examine))
 	RegisterSignal(human, COMSIG_MOB_LOGIN, PROC_REF(on_owner_login))
+	RegisterSignal(human, COMSIG_MOB_RESET_PERSPECTIVE, PROC_REF(on_owner_reset_perspective))
+	RegisterSignal(human, COMSIG_MOB_UPDATE_SIGHT, PROC_REF(on_owner_update_sight))
 	RegisterSignal(human, COMSIG_LIVING_REVIVE, PROC_REF(on_owner_revive))
 	RegisterSignal(human, COMSIG_ATOM_ITEM_INTERACTION, PROC_REF(on_owner_item_interaction))
 	RegisterSignal(human, COMSIG_ATOM_REQUESTING_CONTEXT_FROM_ITEM, PROC_REF(on_owner_context))
@@ -90,6 +93,8 @@
 			COMSIG_CLICK_ALT,
 			COMSIG_ATOM_EXAMINE,
 			COMSIG_MOB_LOGIN,
+			COMSIG_MOB_RESET_PERSPECTIVE,
+			COMSIG_MOB_UPDATE_SIGHT,
 			COMSIG_LIVING_REVIVE,
 			COMSIG_ATOM_ITEM_INTERACTION,
 			COMSIG_ATOM_REQUESTING_CONTEXT_FROM_ITEM,
@@ -99,7 +104,7 @@
 		REMOVE_TRAIT(human, TRAIT_NOBREATH, REF(src))
 		human.become_hearing_sensitive(TRAIT_GENERIC)
 		human.cure_blind(TRAIT_GENERIC)
-		human.reset_perspective(human, TRUE)
+		human.reset_perspective(human)
 	QDEL_NULL(toggle_head_action)
 	QDEL_NULL(toggle_view_action)
 	QDEL_NULL(tug_head_action)
@@ -315,6 +320,9 @@
 
 /datum/component/dullahan_tether/proc/on_owner_login(datum/source)
 	SIGNAL_HANDLER
+	var/mob/living/carbon/human/human = parent
+	if(!HAS_TRAIT(human, "memento_mori_tunnel_vision"))
+		human.client?.view_size?.resetToDefault()
 	if(is_detached())
 		sync_perspective()
 
@@ -323,20 +331,45 @@
 	if(is_detached())
 		force_reattach_head(silent = TRUE)
 
+/datum/component/dullahan_tether/proc/on_owner_reset_perspective(datum/source)
+	SIGNAL_HANDLER
+	if(syncing_perspective || !is_detached())
+		return
+	sync_perspective()
+
+/datum/component/dullahan_tether/proc/on_owner_update_sight(datum/source)
+	SIGNAL_HANDLER
+	var/mob/living/carbon/human/human = parent
+	if(!is_detached() || viewing_from_body || QDELETED(human) || human.stat == DEAD)
+		return
+	human.sight &= ~BLIND
+	human.clear_fullscreen("blind")
+
 /datum/component/dullahan_tether/proc/sync_perspective()
 	var/mob/living/carbon/human/human = parent
-	if(QDELETED(human))
+	if(QDELETED(human) || syncing_perspective)
 		return
+	syncing_perspective = TRUE
 	if(!is_detached())
 		human.cure_blind(TRAIT_GENERIC)
-		human.reset_perspective(human, TRUE)
+		human.reset_perspective(human)
+		if(human.client?.view_size && !HAS_TRAIT(human, "memento_mori_tunnel_vision"))
+			human.client.view_size.resetToDefault()
+		human.update_sight()
+		human.update_damage_hud()
+		syncing_perspective = FALSE
 		return
 	if(viewing_from_body)
 		human.become_blind(TRAIT_GENERIC)
-		human.reset_perspective(human, TRUE)
+		human.reset_perspective(human)
 	else
 		human.cure_blind(TRAIT_GENERIC)
-		human.reset_perspective(detached_head, TRUE)
+		human.reset_perspective(detached_head)
+	if(human.client?.view_size && !HAS_TRAIT(human, "memento_mori_tunnel_vision"))
+		human.client.view_size.resetToDefault()
+	human.update_sight()
+	human.update_damage_hud()
+	syncing_perspective = FALSE
 
 /datum/component/dullahan_tether/proc/spill_neck_stash(turf/drop_turf)
 	if(QDELETED(neck_stash))
@@ -567,7 +600,7 @@
 	REMOVE_TRAIT(human, TRAIT_NOBREATH, REF(src))
 	human.become_hearing_sensitive(TRAIT_GENERIC)
 	human.cure_blind(TRAIT_GENERIC)
-	human.reset_perspective(human, TRUE)
+	human.reset_perspective(human)
 	human.regenerate_limb(BODY_ZONE_HEAD, noheal = TRUE)
 	human.apply_damage(40, BRUTE, BODY_ZONE_HEAD)
 	to_chat(human, span_userdanger("Your detached head was destroyed, snapping a painful replacement back onto your shoulders!"))
@@ -839,7 +872,7 @@
 	REMOVE_TRAIT(human, TRAIT_NOBREATH, REF(src))
 	human.become_hearing_sensitive(TRAIT_GENERIC)
 	human.cure_blind(TRAIT_GENERIC)
-	human.reset_perspective(human, TRUE)
+	human.reset_perspective(human)
 	human.update_visible_name()
 	human.regenerate_icons()
 

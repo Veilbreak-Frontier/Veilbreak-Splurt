@@ -17,8 +17,8 @@
 			stored_owner.client?.view_size?.resetToDefault()
 
 // At extreme damage (health <= -24), Memento Mori wearers lose peripheral vision down to
-// a 3-tile radius around themselves (7x7 view) instead of being blinded by full-screen
-// crit whiteness/darkness, and recover full vision automatically once healed.
+// a 3-tile radius around themselves (7x7 view) instead of pulsing crit overlays, and
+// recover full vision automatically once healed.
 /mob/living/carbon/update_damage_hud()
 	. = ..()
 	if(!client)
@@ -26,12 +26,12 @@
 
 	if(HAS_TRAIT(src, TRAIT_MEMENTO_MORI) && health <= -24)
 		clear_fullscreen("critvision")
-		overlay_fullscreen("crit", /atom/movable/screen/fullscreen/crit, 3)
+		clear_fullscreen("crit")
 		if(!HAS_TRAIT(src, TRAIT_MEMENTO_TUNNEL_VISION))
 			ADD_TRAIT(src, TRAIT_MEMENTO_TUNNEL_VISION, CLOTHING_TRAIT)
 			if(client.view_size)
 				var/list/base_view = getviewsize(client.view_size.default)
-				client.view_size.setBoth(3 - base_view[1], 3 - base_view[2])
+				client.view_size.setBoth(7 - base_view[1], 7 - base_view[2])
 		return
 
 	if(HAS_TRAIT(src, TRAIT_MEMENTO_TUNNEL_VISION))
@@ -39,6 +39,5 @@
 		client.view_size?.resetToDefault()
 
 	if(HAS_TRAIT(src, TRAIT_MEMENTO_MORI) && health <= crit_threshold)
-		var/atom/movable/screen/fullscreen/crit_screen = screens["crit"]
-		if(crit_screen && crit_screen.severity > 3)
-			overlay_fullscreen("crit", /atom/movable/screen/fullscreen/crit, 3)
+		clear_fullscreen("critvision")
+		clear_fullscreen("crit")
