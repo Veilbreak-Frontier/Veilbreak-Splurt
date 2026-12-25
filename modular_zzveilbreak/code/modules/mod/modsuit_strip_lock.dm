@@ -32,6 +32,18 @@
 	if(control && !QDELETED(control))
 		control.active_strip_attempts = max(0, control.active_strip_attempts - 1)
 
+/obj/item/mod/control/attempt_strip_deploy(atom/owner, mob/user, message)
+	active_strip_attempts++
+	. = ..()
+	if(!QDELETED(src))
+		active_strip_attempts = max(0, active_strip_attempts - 1)
+
+/obj/item/mod/control/attempt_strip_activate(atom/owner, mob/user)
+	active_strip_attempts++
+	. = ..()
+	if(!QDELETED(src))
+		active_strip_attempts = max(0, active_strip_attempts - 1)
+
 /obj/item/mod/control/choose_deploy(mob/user)
 	if(is_being_stripped())
 		if(user)
@@ -41,29 +53,33 @@
 	return ..()
 
 /obj/item/mod/control/quick_deploy(mob/user)
-	if(is_being_stripped() && user == wearer)
-		balloon_alert(user, "suit being removed!")
-		playsound(src, 'sound/machines/scanner/scanbuzz.ogg', 25, TRUE, SILENCED_SOUND_EXTRARANGE)
+	if(is_being_stripped())
+		if(user)
+			balloon_alert(user, "suit being removed!")
+			playsound(src, 'sound/machines/scanner/scanbuzz.ogg', 25, TRUE, SILENCED_SOUND_EXTRARANGE)
 		return FALSE
 	return ..()
 
 /obj/item/mod/control/deploy(mob/user, obj/item/part, instant = FALSE)
-	if(is_being_stripped() && user)
-		balloon_alert(user, "suit being removed!")
-		playsound(src, 'sound/machines/scanner/scanbuzz.ogg', 25, TRUE, SILENCED_SOUND_EXTRARANGE)
+	if(is_being_stripped())
+		if(user)
+			balloon_alert(user, "suit being removed!")
+			playsound(src, 'sound/machines/scanner/scanbuzz.ogg', 25, TRUE, SILENCED_SOUND_EXTRARANGE)
 		return FALSE
 	return ..()
 
 /obj/item/mod/control/retract(mob/user, obj/item/part, instant = FALSE)
-	if(is_being_stripped() && user)
-		balloon_alert(user, "suit being removed!")
-		playsound(src, 'sound/machines/scanner/scanbuzz.ogg', 25, TRUE, SILENCED_SOUND_EXTRARANGE)
+	if(is_being_stripped())
+		if(user)
+			balloon_alert(user, "suit being removed!")
+			playsound(src, 'sound/machines/scanner/scanbuzz.ogg', 25, TRUE, SILENCED_SOUND_EXTRARANGE)
 		return FALSE
 	return ..()
 
 /obj/item/mod/control/toggle_activate(mob/user, force_deactivate = FALSE)
-	if(is_being_stripped() && !force_deactivate && user == wearer)
-		balloon_alert(user, "suit being removed!")
-		playsound(src, 'sound/machines/scanner/scanbuzz.ogg', 25, TRUE, SILENCED_SOUND_EXTRARANGE)
+	if(is_being_stripped() && !force_deactivate)
+		if(user)
+			balloon_alert(user, "suit being removed!")
+			playsound(src, 'sound/machines/scanner/scanbuzz.ogg', 25, TRUE, SILENCED_SOUND_EXTRARANGE)
 		return FALSE
 	return ..()
