@@ -107,19 +107,24 @@ GLOBAL_LIST_INIT(tail_slot_ui_styles, list(
 	if(slot == ITEM_SLOT_TAIL)
 		if(w_tail)
 			return
+		var/old_slot = get_slot_by_item(equipping)
+		if(old_slot)
+			temporarilyRemoveItemFromInventory(equipping, force = TRUE)
 		w_tail = equipping
+		equipping.forceMove(src)
 		update_worn_tail()
-		return
+		has_equipped(equipping, slot, initial)
+		return FALSE
 	return ..()
 
-/obj/item/dropped(mob/user, silent = FALSE)
+/mob/living/carbon/human/doUnEquip(obj/item/item_dropping, force, newloc, no_move, invdrop = TRUE, silent = FALSE)
 	. = ..()
-	if(ishuman(user))
-		var/mob/living/carbon/human/human_user = user
-		if(human_user.w_tail == src)
-			human_user.w_tail = null
-			if(!QDELETED(human_user))
-				human_user.update_worn_tail()
+	if(!. || !item_dropping)
+		return
+	if(item_dropping == w_tail)
+		w_tail = null
+		if(!QDELETED(src))
+			update_worn_tail()
 
 /mob/proc/update_worn_tail()
 	return
