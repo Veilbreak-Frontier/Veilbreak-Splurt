@@ -6906,18 +6906,6 @@
 	},
 /turf/open/floor/catwalk_floor/iron_dark,
 /area/ruin/space/has_grav/bubbers/persistance/evac)
-"oG" = (
-/obj/structure/cable,
-/obj/effect/mapping_helpers/apc/syndicate_access,
-/obj/effect/mapping_helpers/apc/cut_AI_wire,
-/obj/effect/mapping_helpers/apc/full_charge,
-/obj/machinery/power/apc/auto_name/directional/east,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4{
-	dir = 8
-	},
-/obj/machinery/bookbinder,
-/turf/open/floor/wood/tile,
-/area/ruin/space/has_grav/bubbers/persistance/sec/prison/rec)
 "oH" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/effect/turf_decal/delivery/blue,
@@ -7539,12 +7527,6 @@
 "pN" = (
 /turf/closed/wall/r_wall/plastitanium/syndicate/nodiagonal,
 /area/ruin/space/has_grav/bubbers/persistance/service/salon)
-"pO" = (
-/obj/effect/turf_decal/siding/wood{
-	dir = 8
-	},
-/turf/open/floor/carpet/royalblack,
-/area/ruin/space/has_grav/bubbers/persistance/sec/prison/rec)
 "pP" = (
 /obj/machinery/dryer{
 	pixel_y = -26
@@ -14774,10 +14756,6 @@
 /obj/structure/marker_beacon/olive,
 /turf/open/floor/carpet/green,
 /area/ruin/space/has_grav/bubbers/persistance/service/diner)
-"Eh" = (
-/obj/structure/table/reinforced/plastitaniumglass,
-/turf/open/floor/glass/reinforced/plasma,
-/area/ruin/space/has_grav/bubbers/persistance/sec/prison/rec)
 "Ej" = (
 /obj/machinery/airalarm/directional/east,
 /turf/closed/wall/r_wall/plastitanium/syndicate/nodiagonal,
@@ -25860,7 +25838,7 @@ uQ
 nc
 zK
 td
-Eh
+bC
 BE
 mm
 DB
@@ -25930,7 +25908,7 @@ uQ
 nc
 zK
 AQ
-pO
+et
 FC
 mm
 DB
@@ -26071,7 +26049,7 @@ nc
 mm
 aM
 Hn
-oG
+aM
 mm
 fX
 JT

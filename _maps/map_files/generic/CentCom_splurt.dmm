@@ -4722,7 +4722,7 @@
 	},
 /area/centcom/tdome/observation)
 "kj" = (
-/obj/machinery/jukebox/no_access,
+/obj/machinery/jukebox/online,
 /obj/effect/turf_decal/siding/wood{
 	dir = 4
 	},
@@ -15776,7 +15776,7 @@
 	dir = 10
 	},
 /obj/machinery/firealarm/directional/west,
-/obj/machinery/jukebox/no_access,
+/obj/machinery/jukebox/online,
 /turf/open/floor/iron/dark,
 /area/centcom/central_command_areas/evacuation/lounge)
 "Ix" = (
@@ -17992,8 +17992,7 @@
 "Nj" = (
 /obj/structure/cable,
 /turf/open/floor/iron/goonplaque{
-	desc = "This is a plaque in honour of our brave security forces who have fallen in honor, and loyalty to Nanotrasen.\" Scratched in beneath that is a crude image of team of security officers holding shields and batons, fighting off a group of syndicate operatives. The security is winning."
-	},
+	desc = "This is a plaque in honour of our brave security forces who have fallen in honor, and loyalty to Nanotrasen.\" Scratched in beneath that is a crude image of team of security officers holding shields and batons, fighting off a group of syndicate operatives. The security is winning."},
 /area/centcom/central_command_areas/fore)
 "Nk" = (
 /obj/structure/hedge,
@@ -22263,7 +22262,7 @@
 /obj/structure/sign/clock/directional/east,
 /obj/structure/cable,
 /obj/effect/turf_decal/siding/thinplating_new,
-/obj/machinery/jukebox/no_access,
+/obj/machinery/jukebox/online,
 /turf/open/floor/stone,
 /area/centcom/central_command_areas/admin/commander)
 "Wh" = (

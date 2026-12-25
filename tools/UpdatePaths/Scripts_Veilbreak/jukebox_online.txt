@@ -1,0 +1,3 @@
+# Convert standard and no_access jukeboxes across maps to online jukeboxes
+/obj/machinery/jukebox : /obj/machinery/jukebox/online
+/obj/machinery/jukebox/no_access : /obj/machinery/jukebox/online
