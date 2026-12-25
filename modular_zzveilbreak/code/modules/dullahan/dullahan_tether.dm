@@ -316,25 +316,56 @@
 	INVOKE_ASYNC(detached_head, TYPE_PROC_REF(/obj/item/bodypart/head, open_detached_head_interaction_menu), user)
 	return COMPONENT_CANCEL_ATTACK_CHAIN
 
+/datum/component/dullahan_tether/proc/try_run_lewd_interaction(interaction_name, mob/living/actor, mob/living/recipient)
+	if(!interaction_name || !SSinteractions?.interactions)
+		return FALSE
+	var/datum/interaction/action = SSinteractions.interactions[interaction_name]
+	if(!action?.allow_act(actor, recipient))
+		return FALSE
+	action.act(actor, recipient)
+	recipient.do_jitter_animation()
+	return TRUE
+
 /datum/component/dullahan_tether/proc/perform_held_head_interaction(mob/living/user, mob/living/carbon/human/target)
 	var/mob/living/carbon/human/human = parent
 	if(QDELETED(user) || QDELETED(target) || QDELETED(human) || !is_detached())
 		return FALSE
 	var/zone = user.zone_selected
-	var/interaction_name
-	switch(zone)
-		if(BODY_ZONE_PRECISE_GROIN)
-			interaction_name = /datum/interaction/lewd/portal/fuck_mouth::name
-		if(BODY_ZONE_PRECISE_MOUTH)
-			interaction_name = /datum/interaction/lewd/portal/oral_mouth::name
-		if(BODY_ZONE_R_ARM, BODY_ZONE_L_ARM)
-			interaction_name = /datum/interaction/lewd/portal/finger_mouth::name
-	if(interaction_name && SSinteractions?.interactions)
-		var/datum/interaction/interaction_to_try = SSinteractions.interactions[interaction_name]
-		if(interaction_to_try?.allow_act(target, human))
-			interaction_to_try.act(target, human)
-			human.do_jitter_animation()
-			return TRUE
+	if(target == human)
+		switch(zone)
+			if(BODY_ZONE_PRECISE_GROIN)
+				if(try_run_lewd_interaction(/datum/interaction/lewd/oral_self::name, human, human))
+					return TRUE
+				if(try_run_lewd_interaction(/datum/interaction/lewd/oral_vagina_self::name, human, human))
+					return TRUE
+			if(BODY_ZONE_CHEST)
+				if(try_run_lewd_interaction(/datum/interaction/lewd/self_nipsuck::name, human, human))
+					return TRUE
+	else
+		switch(zone)
+			if(BODY_ZONE_HEAD, BODY_ZONE_PRECISE_MOUTH)
+				if(try_run_lewd_interaction(/datum/interaction/lewd/kiss::name, target, human))
+					return TRUE
+			if(BODY_ZONE_PRECISE_GROIN)
+				if(try_run_lewd_interaction(/datum/interaction/lewd/facefuck_penis::name, target, human))
+					return TRUE
+				if(try_run_lewd_interaction(/datum/interaction/lewd/oral_penis::name, human, target))
+					return TRUE
+				if(try_run_lewd_interaction(/datum/interaction/lewd/oral_vagina::name, human, target))
+					return TRUE
+				if(try_run_lewd_interaction(/datum/interaction/lewd/rimjob::name, human, target))
+					return TRUE
+			if(BODY_ZONE_CHEST)
+				if(try_run_lewd_interaction(/datum/interaction/lewd/nipsuck::name, human, target))
+					return TRUE
+			if(BODY_ZONE_R_ARM, BODY_ZONE_L_ARM)
+				if(try_run_lewd_interaction(/datum/interaction/lewd/hand_smother::name, target, human))
+					return TRUE
+			if(BODY_ZONE_R_LEG, BODY_ZONE_L_LEG)
+				if(try_run_lewd_interaction(/datum/interaction/lewd/grindmouth::name, target, human))
+					return TRUE
+				if(try_run_lewd_interaction(/datum/interaction/lewd/lickfeet::name, human, target))
+					return TRUE
 	var/datum/component/interactable/menu = human.GetComponent(/datum/component/interactable)
 	if(menu)
 		menu.open_interaction_menu(human, target)
