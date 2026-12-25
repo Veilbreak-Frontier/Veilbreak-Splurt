@@ -12138,4 +12138,5 @@
 #include "modular_zzveilbreak\code\modules\client\preferences\allergy_preferences.dm"
 #include "modular_zzveilbreak\code\datums\quirks\negative\selectable_allergies.dm"
 #include "modular_zzveilbreak\code\modules\mining\memento_mori_vision.dm"
+#include "modular_zzveilbreak\code\modules\loadout\loadout_presets_fix.dm"
 // END_INCLUDE
