@@ -867,6 +867,20 @@
 
 	return TRUE
 
+/mob/living/carbon/human/updatehealth()
+	. = ..()
+	if(HAS_TRAIT(src, TRAIT_GODMODE))
+		return
+	var/datum/component/dullahan_tether/tether = GetComponent(/datum/component/dullahan_tether)
+	if(!tether?.is_detached())
+		return
+	var/obj/item/bodypart/head/head = tether.detached_head
+	var/head_damage = (head.brute_dam + head.burn_dam) * head.body_damage_coeff
+	if(head_damage > 0)
+		set_health(round(health - head_damage, DAMAGE_PRECISION))
+		update_stat()
+		update_stamina()
+
 #undef DULLAHAN_DETACH_TIME
 #undef DULLAHAN_STEAL_TIME
 #undef DULLAHAN_REATTACH_TIME
