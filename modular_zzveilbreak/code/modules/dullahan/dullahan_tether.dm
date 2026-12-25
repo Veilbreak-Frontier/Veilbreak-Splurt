@@ -25,13 +25,11 @@
 	dupe_mode = COMPONENT_DUPE_UNIQUE
 	var/obj/item/bodypart/head/detached_head
 	var/obj/item/dullahan_relay/tether/relay
-	var/viewing_from_body = FALSE
 	var/syncing_perspective = FALSE
 	var/in_relay_speech = FALSE
 	var/obj/item/neck_stash
 	var/list/stored_head_gear = list()
 	var/datum/action/cooldown/dullahan_toggle_head/toggle_head_action
-	var/datum/action/cooldown/dullahan_toggle_view/toggle_view_action
 	var/datum/action/cooldown/dullahan_tug_head/tug_head_action
 
 /datum/component/dullahan_tether/Initialize()
@@ -63,8 +61,6 @@
 
 	toggle_head_action = new(src)
 	toggle_head_action.Grant(human)
-	toggle_view_action = new(src)
-	toggle_view_action.Grant(human)
 	tug_head_action = new(src)
 	tug_head_action.Grant(human)
 
@@ -106,7 +102,6 @@
 		human.cure_blind(TRAIT_GENERIC)
 		human.reset_perspective(human)
 	QDEL_NULL(toggle_head_action)
-	QDEL_NULL(toggle_view_action)
 	QDEL_NULL(tug_head_action)
 
 /datum/component/dullahan_tether/proc/normalize_detachable_zone(raw_zone)
@@ -168,7 +163,6 @@
 		interact_comp.body_relay = null
 	QDEL_NULL(relay)
 	detached_head = null
-	viewing_from_body = FALSE
 
 /datum/component/dullahan_tether/proc/spill_stored_head_gear(turf/drop_turf)
 	if(!length(stored_head_gear))
@@ -338,7 +332,7 @@
 /datum/component/dullahan_tether/proc/on_owner_update_sight(datum/source)
 	SIGNAL_HANDLER
 	var/mob/living/carbon/human/human = parent
-	if(!is_detached() || viewing_from_body || QDELETED(human) || human.stat == DEAD)
+	if(!is_detached() || QDELETED(human) || human.stat == DEAD)
 		return
 	human.sight &= ~BLIND
 	human.clear_fullscreen("blindness", FALSE)
@@ -348,19 +342,8 @@
 	if(QDELETED(human) || syncing_perspective)
 		return
 	syncing_perspective = TRUE
-	if(!is_detached())
-		human.cure_blind(TRAIT_GENERIC)
-		human.reset_perspective(human)
-		human.update_sight()
-		human.update_damage_hud()
-		syncing_perspective = FALSE
-		return
-	if(viewing_from_body)
-		human.become_blind(TRAIT_GENERIC)
-		human.reset_perspective(human)
-	else
-		human.cure_blind(TRAIT_GENERIC)
-		human.reset_perspective(detached_head)
+	human.cure_blind(TRAIT_GENERIC)
+	human.reset_perspective(is_detached() ? detached_head : human)
 	human.update_sight()
 	human.update_damage_hud()
 	syncing_perspective = FALSE
@@ -379,14 +362,14 @@
 	SIGNAL_HANDLER
 	if(!is_detached())
 		return
-	var/static/list/head_only_emotes = list(
-		"laugh", "giggle", "chuckle", "snicker", "scream", "screech", "sigh", "gasp",
-		"yawn", "cough", "sneeze", "groan", "moan", "whimper", "cry", "sob", "hiccup",
-		"wink", "smile", "grin", "frown", "scowl", "glare", "blush", "pout", "blink",
+	var/static/list/body_only_emotes = list(
+		"wave", "bow", "salute", "nod", "shake", "shrug", "clap", "snap", "point",
+		"sit", "stand", "dance", "spin", "jump", "flip", "hug", "highfive",
 	)
-	if(!(key in head_only_emotes))
+	if(key in body_only_emotes)
 		return
-	detached_head.visible_message(span_info("<b>[detached_head]</b> [key]s!"))
+	var/rendered = message ? message : "[key]s!"
+	detached_head.visible_message(span_info("<b>[detached_head]</b> [rendered]"))
 
 /datum/component/dullahan_tether/proc/on_head_attack_hand(atom/source, mob/living/user, list/modifiers)
 	SIGNAL_HANDLER
@@ -777,7 +760,6 @@
 	ADD_TRAIT(human, TRAIT_NOBREATH, REF(src))
 	human.lose_hearing_sensitivity(TRAIT_GENERIC)
 	human.update_visible_name()
-	viewing_from_body = FALSE
 	sync_perspective()
 
 	if(!QDELETED(neck_stash))

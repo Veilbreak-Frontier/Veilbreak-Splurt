@@ -138,27 +138,6 @@
 		return tether.try_reattach_limb_from_reach(human_owner, zone)
 	return tether.eject_targeted_limb(zone)
 
-/datum/action/cooldown/dullahan_toggle_view
-	name = "Toggle Head / Body Perspective"
-	desc = "Switch your vision between your detached head and your headless body."
-	button_icon = 'icons/obj/clothing/head/helmet.dmi'
-	button_icon_state = "skull"
-	cooldown_time = 0.5 SECONDS
-
-/datum/action/cooldown/dullahan_toggle_view/Activate(atom/target)
-	. = ..()
-	var/mob/living/carbon/human/human_owner = owner
-	if(!istype(human_owner))
-		return FALSE
-	var/datum/component/dullahan_tether/tether = human_owner.GetComponent(/datum/component/dullahan_tether)
-	if(!tether || !tether.is_detached())
-		human_owner.balloon_alert(human_owner, "head is attached!")
-		return FALSE
-	tether.viewing_from_body = !tether.viewing_from_body
-	tether.sync_perspective()
-	human_owner.balloon_alert(human_owner, tether.viewing_from_body ? "viewing from body" : "viewing from head")
-	return TRUE
-
 /datum/action/cooldown/dullahan_tug_head
 	name = "Tug Head Tether"
 	desc = "Give your unseen tether a gentle tug to nudge a nearby dropped head one step closer to your body."
