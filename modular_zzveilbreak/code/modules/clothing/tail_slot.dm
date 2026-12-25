@@ -82,8 +82,6 @@ GLOBAL_LIST_INIT(tail_slot_ui_styles, list(
 		if(w_tail)
 			return
 		w_tail = equipping
-		equipping.forceMove(src)
-		equipping.equipped(src, slot, initial)
 		update_worn_tail()
 		return
 	return ..()
@@ -185,6 +183,14 @@ GLOBAL_LIST_INIT(tail_slot_ui_styles, list(
 /datum/loadout_item/pocket_items/tail_bow
 	name = "Tail Bow"
 	item_path = /obj/item/clothing/head/ribbon/tail_bow
+
+/datum/loadout_item/pocket_items/insert_path_into_outfit(datum/outfit/outfit, mob/living/carbon/human/equipper, visuals_only = FALSE, loadout_placement_preference)
+	if(!visuals_only && istype(equipper) && equipper.has_functional_tail() && !equipper.w_tail && (initial(item_path.extra_slot_flags) & (ITEM_SLOT_TAIL & ~ITEM_SLOT_EXTRA)))
+		var/obj/item/spawned = new item_path(equipper)
+		if(equipper.equip_to_slot_if_possible(spawned, ITEM_SLOT_TAIL, disable_warning = TRUE, initial = TRUE))
+			return
+		qdel(spawned)
+	return ..()
 
 #undef ITEM_SLOT_TAIL
 #undef TAIL_LAYER
