@@ -1,5 +1,5 @@
-// Replaces blinding crit whiteouts/blackouts with a steady peripheral vignette for Memento Mori
-// wearers without altering client.view_size or displacing HUD elements.
+// Replaces blinding crit whiteouts and blackness with a tight peripheral tunnel mask for
+// Memento Mori wearers without altering client.view_size or displacing HUD elements.
 
 #define TRAIT_MEMENTO_MORI "memento_mori_active"
 
@@ -16,7 +16,7 @@
 	if(stored_owner && !QDELETED(stored_owner))
 		REMOVE_TRAIT(stored_owner, TRAIT_MEMENTO_MORI, CLOTHING_TRAIT)
 		REMOVE_TRAIT(stored_owner, TRAIT_NOCRITOVERLAY, CLOTHING_TRAIT)
-		stored_owner.clear_fullscreen("critvision")
+		stored_owner.clear_fullscreen("critvision", FALSE)
 		stored_owner.update_damage_hud()
 
 /mob/living/carbon/update_damage_hud()
@@ -24,15 +24,16 @@
 	if(!client || !HAS_TRAIT(src, TRAIT_MEMENTO_MORI))
 		return
 
-	clear_fullscreen("crit")
-	clear_fullscreen("oxy")
+	clear_fullscreen("crit", FALSE)
+	clear_fullscreen("oxy", FALSE)
+	clear_fullscreen("blindness", FALSE)
 	if(health <= -24)
-		overlay_fullscreen("critvision", /atom/movable/screen/fullscreen/crit/vision, 2)
+		overlay_fullscreen("critvision", /atom/movable/screen/fullscreen/crit/vision, 10)
 		return
 
 	if(health <= crit_threshold)
-		overlay_fullscreen("critvision", /atom/movable/screen/fullscreen/crit/vision, 1)
+		overlay_fullscreen("critvision", /atom/movable/screen/fullscreen/crit/vision, 6)
 	else
-		clear_fullscreen("critvision")
+		clear_fullscreen("critvision", FALSE)
 
 #undef TRAIT_MEMENTO_MORI

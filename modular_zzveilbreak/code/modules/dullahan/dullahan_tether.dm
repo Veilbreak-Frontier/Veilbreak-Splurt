@@ -341,7 +341,7 @@
 	if(!is_detached() || viewing_from_body || QDELETED(human) || human.stat == DEAD)
 		return
 	human.sight &= ~BLIND
-	human.clear_fullscreen("blind")
+	human.clear_fullscreen("blindness", FALSE)
 
 /datum/component/dullahan_tether/proc/sync_perspective()
 	var/mob/living/carbon/human/human = parent
