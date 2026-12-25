@@ -24,12 +24,23 @@
 		custom_body_tattoos = list()
 
 	var/list/current_tattoos = get_custom_tattoos(actual_zone)
-	for(var/datum/custom_tattoo/existing_tattoo in current_tattoos)
-		if(existing_tattoo.layer == new_tattoo.layer)
+	if(new_tattoo.is_temporary)
+		var/temp_count = 0
+		for(var/datum/custom_tattoo/existing_tattoo in current_tattoos)
+			if(existing_tattoo.is_temporary)
+				temp_count++
+		if(temp_count >= 5)
 			return FALSE
-
-	if(length(current_tattoos) >= CUSTOM_MAX_TATTOOS_PER_PART)
-		return FALSE
+	else
+		var/perm_count = 0
+		for(var/datum/custom_tattoo/existing_tattoo in current_tattoos)
+			if(existing_tattoo.is_temporary)
+				continue
+			if(existing_tattoo.layer == new_tattoo.layer)
+				return FALSE
+			perm_count++
+		if(perm_count >= CUSTOM_MAX_TATTOOS_PER_PART)
+			return FALSE
 
 	new_tattoo.body_part = actual_zone
 

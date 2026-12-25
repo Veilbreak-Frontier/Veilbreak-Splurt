@@ -2,6 +2,7 @@
 // Persists until washed off (shower, soap, space cleaner, wet rags/wipes, paper) or round end; never saved to player preferences.
 
 #define TEMP_BODYWRITING_TIME (2 SECONDS)
+#define TEMP_BODYWRITING_MAX_PER_PART 5
 
 /obj/item/proc/can_apply_temp_bodywriting(mob/living/carbon/human/target, mob/living/user)
 	if(!istype(target) || !istype(user) || user.combat_mode)
@@ -41,7 +42,11 @@
 		var/list/info = available_parts[zone_key]
 		if(info["covered"])
 			continue
-		if(info["current_tattoos"] >= CUSTOM_MAX_TATTOOS_PER_PART)
+		var/temp_count = 0
+		for(var/datum/custom_tattoo/existing_item as anything in target.get_custom_tattoos(zone_key))
+			if(existing_item.is_temporary)
+				temp_count++
+		if(temp_count >= TEMP_BODYWRITING_MAX_PER_PART)
 			continue
 		choices[info["name"]] = zone_key
 
@@ -79,7 +84,11 @@
 		return TRUE
 
 	var/list/existing = target.get_custom_tattoos(zone_key)
-	if(length(existing) >= CUSTOM_MAX_TATTOOS_PER_PART)
+	var/existing_temp_count = 0
+	for(var/datum/custom_tattoo/T as anything in existing)
+		if(T.is_temporary)
+			existing_temp_count++
+	if(existing_temp_count >= TEMP_BODYWRITING_MAX_PER_PART)
 		to_chat(user, span_warning("There is no room left to write on [target == user ? "your" : "[target]'s"] [picked_name]!"))
 		return TRUE
 
@@ -165,3 +174,4 @@
 		to_chat(src, span_notice("The temporary ink and markings on your skin wash away."))
 
 #undef TEMP_BODYWRITING_TIME
+#undef TEMP_BODYWRITING_MAX_PER_PART
