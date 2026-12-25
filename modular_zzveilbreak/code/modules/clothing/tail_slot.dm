@@ -44,6 +44,16 @@ GLOBAL_LIST_INIT(tail_slot_ui_styles, list(
 	inv_box.slot_id = slot_id
 	return inv_box
 
+/datum/hud/human/create_inventory_slots()
+	. = ..()
+	var/datum/inventory_slot/tail_slot = GLOB.inventory_slot_datums[/datum/inventory_slot/human/tail]
+	if(tail_slot)
+		inventory_slots[ITEM_SLOT_TAIL] = tail_slot
+		if(!screen_objects[HUD_KEY_ITEM_SLOT(ITEM_SLOT_TAIL)])
+			tail_slot.create_element(src)
+		if(mymob)
+			tail_slot.update_inventory_slot(src, mymob)
+
 /datum/hud/update_ui_style(new_ui_style)
 	var/atom/movable/screen/inventory/tail_inv = screen_objects[HUD_KEY_ITEM_SLOT(ITEM_SLOT_TAIL)]
 	if(istype(tail_inv))
@@ -116,6 +126,11 @@ GLOBAL_LIST_INIT(tail_slot_ui_styles, list(
 
 /mob/living/carbon/human/update_worn_tail()
 	remove_overlay(TAIL_LAYER)
+	var/atom/movable/screen/inventory/tail_inv = hud_used?.screen_objects?[HUD_KEY_ITEM_SLOT(ITEM_SLOT_TAIL)]
+	if(w_tail && istype(tail_inv))
+		w_tail.plane = tail_inv.plane
+		w_tail.layer = tail_inv.layer + 0.1
+		w_tail.vis_flags |= VIS_INHERIT_PLANE
 	hud_used?.update_inventory_slot(ITEM_SLOT_TAIL)
 	if(!w_tail || HAS_TRAIT(w_tail, TRAIT_NO_WORN_ICON))
 		return
