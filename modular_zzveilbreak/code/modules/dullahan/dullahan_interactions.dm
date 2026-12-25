@@ -114,14 +114,18 @@
 	if(!head_turf)
 		return
 
+	if(!veilbreak_allows_cum_dripping(came_in))
+		return
+
 	var/obj/item/organ/genital/testicles/donor_testes = cumming.get_organ_slot(ORGAN_SLOT_TESTICLES)
 	var/amount = donor_testes?.cumshot_size || 0
-	var/can_drip = veilbreak_allows_cum_dripping(came_in)
 	var/is_messy = HAS_TRAIT(cumming, TRAIT_MESSY)
-	if(!can_drip && !is_messy && amount <= 100)
+	if(!is_messy && amount <= 100)
 		return
 
 	var/overflow = amount > 100 ? max(amount - 100, min(amount * 0.35, 35)) : min(max(amount * 0.35, 5), 35)
+	if(is_messy)
+		overflow = max(overflow, 15)
 	if(overflow <= 0)
 		return
 
