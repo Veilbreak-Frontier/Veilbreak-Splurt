@@ -24,6 +24,7 @@ type ContentPrefsInfo = {
   new_genitalia_growth_pref: boolean;
   allow_bodywriting: boolean;
   allow_head_detachment: boolean;
+  allow_size_alteration: boolean;
   // SPLURT additions
   butt_enlargement_pref: boolean;
   butt_shrinkage_pref: boolean;
@@ -73,6 +74,7 @@ export const ContentPreferencesTab = ({
     new_genitalia_growth_pref,
     allow_bodywriting,
     allow_head_detachment,
+    allow_size_alteration,
     // SPLURT additions
     butt_enlargement_pref,
     butt_shrinkage_pref,
@@ -203,6 +205,12 @@ export const ContentPreferencesTab = ({
             allow_bodywriting,
             'Allow Bodywriting',
             'Allow others to apply or remove tattoos and body writing on you.',
+          )}
+          {renderToggle(
+            'allow_size_alteration',
+            allow_size_alteration,
+            'Allow Size Alteration',
+            'Allow size rays and size-altering chemicals to change your size.',
           )}
           {renderToggle(
             'allow_head_detachment',

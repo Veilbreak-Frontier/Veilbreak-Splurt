@@ -12151,4 +12151,6 @@
 #include "modular_zzveilbreak\code\datums\quirks\rapid_recovery.dm"
 #include "modular_zzveilbreak\code\modules\lewd\lewd_arousal\fluid_generation.dm"
 #include "modular_zzveilbreak\code\modules\hydroponics\pink_pepper_and_milkmelon.dm"
+#include "modular_zzveilbreak\code\modules\client\preferences\size_alteration.dm"
+#include "modular_zzveilbreak\code\modules\resize\size_alteration_gate.dm"
 // END_INCLUDE

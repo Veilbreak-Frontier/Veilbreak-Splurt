@@ -165,6 +165,13 @@ export const allow_bodywriting_pref: FeatureToggle = {
   component: CheckboxInput,
 };
 
+export const allow_size_alteration: FeatureToggle = {
+  name: 'Allow Size Alteration',
+  category: 'ERP',
+  description: 'Toggles whether size rays and size-altering chemicals can change your character size.',
+  component: CheckboxInput,
+};
+
 export const vore_overlays: FeatureToggle = {
   name: 'Vore Overlays',
   category: 'ERP',
