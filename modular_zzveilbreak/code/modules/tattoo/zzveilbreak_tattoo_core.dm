@@ -36,10 +36,11 @@
 
 	if(flair && GLOB.custom_tattoo_flairs[flair])
 		display_design = "<span class='[GLOB.custom_tattoo_flairs[flair]]'>[display_design]</span>"
+	else if(color)
+		display_design = "<font color='[color]'>[display_design]</font>"
 
 	var/body_part_description = get_custom_tattoo_body_part_description(body_part)
-	var/temp_tag = is_temporary ? " \[temporary]" : ""
-	return "- [body_part_description]: \"[display_design]\" (by [display_artist])[temp_tag]"
+	return "- [body_part_description]: \"[display_design]\" (by [display_artist])"
 
 /datum/custom_tattoo/proc/get_examine_text_tgui(viewer, victim)
 	return get_examine_text(viewer, victim)

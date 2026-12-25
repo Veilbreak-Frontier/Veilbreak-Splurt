@@ -51,3 +51,13 @@
 	if(wet && try_wipe_lipstick_with_item(src, interacting_with, user))
 		return ITEM_INTERACT_SUCCESS
 	return ..()
+
+/mob/living/carbon/human/examine(mob/user)
+	. = ..()
+	if(!lip_style || is_mouth_covered())
+		return
+	var/obj/item/bodypart/head/head = get_bodypart(BODY_ZONE_HEAD)
+	if(!head || !(head.head_flags & HEAD_LIPS))
+		return
+	var/shown_color = get_safe_ink_color(lip_color)
+	. += span_notice("[p_they(TRUE)] [p_are()] wearing <font color='[shown_color]'><b>lipstick</b></font>.")

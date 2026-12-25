@@ -15,7 +15,7 @@
 	if(istype(src, /obj/item/lipstick))
 		var/obj/item/lipstick/lip = src
 		return lip.lipstick_color || "#cc0033"
-	return details["color"] || details["stamp_color"] || "#404040"
+	return details["color"] || details["stamp_color"] || color || "#404040"
 
 /obj/item/proc/get_temp_bodywriting_font(list/details)
 	var/f = details["font"]

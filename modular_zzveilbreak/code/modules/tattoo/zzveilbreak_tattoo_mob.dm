@@ -108,13 +108,15 @@
 	sortTim(., GLOBAL_PROC_REF(cmp_custom_tattoo_layer_asc))
 	return .
 
-/mob/living/carbon/human/proc/get_tattoo_examine_text(mob/viewer)
+/mob/living/carbon/human/proc/get_tattoo_examine_text(mob/viewer, temporary_only = FALSE)
 	var/list/visible_tattoos = get_visible_custom_tattoos(viewer)
 	if(!length(visible_tattoos))
 		return list()
 
 	var/list/tattoo_text = list()
 	for(var/datum/custom_tattoo/tattoo as anything in visible_tattoos)
+		if(!!tattoo.is_temporary != temporary_only)
+			continue
 		var/examine_text = tattoo.get_examine_text(viewer, src)
 		if(examine_text)
 			tattoo_text += examine_text
@@ -124,12 +126,19 @@
 /mob/living/carbon/human/examine(mob/user)
 	. = ..()
 
-	var/list/tattoo_examines = get_tattoo_examine_text(user)
+	var/list/tattoo_examines = get_tattoo_examine_text(user, temporary_only = FALSE)
 	if(length(tattoo_examines))
 		if(length(.) > 0 && .[length(.)])
 			. += ""
 		. += span_notice("[p_they(TRUE)] [p_have()] visible tattoos:")
 		. += tattoo_examines
+
+	var/list/writing_examines = get_tattoo_examine_text(user, temporary_only = TRUE)
+	if(length(writing_examines))
+		if(length(.) > 0 && .[length(.)])
+			. += ""
+		. += span_notice("[p_they(TRUE)] [p_have()] writing on [p_their()] body:")
+		. += writing_examines
 
 /mob/living/carbon/human/proc/_tattoo_on_limb_removed(datum/source, obj/item/bodypart/removed_limb, special, dismembered)
 	SIGNAL_HANDLER
