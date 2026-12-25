@@ -152,6 +152,8 @@
 			COMSIG_QDELETING,
 			COMSIG_ATOM_ITEM_INTERACTION,
 			COMSIG_ATOM_ATTACK_HAND,
+			COMSIG_ITEM_ATTACK_SELF,
+			COMSIG_ITEM_INTERACT_WITH_ATOM,
 			COMSIG_CLICK_ALT,
 			COMSIG_ATOM_EXAMINE,
 			COMSIG_ATOM_REQUESTING_CONTEXT_FROM_ITEM,
@@ -302,7 +304,39 @@
 	if(!istype(user) || !is_detached())
 		return NONE
 	LAZYSET(context, SCREENTIP_CONTEXT_ALT_LMB, "Reattach head")
+	if(detached_head.loc == user)
+		LAZYSET(context, SCREENTIP_CONTEXT_LMB, "Interact with head")
 	return CONTEXTUAL_SCREENTIP_SET
+
+/datum/component/dullahan_tether/proc/on_head_attack_self(atom/source, mob/living/user)
+	SIGNAL_HANDLER
+	if(!istype(user) || !is_detached() || user.combat_mode)
+		return NONE
+	INVOKE_ASYNC(detached_head, TYPE_PROC_REF(/obj/item/bodypart/head, open_detached_head_interaction_menu), user)
+	return COMPONENT_CANCEL_ATTACK_CHAIN
+
+/datum/component/dullahan_tether/proc/on_head_interact_with_atom(atom/source, atom/interacting_with, mob/living/user, list/modifiers)
+	SIGNAL_HANDLER
+	if(!istype(user) || !is_detached() || user.combat_mode || !ishuman(interacting_with))
+		return NONE
+	var/mob/living/carbon/human/human = parent
+	if(interacting_with == human)
+		if(user == human && check_zone(user.zone_selected) != BODY_ZONE_HEAD)
+			var/datum/component/interactable/self_menu = human.GetComponent(/datum/component/interactable)
+			if(self_menu)
+				INVOKE_ASYNC(self_menu, TYPE_PROC_REF(/datum/component/interactable, open_interaction_menu), human, human)
+				return ITEM_INTERACT_SUCCESS
+		return NONE
+	if(interacting_with == user)
+		INVOKE_ASYNC(detached_head, TYPE_PROC_REF(/obj/item/bodypart/head, open_detached_head_interaction_menu), user)
+		return ITEM_INTERACT_SUCCESS
+	if(user == human)
+		var/mob/living/carbon/human/partner = interacting_with
+		var/datum/component/interactable/partner_menu = partner.GetComponent(/datum/component/interactable)
+		if(partner_menu)
+			INVOKE_ASYNC(partner_menu, TYPE_PROC_REF(/datum/component/interactable, open_interaction_menu), partner, human)
+			return ITEM_INTERACT_SUCCESS
+	return NONE
 
 /datum/component/dullahan_tether/proc/on_owner_examine(datum/source, mob/user, list/examine_list)
 	SIGNAL_HANDLER
@@ -757,6 +791,8 @@
 	RegisterSignal(detached_head, COMSIG_ATOM_REQUESTING_CONTEXT_FROM_ITEM, PROC_REF(on_head_context))
 	RegisterSignal(detached_head, COMSIG_MOVABLE_IMPACT, PROC_REF(on_head_impact))
 	RegisterSignal(detached_head, COMSIG_ATOM_ATTACK_HAND, PROC_REF(on_head_attack_hand))
+	RegisterSignal(detached_head, COMSIG_ITEM_ATTACK_SELF, PROC_REF(on_head_attack_self))
+	RegisterSignal(detached_head, COMSIG_ITEM_INTERACT_WITH_ATOM, PROC_REF(on_head_interact_with_atom))
 
 	var/datum/component/interactable/interact_comp = human.GetComponent(/datum/component/interactable)
 	if(interact_comp && !interact_comp.body_relay)

@@ -1,5 +1,5 @@
-// Bridges detached Dullahan heads into the interaction menu, mouth requirement checks,
-// consent-gated external limb alteration, and in-round consent toggle synchronization.
+// Bridges detached Dullahan heads (both on the ground and held in hand) into the Mob
+// Interaction menu, mouth requirement checks, and in-round consent toggle synchronization.
 
 /obj/item/bodypart/head/verb/interact_with_detached_head()
 	set name = "Interact With"
@@ -8,16 +8,51 @@
 
 	if(!isliving(usr))
 		return
+	open_detached_head_interaction_menu(usr)
+
+/obj/item/bodypart/head/proc/open_detached_head_interaction_menu(mob/living/actor)
 	var/obj/item/dullahan_relay/tether/relay = locate() in src
 	var/mob/living/carbon/human/head_owner = relay?.owner
 	if(!istype(head_owner))
-		to_chat(usr, span_warning("This head isn't tethered to anyone."))
-		return
+		to_chat(actor, span_warning("This head isn't tethered to anyone."))
+		return FALSE
+	if(actor == head_owner)
+		var/list/nearby_partners = list()
+		for(var/mob/living/carbon/human/candidate in view(1, src))
+			if(candidate != head_owner && candidate.GetComponent(/datum/component/interactable))
+				nearby_partners += candidate
+		if(!length(nearby_partners))
+			actor.balloon_alert(actor, "no partner in reach of head!")
+			return FALSE
+		var/mob/living/carbon/human/chosen = length(nearby_partners) == 1 ? nearby_partners[1] : tgui_input_list(actor, "Interact with whom using your head?", "Detached Head Interaction", nearby_partners)
+		if(!istype(chosen))
+			return FALSE
+		var/datum/component/interactable/partner_menu = chosen.GetComponent(/datum/component/interactable)
+		partner_menu?.open_interaction_menu(chosen, head_owner)
+		return TRUE
+
 	var/datum/component/interactable/menu = head_owner.GetComponent(/datum/component/interactable)
 	if(!menu)
-		to_chat(usr, span_warning("[head_owner] cannot be interacted with right now."))
-		return
-	menu.open_interaction_menu(head_owner, usr)
+		to_chat(actor, span_warning("[head_owner] cannot be interacted with right now."))
+		return FALSE
+	menu.open_interaction_menu(head_owner, actor)
+	return TRUE
+
+/datum/component/interactable/can_interact(mob/living/target, datum/interaction/interaction)
+	. = ..()
+	if(.)
+		return TRUE
+	if(!body_relay || !istype(target) || !istype(interaction))
+		return FALSE
+	// BYOND Adjacent() returns FALSE when body_relay is held inside target's hands/inventory
+	if(body_relay.loc == target || target.loc == body_relay)
+		var/obj/item/bodypart/head/saved_relay = body_relay
+		body_relay = null
+		var/orig_dist = interaction.distance_allowed
+		interaction.distance_allowed = TRUE
+		. = ..()
+		interaction.distance_allowed = orig_dist
+		body_relay = saved_relay
 
 /datum/component/interactable/get_interaction_attributes(mob/living/target)
 	. = ..()
