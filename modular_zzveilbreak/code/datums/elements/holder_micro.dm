@@ -1,3 +1,5 @@
+#define CAN_CARRY_MICRO_SCALE(carrier, target) (HAS_TRAIT(target, TRAIT_CAN_BE_PICKED_UP) || COMPARE_SIZES(carrier, target) >= 1.999)
+
 /datum/element/mob_holder/micro/Attach(datum/target, worn_state, alt_worn, right_hand, left_hand, inv_slots = NONE, proctype, escape_on_find)
 	. = ..()
 	if(. != ELEMENT_INCOMPATIBLE)
@@ -37,7 +39,7 @@
 		return FALSE
 	if(!length(catcher.get_empty_held_indexes()))
 		return FALSE
-	if(!HAS_TRAIT(source, TRAIT_CAN_BE_PICKED_UP) && COMPARE_SIZES_WITH_LIMBLOSS(catcher, source) < 2.0)
+	if(!CAN_CARRY_MICRO_SCALE(catcher, source))
 		return FALSE
 
 	source.drop_all_held_items()
@@ -106,13 +108,13 @@
 	if(!istype(living))
 		holder.release()
 		return
-	if(!HAS_TRAIT(micro, TRAIT_CAN_BE_PICKED_UP) && COMPARE_SIZES_WITH_LIMBLOSS(living, micro) < 2.0)
+	if(!CAN_CARRY_MICRO_SCALE(living, micro))
 		living.visible_message(span_warning("\The [living] drops [micro] as [micro.p_they()] grow\s too big to carry."),
 							span_warning("You drop \The [living] as [living.p_they()] grow\s too big to carry."))
 		holder.release()
 
 /datum/element/mob_holder/micro/on_examine(mob/living/source, mob/user, list/examine_list)
-	if(ishuman(user) && !istype(source.loc, /obj/item/mob_holder) && (HAS_TRAIT(source, TRAIT_CAN_BE_PICKED_UP) || COMPARE_SIZES_WITH_LIMBLOSS(user, source) >= 2.0))
+	if(ishuman(user) && !istype(source.loc, /obj/item/mob_holder) && CAN_CARRY_MICRO_SCALE(user, source))
 		examine_list += span_notice("Looks like [source.p_they(FALSE)] can be picked up using <b>Alt+Click and grab intent</b>!")
 
 /datum/element/mob_holder/micro/mob_try_pickup_micro(mob/living/carbon/source, mob/living/carbon/user)
@@ -124,7 +126,7 @@
 		to_chat(user, span_warning("You can't pick yourself up."))
 		source.balloon_alert(user, "cannot pick yourself!")
 		return FALSE
-	if(!HAS_TRAIT(source, TRAIT_CAN_BE_PICKED_UP) && COMPARE_SIZES_WITH_LIMBLOSS(user, source) < 2.0)
+	if(!CAN_CARRY_MICRO_SCALE(user, source))
 		to_chat(user, span_warning("They're too big to pick up!"))
 		source.balloon_alert(user, "too big to pick up!")
 		return FALSE
@@ -139,7 +141,7 @@
 	source.visible_message(span_warning("[user] starts picking up [source]."), \
 					span_userdanger("[user] starts picking you up!"))
 	source.balloon_alert(user, "picking up")
-	var/time_required = HAS_TRAIT(source, TRAIT_CAN_BE_PICKED_UP) ? 2 SECONDS : (COMPARE_SIZES_WITH_LIMBLOSS(source, user) * 4 SECONDS)
+	var/time_required = HAS_TRAIT(source, TRAIT_CAN_BE_PICKED_UP) ? 2 SECONDS : (COMPARE_SIZES(source, user) * 4 SECONDS)
 	if(!do_after(user, time_required, source))
 		return FALSE
 
@@ -157,3 +159,5 @@
 	source.drop_all_held_items()
 	mob_pickup_micro(source, user)
 	return CLICK_ACTION_SUCCESS
+
+#undef CAN_CARRY_MICRO_SCALE
