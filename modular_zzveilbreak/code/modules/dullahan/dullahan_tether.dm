@@ -58,6 +58,7 @@
 	RegisterSignal(human, COMSIG_MOB_LOGIN, PROC_REF(on_owner_login))
 	RegisterSignal(human, COMSIG_MOB_RESET_PERSPECTIVE, PROC_REF(on_owner_reset_perspective))
 	RegisterSignal(human, COMSIG_MOB_UPDATE_SIGHT, PROC_REF(on_owner_update_sight))
+	RegisterSignal(human, COMSIG_MOVABLE_MOVED, PROC_REF(on_body_or_head_moved))
 	RegisterSignal(human, COMSIG_LIVING_REVIVE, PROC_REF(on_owner_revive))
 	RegisterSignal(human, COMSIG_ATOM_ITEM_INTERACTION, PROC_REF(on_owner_item_interaction))
 	RegisterSignal(human, COMSIG_ATOM_REQUESTING_CONTEXT_FROM_ITEM, PROC_REF(on_owner_context))
@@ -93,11 +94,13 @@
 			COMSIG_MOB_PRE_EMOTED,
 			COMSIG_MOB_SLIPPED,
 			COMSIG_MOVABLE_IMPACT,
+			COMSIG_MOVABLE_MOVED,
 			COMSIG_CLICK_ALT,
 			COMSIG_ATOM_EXAMINE,
 			COMSIG_MOB_LOGIN,
 			COMSIG_MOB_RESET_PERSPECTIVE,
 			COMSIG_MOB_UPDATE_SIGHT,
+			COMSIG_MOVABLE_MOVED,
 			COMSIG_LIVING_REVIVE,
 			COMSIG_ATOM_ITEM_INTERACTION,
 			COMSIG_ATOM_REQUESTING_CONTEXT_FROM_ITEM,
@@ -105,8 +108,8 @@
 			COMSIG_CARBON_REGENERATE_LIMBS,
 		))
 		REMOVE_TRAIT(human, TRAIT_NOBREATH, REF(src))
-		human.become_hearing_sensitive(TRAIT_GENERIC)
-		human.cure_blind(TRAIT_GENERIC)
+		human.become_hearing_sensitive(REF(src))
+		human.cure_blind(REF(src))
 		human.reset_perspective(human)
 	human.cure_blind(REF(src))
 	QDEL_NULL(toggle_head_action)
@@ -485,6 +488,31 @@
 		return
 	sync_perspective()
 
+/datum/component/dullahan_tether/proc/can_body_see_via_head()
+	var/mob/living/carbon/human/human = parent
+	if(!is_detached() || QDELETED(human))
+		return FALSE
+	if(detached_head.loc == human)
+		return TRUE
+	var/turf/head_turf = get_turf(detached_head)
+	var/turf/body_turf = get_turf(human)
+	if(!head_turf || !body_turf || head_turf.z != body_turf.z)
+		return FALSE
+	return (head_turf in view(world.view, human))
+
+/datum/component/dullahan_tether/proc/on_body_or_head_moved(atom/source, atom/old_loc, dir, forced)
+	SIGNAL_HANDLER
+	if(!is_detached() || !viewing_body || syncing_perspective)
+		return
+	var/mob/living/carbon/human/human = parent
+	if(QDELETED(human))
+		return
+	if(can_body_see_via_head())
+		human.cure_blind(REF(src))
+	else
+		human.become_blind(REF(src))
+	human.update_sight()
+
 /datum/component/dullahan_tether/proc/toggle_focus_mode()
 	var/mob/living/carbon/human/human = parent
 	if(QDELETED(human) || !is_detached())
@@ -492,7 +520,10 @@
 	viewing_body = !viewing_body
 	sync_perspective()
 	if(viewing_body)
-		human.balloon_alert(human, "focus: headless body (blind/mute)")
+		if(can_body_see_via_head())
+			human.balloon_alert(human, "focus: headless body (head in view)")
+		else
+			human.balloon_alert(human, "focus: headless body (blind/mute)")
 	else
 		human.balloon_alert(human, "focus: detached head")
 	return TRUE
@@ -502,15 +533,12 @@
 	var/mob/living/carbon/human/human = parent
 	if(!is_detached() || QDELETED(human) || human.stat == DEAD)
 		return
-	if(viewing_body)
+	if(viewing_body && !can_body_see_via_head())
 		human.set_sight(0)
 		human.set_invis_see(SEE_INVISIBLE_LIVING)
 		human.lighting_cutoff = 0
 		human.lighting_color_cutoffs = list(0, 0, 0)
 		human.overlay_fullscreen("blindness", /atom/movable/screen/fullscreen/blind)
-		return
-	human.sight &= ~BLIND
-	human.clear_fullscreen("blindness", FALSE)
 
 /datum/component/dullahan_tether/proc/sync_perspective()
 	var/mob/living/carbon/human/human = parent
@@ -520,14 +548,15 @@
 	if(!is_detached())
 		viewing_body = FALSE
 		human.cure_blind(REF(src))
-		human.cure_blind(TRAIT_GENERIC)
 		human.reset_perspective(human)
 	else if(viewing_body)
-		human.become_blind(REF(src))
+		if(can_body_see_via_head())
+			human.cure_blind(REF(src))
+		else
+			human.become_blind(REF(src))
 		human.reset_perspective(human)
 	else
 		human.cure_blind(REF(src))
-		human.cure_blind(TRAIT_GENERIC)
 		human.reset_perspective(detached_head)
 	human.update_sight()
 	human.update_damage_hud()
@@ -785,7 +814,7 @@
 	if(QDELETED(human))
 		return
 	REMOVE_TRAIT(human, TRAIT_NOBREATH, REF(src))
-	human.become_hearing_sensitive(TRAIT_GENERIC)
+	human.become_hearing_sensitive(REF(src))
 	human.cure_blind(TRAIT_GENERIC)
 	human.reset_perspective(human)
 	human.regenerate_limb(BODY_ZONE_HEAD)
@@ -968,6 +997,7 @@
 	RegisterSignal(detached_head, COMSIG_ATOM_EXAMINE, PROC_REF(on_head_examine))
 	RegisterSignal(detached_head, COMSIG_ATOM_REQUESTING_CONTEXT_FROM_ITEM, PROC_REF(on_head_context))
 	RegisterSignal(detached_head, COMSIG_MOVABLE_IMPACT, PROC_REF(on_head_impact))
+	RegisterSignal(detached_head, COMSIG_MOVABLE_MOVED, PROC_REF(on_body_or_head_moved))
 	RegisterSignal(detached_head, COMSIG_ATOM_ATTACK_HAND, PROC_REF(on_head_attack_hand))
 	RegisterSignal(detached_head, COMSIG_ITEM_ATTACK_SELF, PROC_REF(on_head_attack_self))
 	RegisterSignal(detached_head, COMSIG_ITEM_INTERACTING_WITH_ATOM, PROC_REF(on_head_interact_with_atom))
@@ -977,7 +1007,7 @@
 		interact_comp.body_relay = detached_head
 	apply_detached_head_gear_effects()
 	ADD_TRAIT(human, TRAIT_NOBREATH, REF(src))
-	human.lose_hearing_sensitivity(TRAIT_GENERIC)
+	human.lose_hearing_sensitivity(REF(src))
 	human.update_visible_name()
 	sync_perspective()
 
@@ -1068,9 +1098,9 @@
 	human.hud_used?.update_locked_slots()
 	REMOVE_TRAIT(human, TRAIT_NOBREATH, REF(src))
 	human.cure_blind(REF(src))
-	human.become_hearing_sensitive(TRAIT_GENERIC)
-	human.cure_blind(TRAIT_GENERIC)
+	human.become_hearing_sensitive(REF(src))
 	human.reset_perspective(human)
+	human.update_sight()
 	human.update_visible_name()
 	human.regenerate_icons()
 
@@ -1141,7 +1171,7 @@
 	var/datum/component/dullahan_tether/tether = GetComponent(/datum/component/dullahan_tether)
 	if(!tether?.is_detached())
 		return
-	if(tether.viewing_body)
+	if(tether.viewing_body && !tether.can_body_see_via_head())
 		set_sight(0)
 		set_invis_see(SEE_INVISIBLE_LIVING)
 		lighting_cutoff = 0

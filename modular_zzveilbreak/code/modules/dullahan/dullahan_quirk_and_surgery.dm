@@ -159,7 +159,7 @@
 /datum/action/cooldown/dullahan_switch_focus
 	name = "Switch Focus: Head / Body"
 	desc = "Toggle your awareness between your detached head (full sight, speech, head emotes) and your headless body (blind, mute, body emotes)."
-	button_icon = 'icons/mob/actions/actions_minor_antag.dmi'
+	button_icon = 'icons/mob/actions/actions_spells.dmi'
 	button_icon_state = "mindswap"
 	cooldown_time = 0.5 SECONDS
 
