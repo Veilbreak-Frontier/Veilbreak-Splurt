@@ -2,16 +2,24 @@
 // inventory, tail-organ locking and auto-drop on removal, examine descriptions, and tail items.
 
 #define ITEM_SLOT_TAIL (ITEM_SLOT_EXTRA | (1<<5))
-#define TAIL_LAYER -35.6
+#define TAIL_LAYER -14.8
 #define ui_tail "WEST+2:10,SOUTH:5"
 
 GLOBAL_LIST_INIT(tail_slot_ui_styles, list(
+	"Midnight" = 'modular_zzveilbreak/icons/hud/tail_midnight.dmi',
+	"Retro" = 'modular_zzveilbreak/icons/hud/tail_retro.dmi',
+	"Plasmafire" = 'modular_zzveilbreak/icons/hud/tail_plasmafire.dmi',
+	"Slimecore" = 'modular_zzveilbreak/icons/hud/tail_slimecore.dmi',
+	"Operative" = 'modular_zzveilbreak/icons/hud/tail_operative.dmi',
+	"Clockwork" = 'modular_zzveilbreak/icons/hud/tail_clockwork.dmi',
+	"Glass" = 'modular_zzveilbreak/icons/hud/tail_glass.dmi',
 	'icons/hud/screen_midnight.dmi' = 'modular_zzveilbreak/icons/hud/tail_midnight.dmi',
 	'icons/hud/screen_retro.dmi' = 'modular_zzveilbreak/icons/hud/tail_retro.dmi',
 	'icons/hud/screen_plasmafire.dmi' = 'modular_zzveilbreak/icons/hud/tail_plasmafire.dmi',
 	'icons/hud/screen_slimecore.dmi' = 'modular_zzveilbreak/icons/hud/tail_slimecore.dmi',
 	'icons/hud/screen_operative.dmi' = 'modular_zzveilbreak/icons/hud/tail_operative.dmi',
 	'icons/hud/screen_clockwork.dmi' = 'modular_zzveilbreak/icons/hud/tail_clockwork.dmi',
+	'icons/hud/screen_glass.dmi' = 'modular_zzveilbreak/icons/hud/tail_glass.dmi',
 ))
 
 /proc/tail_slot_ui_style(ui_style)
@@ -27,7 +35,8 @@ GLOBAL_LIST_INIT(tail_slot_ui_styles, list(
 	inherit_style = FALSE
 
 /datum/inventory_slot/human/tail/create_element(datum/hud/hud)
-	var/atom/movable/screen/inventory/inv_box = hud.add_screen_object(screen_type, HUD_KEY_ITEM_SLOT(slot_id), screen_group, tail_slot_ui_style(hud.ui_style), screen_loc)
+	var/style_key = hud.ui_style || hud.mymob?.client?.prefs?.read_preference(/datum/preference/choiced/ui_style)
+	var/atom/movable/screen/inventory/inv_box = hud.add_screen_object(screen_type, HUD_KEY_ITEM_SLOT(slot_id), screen_group, tail_slot_ui_style(style_key), screen_loc)
 	inv_box.name = name
 	inv_box.icon_state = icon_state
 	inv_box.icon_full = icon_full
@@ -36,10 +45,10 @@ GLOBAL_LIST_INIT(tail_slot_ui_styles, list(
 	return inv_box
 
 /datum/hud/update_ui_style(new_ui_style)
-	. = ..()
 	var/atom/movable/screen/inventory/tail_inv = screen_objects[HUD_KEY_ITEM_SLOT(ITEM_SLOT_TAIL)]
 	if(istype(tail_inv))
 		tail_inv.icon = tail_slot_ui_style(new_ui_style)
+	return ..()
 
 /mob/living/carbon/human
 	var/obj/item/w_tail = null
@@ -48,6 +57,7 @@ GLOBAL_LIST_INIT(tail_slot_ui_styles, list(
 	. = ..()
 	RegisterSignal(src, COMSIG_CARBON_GAIN_ORGAN, PROC_REF(on_tail_organ_changed))
 	RegisterSignal(src, COMSIG_CARBON_LOSE_ORGAN, PROC_REF(on_tail_organ_changed))
+	RegisterSignal(src, COMSIG_ATOM_EXAMINE, PROC_REF(on_tail_slot_examine))
 
 /mob/living/carbon/human/proc/on_tail_organ_changed(datum/source, obj/item/organ/organ, special)
 	SIGNAL_HANDLER
@@ -57,10 +67,16 @@ GLOBAL_LIST_INIT(tail_slot_ui_styles, list(
 		dropItemToGround(w_tail, force = TRUE)
 	hud_used?.update_locked_slots()
 
-/mob/living/carbon/human/examine(mob/user)
-	. = ..()
-	if(w_tail)
-		. += "[capitalize(p_they())] [p_are()] wearing [icon2html(w_tail, user)] \a [w_tail] on [p_their()] tail!"
+/mob/living/carbon/human/proc/on_tail_slot_examine(datum/source, mob/user, list/examine_list)
+	SIGNAL_HANDLER
+	if(!w_tail)
+		return
+	var/line = "[capitalize(p_they())] [p_are()] wearing [icon2html(w_tail, user)] \a [w_tail] on [p_their()] tail."
+	var/blank_idx = examine_list.Find("")
+	if(blank_idx)
+		examine_list.Insert(blank_idx, line)
+	else
+		examine_list += line
 
 /mob/living/carbon/human/get_item_by_slot(slot_id)
 	if(slot_id == ITEM_SLOT_TAIL)
@@ -100,15 +116,12 @@ GLOBAL_LIST_INIT(tail_slot_ui_styles, list(
 
 /mob/living/carbon/human/update_worn_tail()
 	remove_overlay(TAIL_LAYER)
-	if(w_tail)
-		w_tail.screen_loc = ui_tail
 	hud_used?.update_inventory_slot(ITEM_SLOT_TAIL)
 	if(!w_tail || HAS_TRAIT(w_tail, TRAIT_NO_WORN_ICON))
 		return
-	var/icon_file = w_tail.worn_icon || 'icons/mob/clothing/head/default.dmi'
+	var/icon_file = w_tail.worn_icon || 'modular_zzveilbreak/icons/mob/clothing/tail_worn.dmi'
 	var/mutable_appearance/tail_overlay = w_tail.build_worn_icon(default_layer = TAIL_LAYER, default_icon_file = icon_file, bodyshape = bodyshape)
 	if(tail_overlay)
-		tail_overlay.pixel_y -= 10
 		overlays_standing[TAIL_LAYER] = tail_overlay
 		apply_overlay(TAIL_LAYER)
 
@@ -167,6 +180,8 @@ GLOBAL_LIST_INIT(tail_slot_ui_styles, list(
 		. = w_tail.GetID()
 
 /obj/item/storage/wallet/tailbag
+	worn_icon = 'modular_zzveilbreak/icons/mob/clothing/tail_worn.dmi'
+	worn_icon_state = "tailbag"
 	extra_slot_flags = ITEM_SLOT_TAIL
 	slot_equipment_priority = list(ITEM_SLOT_TAIL, ITEM_SLOT_ID, ITEM_SLOT_BELT, ITEM_SLOT_LPOCKET, ITEM_SLOT_RPOCKET)
 
@@ -176,6 +191,8 @@ GLOBAL_LIST_INIT(tail_slot_ui_styles, list(
 /obj/item/clothing/head/ribbon/tail_bow
 	name = "tail bow"
 	desc = "A neat fabric bow designed to tie comfortably around the base or tip of a tail."
+	worn_icon = 'modular_zzveilbreak/icons/mob/clothing/tail_worn.dmi'
+	worn_icon_state = "ribbon"
 	slot_flags = NONE
 	extra_slot_flags = ITEM_SLOT_TAIL
 	slot_equipment_priority = list(ITEM_SLOT_TAIL, ITEM_SLOT_LPOCKET, ITEM_SLOT_RPOCKET)
