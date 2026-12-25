@@ -102,3 +102,41 @@
 	if(.)
 		return
 	LAZYSET(preference_paths, "allow_head_detachment", /datum/preference/toggle/allow_head_detachment)
+
+/datum/interaction/lewd/post_climax(mob/living/carbon/human/cumming, mob/living/carbon/human/came_in, position)
+	. = ..()
+	if(!ishuman(cumming) || !ishuman(came_in) || cum_target?[position] != CLIMAX_TARGET_MOUTH)
+		return
+	var/datum/component/dullahan_tether/tether = came_in.GetComponent(/datum/component/dullahan_tether)
+	if(!tether?.is_detached())
+		return
+	var/turf/head_turf = get_turf(tether.detached_head)
+	if(!head_turf)
+		return
+
+	var/obj/item/organ/genital/testicles/donor_testes = cumming.get_organ_slot(ORGAN_SLOT_TESTICLES)
+	var/amount = donor_testes?.cumshot_size || 0
+	var/can_drip = veilbreak_allows_cum_dripping(came_in)
+	var/is_messy = HAS_TRAIT(cumming, TRAIT_MESSY)
+	if(!can_drip && !is_messy && amount <= 100)
+		return
+
+	var/overflow = amount > 100 ? max(amount - 100, min(amount * 0.35, 35)) : min(max(amount * 0.35, 5), 35)
+	if(overflow <= 0)
+		return
+
+	var/datum/reagent/donor_reagent = donor_testes?.reagents?.get_master_reagent()
+	var/reagent_type = donor_reagent ? donor_reagent.type : (donor_testes?.internal_fluid_datum || /datum/reagent/consumable/cum)
+	var/reagent_color = (donor_reagent?.color && donor_reagent.color != initial(donor_reagent.color)) ? donor_reagent.color : null
+
+	came_in.add_cum_splatter_floor(head_turf, cum_reagent = reagent_type)
+	var/obj/effect/decal/cleanable/cum/stain = locate(/obj/effect/decal/cleanable/cum) in head_turf
+	if(stain && reagent_color)
+		stain.color = reagent_color
+
+	var/datum/reagents/overflow_reagents = new(overflow)
+	overflow_reagents.add_reagent(reagent_type, overflow)
+	head_turf.add_liquid_from_reagents(overflow_reagents, FALSE, 1)
+	qdel(overflow_reagents)
+
+	tether.detached_head.visible_message(span_userlove("Excess fluid spills from [tether.detached_head]'s throat onto [head_turf]!"))
