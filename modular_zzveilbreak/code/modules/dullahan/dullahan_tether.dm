@@ -188,7 +188,8 @@
 		if(QDELETED(gear))
 			continue
 		var/slot_id = text2num(slot_key)
-		if(!human.equip_to_slot_if_possible(gear, slot_id, disable_warning = TRUE))
+		gear.forceMove(human)
+		if(!human.equip_to_slot_if_possible(gear, slot_id, disable_warning = TRUE, initial = TRUE))
 			if(fallback_turf)
 				gear.forceMove(fallback_turf)
 	stored_head_gear.Cut()
@@ -315,34 +316,40 @@
 	INVOKE_ASYNC(detached_head, TYPE_PROC_REF(/obj/item/bodypart/head, open_detached_head_interaction_menu), user)
 	return COMPONENT_CANCEL_ATTACK_CHAIN
 
+/datum/component/dullahan_tether/proc/perform_held_head_interaction(mob/living/user, mob/living/carbon/human/target)
+	var/mob/living/carbon/human/human = parent
+	if(QDELETED(user) || QDELETED(target) || QDELETED(human) || !is_detached())
+		return FALSE
+	var/zone = user.zone_selected
+	var/interaction_name
+	switch(zone)
+		if(BODY_ZONE_PRECISE_GROIN)
+			interaction_name = /datum/interaction/lewd/portal/fuck_mouth::name
+		if(BODY_ZONE_PRECISE_MOUTH)
+			interaction_name = /datum/interaction/lewd/portal/oral_mouth::name
+		if(BODY_ZONE_R_ARM, BODY_ZONE_L_ARM)
+			interaction_name = /datum/interaction/lewd/portal/finger_mouth::name
+	if(interaction_name && SSinteractions?.interactions)
+		var/datum/interaction/interaction_to_try = SSinteractions.interactions[interaction_name]
+		if(interaction_to_try?.allow_act(target, human))
+			interaction_to_try.act(target, human)
+			human.do_jitter_animation()
+			return TRUE
+	var/datum/component/interactable/menu = human.GetComponent(/datum/component/interactable)
+	if(menu)
+		menu.open_interaction_menu(human, target)
+		return TRUE
+	return FALSE
+
 /datum/component/dullahan_tether/proc/on_head_interact_with_atom(atom/source, atom/interacting_with, mob/living/user, list/modifiers)
 	SIGNAL_HANDLER
 	if(!istype(user) || !is_detached() || user.combat_mode || !ishuman(interacting_with))
 		return NONE
 	var/mob/living/carbon/human/human = parent
-	if(interacting_with == human)
-		if(check_zone(user.zone_selected) == BODY_ZONE_HEAD)
-			return NONE
-		var/datum/component/interactable/owner_menu = human.GetComponent(/datum/component/interactable)
-		if(owner_menu)
-			INVOKE_ASYNC(owner_menu, TYPE_PROC_REF(/datum/component/interactable, open_interaction_menu), human, user)
-			return ITEM_INTERACT_SUCCESS
+	if(interacting_with == human && check_zone(user.zone_selected) == BODY_ZONE_HEAD)
 		return NONE
-	if(interacting_with == user)
-		INVOKE_ASYNC(detached_head, TYPE_PROC_REF(/obj/item/bodypart/head, open_detached_head_interaction_menu), user)
-		return ITEM_INTERACT_SUCCESS
-	if(user == human)
-		var/mob/living/carbon/human/partner = interacting_with
-		var/datum/component/interactable/partner_menu = partner.GetComponent(/datum/component/interactable)
-		if(partner_menu)
-			INVOKE_ASYNC(partner_menu, TYPE_PROC_REF(/datum/component/interactable, open_interaction_menu), partner, human)
-			return ITEM_INTERACT_SUCCESS
-	var/mob/living/carbon/human/third_party = interacting_with
-	var/datum/component/interactable/third_menu = third_party.GetComponent(/datum/component/interactable)
-	if(third_menu)
-		INVOKE_ASYNC(third_menu, TYPE_PROC_REF(/datum/component/interactable, open_interaction_menu), third_party, human)
-		return ITEM_INTERACT_SUCCESS
-	return NONE
+	INVOKE_ASYNC(src, PROC_REF(perform_held_head_interaction), user, interacting_with)
+	return ITEM_INTERACT_SUCCESS
 
 /datum/component/dullahan_tether/proc/on_owner_examine(datum/source, mob/user, list/examine_list)
 	SIGNAL_HANDLER
@@ -763,7 +770,7 @@
 		return FALSE
 
 	stored_head_gear.Cut()
-	for(var/slot_id in list(ITEM_SLOT_EYES, ITEM_SLOT_EARS, ITEM_SLOT_MASK, ITEM_SLOT_HEAD))
+	for(var/slot_id in list(ITEM_SLOT_EYES, ITEM_SLOT_EARS_LEFT, ITEM_SLOT_EARS_RIGHT, ITEM_SLOT_MASK, ITEM_SLOT_HEAD))
 		var/obj/item/gear = human.get_item_by_slot(slot_id)
 		if(gear && human.temporarilyRemoveItemFromInventory(gear, force = TRUE))
 			stored_head_gear["[slot_id]"] = gear
