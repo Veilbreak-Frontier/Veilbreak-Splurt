@@ -3,19 +3,19 @@
 /// Temperature (kelvin) at which delirium forces a breakdown to gas "recipe" products.
 #define DELIRIUM_BREAKDOWN_MIN_TEMP 30
 
-/datum/gas_reaction/delirium_breakdown
+/datum/gas_reaction/standard/delirium_breakdown
 	name = "Delirium Breakdown"
 	id = "delirium_breakdown"
 	priority_group = PRIORITY_PRE_FORMATION
 	desc = "As it was in the beginning, the Void makes it so again. "
 
-/datum/gas_reaction/delirium_breakdown/init_reqs()
+/datum/gas_reaction/standard/delirium_breakdown/init_reqs()
 	requirements = list(
 		/datum/gas/delirium = MINIMUM_MOLE_COUNT,
 		"MIN_TEMP" = DELIRIUM_BREAKDOWN_MIN_TEMP,
 	)
 
-/datum/gas_reaction/delirium_breakdown/react(datum/gas_mixture/air, datum/holder)
+/datum/gas_reaction/standard/delirium_breakdown/react(datum/gas_mixture/air, datum/holder)
 	. = NO_REACTION
 
 	var/list/cached_moles = air.moles

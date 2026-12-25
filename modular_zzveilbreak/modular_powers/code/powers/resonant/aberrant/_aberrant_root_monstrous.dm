@@ -29,11 +29,11 @@
 
 	target_blood_volume = BLOOD_VOLUME_NORMAL * extra_blood_mult
 
-	human_holder.physiology.blood_regen_mod *= extra_blood_regen_mult
+	MODIFY_PHYSIOLOGY(human_holder, PHYS_COEFF_BLOOD_REGEN, extra_blood_regen_mult)
 	regen_multiplier_applied = TRUE
 
 	if(HAS_TRAIT(human_holder, TRAIT_NOHUNGER)) // yes, blood regen is arbitrated by this trait.
-		human_holder.physiology.bleed_mod *= nohunger_bleed_mult
+		MODIFY_PHYSIOLOGY(human_holder, PHYS_COEFF_BLEED, nohunger_bleed_mult)
 		bleed_multiplier_applied = TRUE
 
 	RegisterSignal(human_holder, COMSIG_HUMAN_ON_HANDLE_BLOOD, PROC_REF(handle_extra_blood_regen))
@@ -55,11 +55,11 @@
 	UnregisterSignal(human_holder, COMSIG_HUMAN_ON_HANDLE_BLOOD)
 
 	if(regen_multiplier_applied)
-		human_holder.physiology.blood_regen_mod /= extra_blood_regen_mult
+		MODIFY_PHYSIOLOGY(human_holder, PHYS_COEFF_BLOOD_REGEN, 1 / extra_blood_regen_mult)
 		regen_multiplier_applied = FALSE
 
 	if(bleed_multiplier_applied)
-		human_holder.physiology.bleed_mod /= nohunger_bleed_mult
+		MODIFY_PHYSIOLOGY(human_holder, PHYS_COEFF_BLEED, 1 / nohunger_bleed_mult)
 		bleed_multiplier_applied = FALSE
 
 
@@ -87,5 +87,5 @@
 		nutrition_ratio *= 1.25
 	human_holder.adjust_nutrition(-nutrition_ratio * HUNGER_FACTOR * seconds_per_tick)
 
-	var/blood_regen_amount = BLOOD_REGEN_FACTOR * human_holder.physiology.blood_regen_mod * nutrition_ratio * seconds_per_tick
+	var/blood_regen_amount = BLOOD_REGEN_FACTOR * (human_holder.physiology?[PHYS_COEFF_BLOOD_REGEN] || 1) * nutrition_ratio * seconds_per_tick
 	human_holder.blood_volume = min(human_holder.blood_volume + blood_regen_amount, target_blood_volume)

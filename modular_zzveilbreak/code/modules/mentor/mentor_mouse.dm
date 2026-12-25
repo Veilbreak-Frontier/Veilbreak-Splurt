@@ -99,7 +99,7 @@ GAME_VERB_DESC(/mob/living/basic/mouse/mentor, leave_mentor_mouse, "Stop Being M
 		span_notice("[src] nibbles [cheese]."),
 		span_notice("You nibble [cheese][health < maxHealth ? ", restoring your health" : ""]."),
 	)
-	adjust_health(-maxHealth)
+	heal_overall_damage(maxHealth, maxHealth)
 	qdel(cheese)
 
 /mob/living/basic/mouse/mentor/try_bite_cable(obj/structure/cable/cable)

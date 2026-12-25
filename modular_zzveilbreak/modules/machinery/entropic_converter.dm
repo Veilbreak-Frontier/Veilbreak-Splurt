@@ -59,7 +59,6 @@
 /datum/design/board/entropic_converter
 	name = "Machine Design (Entropic Converter)"
 	desc = "Allows for the construction of circuit boards used to build an entropic converter."
-	id = "entropic_converter"
 	build_path = /obj/item/circuitboard/machine/entropic_converter
 	category = list(
 		RND_CATEGORY_MACHINE + RND_SUBCATEGORY_MACHINE_ENGINEERING

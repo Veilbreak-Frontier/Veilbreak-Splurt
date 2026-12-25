@@ -44210,15 +44210,15 @@
 /turf/open/floor/iron/dark,
 /area/station/engineering/atmos)
 "vVf" = (
-/obj/item/mmi{
+/obj/item/brain_processor/organic{
 	pixel_x = -1;
 	pixel_y = 1
 	},
-/obj/item/mmi{
+/obj/item/brain_processor/organic{
 	pixel_x = 2;
 	pixel_y = -4
 	},
-/obj/item/mmi{
+/obj/item/brain_processor/organic{
 	pixel_x = -4;
 	pixel_y = 6
 	},
@@ -47619,7 +47619,7 @@
 	},
 /area/station/medical/medbay/central)
 "xBE" = (
-/obj/item/relic/lavaland,
+/obj/item/assembly/relic/lavaland,
 /obj/structure/closet/crate{
 	name = "E.X.P.E.R.I-MENTOR Supply Crate"
 	},

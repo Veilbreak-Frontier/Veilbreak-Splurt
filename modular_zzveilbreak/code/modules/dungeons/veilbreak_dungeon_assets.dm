@@ -15,7 +15,6 @@
 /datum/design/board/portal_machine
 	name = "Dimensional Portal Machine Board"
 	desc = "Allows for the construction of circuit boards used to build a Dimensional Portal."
-	id = "portal_machine"
 	build_type = IMPRINTER
 	materials = list(/datum/material/glass = 1000)
 	build_path = /obj/item/circuitboard/machine/portal
@@ -25,7 +24,6 @@
 /datum/design/board/portal_control
 	name = "Portal Control Console Board"
 	desc = "Allows for the construction of circuit boards used to build a Portal Control Console."
-	id = "portal_control"
 	build_type = IMPRINTER
 	materials = list(/datum/material/glass = 1000)
 	build_path = /obj/item/circuitboard/computer/portal_control
@@ -35,7 +33,6 @@
 /datum/design/portal_anchor
 	name = "Dimensional Anchor"
 	desc = "A localized stabilization frame for dimensional travel."
-	id = "portal_anchor"
 	build_type = PROTOLATHE
 	materials = list(
 		/datum/material/iron = SHEET_MATERIAL_AMOUNT * 5,

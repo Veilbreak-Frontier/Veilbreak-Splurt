@@ -8,7 +8,6 @@
 /datum/design/custom_tattoo_kit
 	name = "Professional Tattoo Kit"
 	desc = "A complete tattoo application system with multiple ink reservoirs and precision needles."
-	id = "custom_tattoo_kit"
 	build_type = PROTOLATHE | AWAY_LATHE
 	materials = list(
 		/datum/material/iron = SHEET_MATERIAL_AMOUNT * 2,
@@ -22,12 +21,11 @@
 	departmental_flags = DEPARTMENT_BITFLAG_SERVICE
 
 /datum/techweb_node/tattoo
-	id = TECHWEB_NODE_TATTOO
 	display_name = "Tattoo Technology"
 	description = "Advanced dermal engraving systems for permanent, customizable body art."
-	prereq_ids = list(TECHWEB_NODE_OFFICE_EQUIP)
-	design_ids = list(
-		"custom_tattoo_kit",
+	prerequisite_nodes = list(/datum/techweb_node/office_equip)
+	unlocked_designs = list(
+		/datum/design/custom_tattoo_kit,
 	)
 	research_costs = list(TECHWEB_POINT_TYPE_GENERIC = TECHWEB_TIER_1_POINTS)
 	announce_channels = list(RADIO_CHANNEL_SERVICE)

@@ -649,17 +649,15 @@ GLOBAL_LIST_EMPTY(bluespace_slime_crystals)
 	if(!ishuman(affected_mob))
 		return
 
-	var/mob/living/carbon/human/human = affected_mob
-	human.physiology.brute_mod -= 0.1
-	human.physiology.burn_mod -= 0.1
+	MODIFY_PHYSIOLOGY(affected_mob, BRUTE, 0.9)
+	MODIFY_PHYSIOLOGY(affected_mob, BURN, 0.9)
 
 /obj/structure/slime_crystal/adamantine/on_mob_leave(mob/living/affected_mob)
 	if(!ishuman(affected_mob))
 		return
 
-	var/mob/living/carbon/human/human = affected_mob
-	human.physiology.brute_mod += 0.1
-	human.physiology.burn_mod += 0.1
+	MODIFY_PHYSIOLOGY(affected_mob, BRUTE, 1 / 0.9)
+	MODIFY_PHYSIOLOGY(affected_mob, BURN, 1 / 0.9)
 
 /obj/structure/slime_crystal/rainbow
 	colour = SLIME_TYPE_RAINBOW

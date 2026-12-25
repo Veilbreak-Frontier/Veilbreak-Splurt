@@ -78,7 +78,7 @@
 	mask = /obj/item/clothing/mask/gas/explorer
 	internals_slot = ITEM_SLOT_SUITSTORE
 
-	belt = /obj/item/modular_computer/pda/shaftminer
+	belt = /obj/item/modular_computer/pda/crew/shaftminer
 	ears = /obj/item/radio/headset/headset_cargo/mining
 	gloves = /obj/item/clothing/gloves/color/black
 	shoes = /obj/item/clothing/shoes/workboots/mining

@@ -204,7 +204,6 @@
 /datum/design/board/void_infuser
 	name = "Machine Design (Void Infuser)"
 	desc = "Allows for the construction of circuit boards used to build a void infuser."
-	id = "void_infuser_board"
 	build_path = /obj/item/circuitboard/machine/void_infuser
 	category = list(
 		RND_CATEGORY_MACHINE + RND_SUBCATEGORY_MACHINE_ENGINEERING

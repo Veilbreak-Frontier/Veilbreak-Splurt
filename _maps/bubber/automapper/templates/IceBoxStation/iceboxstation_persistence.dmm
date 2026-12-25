@@ -234,16 +234,15 @@
 /turf/open/floor/catwalk_floor/wood_smooth,
 /area/ruin/space/has_grav/bubbers/persistance/service/hydro)
 "aC" = (
-/obj/structure/emergency_shield/cult/weak{
-	name = "Energy Shield"
+/obj/effect/turf_decal/siding/wood{
+	dir = 6
 	},
-/obj/structure/emergency_shield/cult/weak{
-	name = "Energy Shield"
+/obj/machinery/atmospherics/components/unary/vent_pump/on/layer2,
+/obj/machinery/computer/arcade/orion_trail{
+	dir = 8
 	},
-/obj/structure/sign/warning/biohazard/directional/west,
-/obj/structure/lattice/catwalk/mining,
-/turf/open/floor/engine/hull/icebox,
-/area/icemoon/underground/explored)
+/turf/open/floor/wood/tile,
+/area/ruin/space/has_grav/bubbers/persistance/sec/interrogation)
 "aD" = (
 /obj/machinery/biogenerator,
 /obj/machinery/door/firedoor/heavy,
@@ -345,25 +344,15 @@
 /turf/open/floor/catwalk_floor/iron_dark,
 /area/ruin/space/has_grav/bubbers/persistance/engineering/atmospherics)
 "aM" = (
-/obj/machinery/airalarm/directional/north,
-/obj/effect/mapping_helpers/airalarm/syndicate_access,
-/obj/structure/easel,
-/obj/item/canvas/twentyfour_twentyfour{
-	pixel_x = 3;
-	pixel_y = 11
-	},
-/obj/item/paint_palette,
-/obj/item/paint/anycolor{
-	pixel_x = 12;
-	pixel_y = 12
-	},
-/obj/machinery/camera/autoname/directional/east{
-	network = list("persistence_ext");
-	name = "persistence exterior east"
-	},
-/obj/machinery/atmospherics/components/unary/vent_pump/on/layer2{
+/obj/structure/cable,
+/obj/effect/mapping_helpers/apc/syndicate_access,
+/obj/effect/mapping_helpers/apc/cut_AI_wire,
+/obj/effect/mapping_helpers/apc/full_charge,
+/obj/machinery/power/apc/auto_name/directional/east,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4{
 	dir = 8
 	},
+/obj/machinery/bookbinder,
 /turf/open/floor/wood/tile,
 /area/ruin/space/has_grav/bubbers/persistance/sec/prison/rec)
 "aP" = (
@@ -752,19 +741,9 @@
 /turf/open/floor/catwalk_floor/iron_dark,
 /area/ruin/space/has_grav/bubbers/persistance/sci/ordnance)
 "bC" = (
-/obj/structure/lattice/catwalk/mining,
-/obj/machinery/conveyor{
-	dir = 8;
-	id = "Syndibitrunningconveyor"
-	},
-/obj/structure/emergency_shield/cult/weak{
-	name = "Energy Shield"
-	},
-/obj/structure/emergency_shield/cult/weak{
-	name = "Energy Shield"
-	},
-/turf/open/floor/engine/hull/icebox,
-/area/icemoon/underground/explored)
+/obj/structure/table/reinforced/plastitaniumglass,
+/turf/open/floor/glass/reinforced/plasma,
+/area/ruin/space/has_grav/bubbers/persistance/sec/prison/rec)
 "bD" = (
 /obj/effect/turf_decal/siding/white{
 	dir = 6
@@ -935,11 +914,15 @@
 /obj/structure/emergency_shield/cult/weak{
 	name = "Energy Shield"
 	},
-/obj/machinery/camera/autoname/directional/west{
-	name = "Persistence Exterior West";
+/obj/machinery/porta_turret/syndicate{
+	dir = 1
+	},
+/obj/machinery/camera/autoname/directional/south{
+	name = "Persistence Exterior South";
 	network = list("persistence_ext")
 	},
-/turf/open/lava/plasma/ice_moon,
+/obj/effect/turf_decal/weather/snow,
+/turf/open/floor/engine/hull/icebox,
 /area/ruin/space/has_grav/bubbers/dauntless/command/vault)
 "bV" = (
 /obj/effect/turf_decal/stripes/red/corner{
@@ -2068,13 +2051,11 @@
 /turf/open/floor/mineral/plastitanium/red,
 /area/ruin/space/has_grav/bubbers/persistance/sec/brigentrance)
 "et" = (
-/obj/machinery/porta_turret/syndicate{
-	dir = 8;
-	pixel_x = 32;
-	pixel_y = -32
+/obj/effect/turf_decal/siding/wood{
+	dir = 8
 	},
-/turf/open/lava/plasma/ice_moon,
-/area/ruin/space/has_grav/bubbers/dauntless/command/vault)
+/turf/open/floor/carpet/royalblack,
+/area/ruin/space/has_grav/bubbers/persistance/sec/prison/rec)
 "eu" = (
 /obj/structure/table/reinforced/plastitaniumglass,
 /obj/structure/sign/poster/contraband/blasto_detergent/directional/east,

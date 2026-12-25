@@ -396,7 +396,7 @@ GLOBAL_VAR_INIT(path_unseen_mining_shards_spawned, 0)
 		if(user)
 			to_chat(user, span_boldnotice("Your mining pick unearths an ancient crimson fragment embedded in the rock!"))
 
-/obj/item/relic/reveal()
+/obj/item/assembly/relic/reveal()
 	. = ..()
 	if(GLOB.path_unseen_mining_shards_spawned < PATH_UNSEEN_MAX_MINING_SHARDS && prob(25))
 		GLOB.path_unseen_mining_shards_spawned++

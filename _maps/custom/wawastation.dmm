@@ -11351,6 +11351,19 @@
 	},
 /turf/open/floor/iron/dark,
 /area/station/security/lockers)
+"dXe" = (
+/obj/structure/table,
+/obj/item/brain_processor/organic,
+/obj/item/brain_processor/organic,
+/obj/item/brain_processor/organic,
+/obj/structure/window/spawner/directional/east,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/turf/open/floor/iron/white/smooth_half{
+	dir = 8
+	},
+/area/station/science/robotics/lab)
 "dXH" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
@@ -16621,19 +16634,6 @@
 /obj/machinery/light_switch/directional/east,
 /turf/open/floor/glass/reinforced/plasma,
 /area/station/command/heads_quarters/rd)
-"fPx" = (
-/obj/structure/table,
-/obj/item/mmi,
-/obj/item/mmi,
-/obj/item/mmi,
-/obj/structure/window/spawner/directional/east,
-/obj/effect/turf_decal/stripes/line{
-	dir = 4
-	},
-/turf/open/floor/iron/white/smooth_half{
-	dir = 8
-	},
-/area/station/science/robotics/lab)
 "fPB" = (
 /obj/effect/turf_decal/tile/red/half/contrasted{
 	dir = 4
@@ -18403,6 +18403,16 @@
 	dir = 1
 	},
 /area/station/engineering/atmos/upper)
+"gve" = (
+/obj/structure/filingcabinet/chestdrawer,
+/obj/effect/turf_decal/trimline/yellow/filled/line{
+	dir = 9
+	},
+/obj/item/paper/monitorkey,
+/obj/machinery/camera/autoname/directional/west,
+/obj/machinery/firealarm/directional/north,
+/turf/open/floor/iron,
+/area/station/command/heads_quarters/ce)
 "gvk" = (
 /obj/structure/cable,
 /obj/effect/spawner/random/maintenance,
@@ -40261,16 +40271,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron,
 /area/station/commons/storage/primary)
-"nSN" = (
-/obj/structure/filingcabinet/chestdrawer,
-/obj/effect/turf_decal/trimline/yellow/filled/line{
-	dir = 9
-	},
-/obj/item/paper/monitorkey,
-/obj/machinery/camera/autoname/directional/west,
-/obj/machinery/firealarm/directional/north,
-/turf/open/floor/iron,
-/area/station/command/heads_quarters/ce)
 "nSP" = (
 /obj/effect/turf_decal/trimline/blue/filled/corner{
 	dir = 4
@@ -41535,12 +41535,6 @@
 /obj/effect/turf_decal/tile/dark_green/opposingcorners,
 /turf/open/floor/iron,
 /area/station/hallway/secondary/service)
-"otH" = (
-/obj/structure/closet/crate/cardboard,
-/obj/item/relic,
-/obj/effect/decal/cleanable/dirt/dust,
-/turf/open/floor/plating,
-/area/station/maintenance/department/bridge)
 "otJ" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 9
@@ -47435,6 +47429,12 @@
 /obj/structure/sign/directions/vault/directional/west,
 /turf/open/floor/carpet/red,
 /area/station/command/heads_quarters/qm)
+"qqP" = (
+/obj/structure/closet/crate/cardboard,
+/obj/item/assembly/relic,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/plating,
+/area/station/maintenance/department/bridge)
 "qqQ" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
 	dir = 4
@@ -93813,7 +93813,7 @@ vxX
 vxX
 fri
 sZy
-otH
+qqP
 iol
 jAG
 jAG
@@ -106419,7 +106419,7 @@ soG
 kqB
 xOU
 drO
-fPx
+dXe
 kwp
 jvM
 tld
@@ -176623,7 +176623,7 @@ pMJ
 ybD
 qHp
 wtH
-nSN
+gve
 mGP
 jjI
 mee

@@ -179,7 +179,7 @@
 	if(LAZYLEN(add_values))
 		var/datum/armor/base_armor = new /datum/armor
 		alignment_added_armor = base_armor.generate_new_with_specific(add_values)
-		human_user.physiology.armor = human_user.physiology.armor.add_other_armor(alignment_added_armor)
+		human_user.set_armor(human_user.get_armor().add_other_armor(alignment_added_armor))
 
 /// Compares the user's current worn armor against the armor from alignment_defense and returns the difference, to ensure we don't stack alignment armor past 40 armor.
 /datum/action/cooldown/power/cultivator/alignment/proc/calc_needed_internal_armor(mob/living/carbon/human/human_target, armor_type, target_total)
@@ -193,7 +193,7 @@
 		var/clothing_rating = min(clothing_item.get_armor_rating(armor_type), 100)
 		clothing_multiplier *= (100 - clothing_rating) * 0.01
 
-	var/current_internal = human_target.physiology.armor.get_rating(armor_type)
+	var/current_internal = human_target.get_armor().get_rating(armor_type)
 	var/current_total = human_target.getarmor(null, armor_type)
 	if(current_total >= target_total)
 		return 0
@@ -207,7 +207,7 @@
 		alignment_added_armor = null
 		return
 	var/mob/living/carbon/human/human_owner = owner
-	human_owner.physiology.armor = human_owner.physiology.armor.subtract_other_armor(alignment_added_armor)
+	human_owner.set_armor(human_owner.get_armor().subtract_other_armor(alignment_added_armor))
 	alignment_added_armor = null
 
 // base armor for alignment powers.

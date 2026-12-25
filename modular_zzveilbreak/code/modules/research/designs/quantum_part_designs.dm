@@ -4,7 +4,6 @@
 /datum/design/void_capacitor
 	name = "Void Capacitor"
 	desc = "A capacitor channeling the void—cold, hungry, and impossibly efficient at storing charge."
-	id = "void_capacitor"
 	build_type = PROTOLATHE
 	materials = list(
 		/datum/material/iron = SMALL_MATERIAL_AMOUNT * 3.3,
@@ -22,7 +21,6 @@
 /datum/design/void_scanning_module
 	name = "Void Scanning Module"
 	desc = "A module that peers into the void to resolve signals and matter at the edge of nothing."
-	id = "void_scanning_module"
 	build_type = PROTOLATHE
 	materials = list(
 		/datum/material/iron = SMALL_MATERIAL_AMOUNT * 3.3,
@@ -40,7 +38,6 @@
 /datum/design/void_servo
 	name = "Void Servo"
 	desc = "A servo that seems to move through the void—barely there, yet capable of impossible precision."
-	id = "void_servo"
 	build_type = PROTOLATHE
 	materials = list(
 		/datum/material/iron = SMALL_MATERIAL_AMOUNT * 2.7,
@@ -58,7 +55,6 @@
 /datum/design/void_micro_laser
 	name = "Void Micro-Laser"
 	desc = "A micro-laser that draws on the void—its beam feels less like light and more like absence."
-	id = "void_micro_laser"
 	build_type = PROTOLATHE
 	materials = list(
 		/datum/material/iron = SMALL_MATERIAL_AMOUNT * 2.7,
@@ -76,7 +72,6 @@
 /datum/design/void_matter_bin
 	name = "Void Matter Bin"
 	desc = "A matter bin that stores material in a pocket of void—nothing is lost, only elsewhere."
-	id = "void_matter_bin"
 	build_type = PROTOLATHE
 	materials = list(
 		/datum/material/iron = SMALL_MATERIAL_AMOUNT * 3.3,
@@ -93,7 +88,6 @@
 /datum/design/void_cell
 	name = "Void Power Cell"
 	desc = "A power cell that seems to hold charge in the void—deep capacity and a faint chill."
-	id = "void_cell"
 	build_type = PROTOLATHE
 	materials = list(
 		/datum/material/iron = SHEET_MATERIAL_AMOUNT * 1.5,

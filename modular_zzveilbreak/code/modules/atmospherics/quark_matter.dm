@@ -17,7 +17,7 @@
 #define QUARK_DECAY_COOLDOWN_DS (1 SECONDS)
 #define QUARK_DECAY_SCIENCE_PER_MOLE 0.1 // science points granted per mole of quark matter decayed
 
-/datum/gas_reaction/quark_matter_decay
+/datum/gas_reaction/standard/quark_matter_decay
 	name = "Quark Matter Decay"
 	id = "quark_matter_decay"
 	desc = "Rapid decay of unstable quark-gluon plasma, generating research data as it hadronizes."
@@ -26,17 +26,17 @@
 	/// Fractional research points accumulated across decay ticks so small amounts aren't lost to 0.1 rounding.
 	var/static/pending_science_points = 0
 
-/datum/gas_reaction/quark_matter_decay/init_factors()
+/datum/gas_reaction/standard/quark_matter_decay/init_factors()
 	factor = list(
 		/datum/gas/quark_matter = "Half of the remaining quark-gluon plasma decays every second (all of it below [QUARK_DECAY_MOLE_THRESHOLD] moles), generating [QUARK_DECAY_SCIENCE_PER_MOLE] research points per mole.",
 	)
 
-/datum/gas_reaction/quark_matter_decay/init_reqs()
+/datum/gas_reaction/standard/quark_matter_decay/init_reqs()
 	requirements = list(
 		/datum/gas/quark_matter = MINIMUM_MOLE_COUNT
 	)
 
-/datum/gas_reaction/quark_matter_decay/react(datum/gas_mixture/air, datum/holder)
+/datum/gas_reaction/standard/quark_matter_decay/react(datum/gas_mixture/air, datum/holder)
 	var/moles = air.moles[/datum/gas/quark_matter]
 	if(moles < MINIMUM_MOLE_COUNT)
 		last_decay_times -= air
@@ -75,7 +75,7 @@
 					points_to_grant = round(pending_science_points - 0.05, 0.1)
 				if(points_to_grant >= 0.1)
 					pending_science_points = max(0, pending_science_points - points_to_grant)
-					station_web.add_point_list(list(TECHWEB_POINT_TYPE_GENERIC = points_to_grant))
+					station_web.adjust_multiple_points(list(TECHWEB_POINT_TYPE_GENERIC = points_to_grant))
 
 	SET_REACTION_RESULTS(removed)
 	return REACTING | VOLATILE_REACTION

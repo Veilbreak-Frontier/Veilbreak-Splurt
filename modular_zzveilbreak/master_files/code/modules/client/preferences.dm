@@ -1,8 +1,16 @@
 /atom/movable/screen/map_view/char_preview/update_body()
 	..()
 
-	var/raw_height = preferences.read_preference(/datum/preference/choiced/height_scaling)
-	var/chosen_height = text2num(raw_height)
+	var/static/list/height_label_to_num = list(
+		"Shortest" = HUMAN_HEIGHT_SHORTEST,
+		"Short" = HUMAN_HEIGHT_SHORT,
+		"Average" = HUMAN_HEIGHT_MEDIUM,
+		"Tall" = HUMAN_HEIGHT_TALL,
+		"Taller" = HUMAN_HEIGHT_TALLER,
+		"Tallest" = HUMAN_HEIGHT_TALLEST,
+	)
+	var/raw_height = preferences.read_preference(/datum/preference/choiced/mob_height)
+	var/chosen_height = isnum(raw_height) ? raw_height : height_label_to_num[raw_height]
 
 	if(isnull(chosen_height))
 		chosen_height = HUMAN_HEIGHT_MEDIUM

@@ -42,7 +42,6 @@
 /datum/design/sizeray
 	name = "Size Ray"
 	desc = "An experimental bluespace emitter capable of stepping living targets between 0.25x and 6.0x scale."
-	id = "sizeray"
 	build_type = PROTOLATHE | AWAY_LATHE
 	materials = list(
 		/datum/material/iron = SHEET_MATERIAL_AMOUNT * 5,
@@ -58,8 +57,8 @@
 	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE | DEPARTMENT_BITFLAG_MEDICAL
 
 /datum/techweb_node/bluespace_basic/New()
-	design_ids += list(
-		"sizeray",
+	unlocked_designs += list(
+		/datum/design/sizeray,
 	)
 	return ..()
 

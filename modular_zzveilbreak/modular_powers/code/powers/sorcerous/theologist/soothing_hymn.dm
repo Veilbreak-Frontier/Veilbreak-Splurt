@@ -192,7 +192,7 @@
 			if(length(chord) <= 1 && (song.elapsed_delay * world.tick_lag) > 3 SECONDS)
 				continue
 
-		if((world.time - MUSICIAN_HEARCHECK_MINDELAY) > song.last_hearcheck)
+		if((world.time - SSinstruments.musician_hearcheck_mindelay) > song.last_hearcheck)
 			song.do_hearcheck()
 
 		for(var/mob/M as anything in song.hearing_mobs)

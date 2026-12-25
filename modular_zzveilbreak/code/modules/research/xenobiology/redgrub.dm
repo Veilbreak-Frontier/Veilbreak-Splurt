@@ -66,7 +66,7 @@
 	icon_dead = "grub_1_dead"
 	mob_biotypes = MOB_ORGANIC | MOB_BEAST
 	butcher_results = list(/obj/effect/decal/cleanable/insectguts = 1)
-	damage_coeff = list(BRUTE = 1, BURN = 2, TOX = -1, STAMINA = 0, OXY = 0)
+	physiology = list(BRUTE = 1, BURN = 2, TOX = -1, STAMINA = 0, OXY = 0)
 	turns_per_move = 5
 	maxHealth = 4
 	health = 4

@@ -2,17 +2,16 @@
 /// Research nodes related to harnessing the power of the void
 
 /datum/techweb_node/voids_blessing
-	id = "voids_blessing"
 	display_name = "Void's Blessing"
 	description = "Harness the power of the void to extract materials from nothingness."
 	research_costs = list(TECHWEB_POINT_TYPE_GENERIC = TECHWEB_TIER_4_POINTS)
-	prereq_ids = list(TECHWEB_NODE_MINING)
-	design_ids = list(
-		"void_miner",
-		"entropic_converter",
-		"void_infuser_board",
-		"portal_machine",
-		"portal_control",
+	prerequisite_nodes = list(/datum/techweb_node/mining)
+	unlocked_designs = list(
+		/datum/design/board/void_miner,
+		/datum/design/board/entropic_converter,
+		/datum/design/board/void_infuser,
+		/datum/design/board/portal_machine,
+		/datum/design/board/portal_control,
 	)
 
 /* Temporarily disabled: Void's Influence node uses WIP machines
@@ -31,18 +30,17 @@
 */
 /// Tier 5 (void) stock parts. Requires Bluespace Parts and completing Voidshard Analysis.
 /datum/techweb_node/parts_void
-	id = "parts_void"
 	display_name = "Void Parts"
 	description = "Components touched by the void—cold, precise, and hungry. Requires voidshard analysis and tier 4 parts research."
-	prereq_ids = list(TECHWEB_NODE_PARTS_BLUESPACE)
+	prerequisite_nodes = list(/datum/techweb_node/parts_bluespace)
 	required_experiments = list(/datum/experiment/scanning/voidshard_analysis)
-	design_ids = list(
-		"void_capacitor",
-		"void_scanning_module",
-		"void_servo",
-		"void_micro_laser",
-		"void_matter_bin",
-		"void_cell",
+	unlocked_designs = list(
+		/datum/design/void_capacitor,
+		/datum/design/void_scanning_module,
+		/datum/design/void_servo,
+		/datum/design/void_micro_laser,
+		/datum/design/void_matter_bin,
+		/datum/design/void_cell,
 	)
 	research_costs = list(TECHWEB_POINT_TYPE_GENERIC = TECHWEB_TIER_5_POINTS)
 	announce_channels = list(RADIO_CHANNEL_ENGINEERING, RADIO_CHANNEL_SCIENCE)

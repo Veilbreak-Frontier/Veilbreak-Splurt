@@ -534,8 +534,8 @@
 	var/mob/living/L
 	if(isliving(D))
 		L = D
-	else if(istype(D, /obj/item/mmi))
-		var/obj/item/mmi/I = D
+	else if(istype(D, /obj/item/brain_processor/organic))
+		var/obj/item/brain_processor/organic/I = D
 		L = I.brainmob
 	else if(istype(D, /obj/item/organ/brain))
 		var/obj/item/organ/brain/O = D

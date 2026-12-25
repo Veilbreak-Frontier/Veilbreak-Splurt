@@ -4504,6 +4504,16 @@
 /obj/structure/cable,
 /turf/open/floor/iron/dark,
 /area/station/security/checkpoint/escape)
+"aIY" = (
+/obj/structure/window/reinforced/spawner/directional/north,
+/obj/effect/turf_decal/siding/thinplating_new/dark/end{
+	dir = 1
+	},
+/obj/machinery/jukebox/online{
+	pixel_y = -5
+	},
+/turf/open/floor/iron/dark,
+/area/station/commons/lounge)
 "aIZ" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 4
@@ -20990,16 +21000,6 @@
 /obj/machinery/door/firedoor,
 /turf/open/floor/iron/dark,
 /area/station/command/corporate_suite)
-"dfH" = (
-/obj/effect/turf_decal/siding/thinplating_new/dark/end{
-	dir = 1
-	},
-/obj/structure/window/reinforced/spawner/directional/north,
-/obj/machinery/jukebox/online{
-	pixel_y = -5
-	},
-/turf/open/floor/iron/dark,
-/area/station/service/kitchen/diner)
 "dfK" = (
 /obj/structure/cable,
 /turf/open/floor/iron,
@@ -24864,6 +24864,16 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/iron/dark/small,
 /area/station/engineering/storage/tech)
+"dJk" = (
+/obj/effect/turf_decal/siding/thinplating_new/dark/end{
+	dir = 1
+	},
+/obj/structure/window/reinforced/spawner/directional/north,
+/obj/machinery/jukebox/online{
+	pixel_y = -5
+	},
+/turf/open/floor/iron/dark,
+/area/station/service/kitchen/diner)
 "dJs" = (
 /obj/effect/spawner/random/structure/girder,
 /turf/open/floor/plating,
@@ -30922,6 +30932,16 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /turf/open/floor/iron/dark,
 /area/station/engineering/supermatter/room/upper)
+"eCW" = (
+/obj/structure/table,
+/obj/item/brain_processor/organic,
+/obj/effect/turf_decal/trimline/purple/filled/line{
+	dir = 6
+	},
+/obj/machinery/camera/autoname/directional/east,
+/obj/machinery/firealarm/directional/south,
+/turf/open/floor/iron/dark,
+/area/station/engineering/circuit_workshop)
 "eDa" = (
 /turf/closed/wall/r_wall,
 /area/station/command/teleporter)
@@ -50048,6 +50068,30 @@
 /obj/effect/spawner/random/vending/snackvend,
 /turf/open/floor/glass/reinforced,
 /area/station/hallway/secondary/entry)
+"hsd" = (
+/obj/effect/turf_decal/siding/dark{
+	dir = 9
+	},
+/obj/effect/turf_decal/siding/dark/corner,
+/obj/effect/turf_decal/trimline/green/filled/line{
+	dir = 9
+	},
+/obj/effect/turf_decal/trimline/green/filled/line{
+	dir = 9
+	},
+/obj/structure/table/glass,
+/obj/item/brain_processor/organic{
+	pixel_y = 8;
+	pixel_x = 4
+	},
+/obj/item/brain_processor/organic{
+	pixel_y = 4;
+	pixel_x = 2
+	},
+/obj/item/brain_processor/organic,
+/obj/structure/window/reinforced/spawner/directional/north,
+/turf/open/floor/iron/dark/small,
+/area/station/science/robotics/augments)
 "hsf" = (
 /obj/effect/turf_decal/trimline/blue/corner{
 	dir = 8
@@ -53524,6 +53568,37 @@
 /obj/effect/turf_decal/trimline/yellow/corner,
 /turf/open/floor/iron/dark/small,
 /area/station/service/theater)
+"hSg" = (
+/obj/machinery/door/window/left/directional/west{
+	name = "Hydroponics Desk";
+	req_access = list("hydroponics")
+	},
+/obj/machinery/door/window/left/directional/east{
+	name = "Kitchen Desk";
+	req_access = list("kitchen")
+	},
+/obj/effect/turf_decal/siding/thinplating_new/dark{
+	dir = 4
+	},
+/obj/effect/turf_decal/siding/thinplating_new/dark{
+	dir = 8
+	},
+/obj/structure/table/reinforced,
+/obj/structure/desk_bell{
+	pixel_x = -5;
+	pixel_y = 10
+	},
+/obj/item/paper/paperslip{
+	pixel_x = 4;
+	pixel_y = 0
+	},
+/obj/item/pen{
+	pixel_x = 4;
+	pixel_y = 0
+	},
+/obj/item/producepad,
+/turf/open/floor/stone,
+/area/station/service/hydroponics)
 "hSs" = (
 /obj/effect/turf_decal/trimline/dark/corner{
 	dir = 1
@@ -63313,30 +63388,6 @@
 /obj/structure/chair/plastic,
 /turf/open/floor/engine/hull/reinforced,
 /area/space/nearstation)
-"jrC" = (
-/obj/effect/turf_decal/siding/dark{
-	dir = 9
-	},
-/obj/effect/turf_decal/siding/dark/corner,
-/obj/effect/turf_decal/trimline/green/filled/line{
-	dir = 9
-	},
-/obj/effect/turf_decal/trimline/green/filled/line{
-	dir = 9
-	},
-/obj/structure/table/glass,
-/obj/item/mmi{
-	pixel_y = 8;
-	pixel_x = 4
-	},
-/obj/item/mmi{
-	pixel_y = 4;
-	pixel_x = 2
-	},
-/obj/item/mmi,
-/obj/structure/window/reinforced/spawner/directional/north,
-/turf/open/floor/iron/dark/small,
-/area/station/science/robotics/augments)
 "jrE" = (
 /obj/effect/spawner/structure/window/reinforced/plasma,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/visible{
@@ -74786,16 +74837,6 @@
 	},
 /turf/open/floor/iron/dark,
 /area/station/hallway/secondary/exit/departure_lounge)
-"kYF" = (
-/obj/structure/table,
-/obj/item/mmi,
-/obj/effect/turf_decal/trimline/purple/filled/line{
-	dir = 6
-	},
-/obj/machinery/camera/autoname/directional/east,
-/obj/machinery/firealarm/directional/south,
-/turf/open/floor/iron/dark,
-/area/station/engineering/circuit_workshop)
 "kYH" = (
 /obj/structure/table/wood,
 /obj/item/toy/cards/deck/cas,
@@ -120993,11 +121034,6 @@
 /obj/structure/flora/rock,
 /turf/open/misc/grass,
 /area/station/hallway/secondary/command)
-"rQo" = (
-/obj/structure/table/reinforced/rglass,
-/obj/item/aquarium_kit,
-/turf/open/floor/iron/dark/herringbone,
-/area/station/hallway/secondary/service)
 "rQr" = (
 /obj/structure/railing/corner{
 	dir = 8
@@ -127814,16 +127850,6 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /turf/open/floor/grass,
 /area/station/security/prison/garden)
-"sSQ" = (
-/obj/structure/window/reinforced/spawner/directional/north,
-/obj/effect/turf_decal/siding/thinplating_new/dark/end{
-	dir = 1
-	},
-/obj/machinery/jukebox/online{
-	pixel_y = -5
-	},
-/turf/open/floor/iron/dark,
-/area/station/commons/lounge)
 "sSU" = (
 /obj/effect/turf_decal/trimline/brown/filled/corner,
 /obj/effect/turf_decal/siding/brown{
@@ -131126,14 +131152,6 @@
 	},
 /turf/open/floor/engine,
 /area/station/engineering/supermatter/room)
-"trN" = (
-/obj/effect/turf_decal/siding/wood{
-	dir = 1
-	},
-/obj/structure/cable,
-/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
-/turf/open/floor/wood/large,
-/area/station/command/heads_quarters/ce)
 "trR" = (
 /obj/effect/turf_decal/tile/dark_blue/opposingcorners{
 	dir = 1
@@ -134748,6 +134766,12 @@
 /obj/effect/turf_decal/siding/dark,
 /turf/open/floor/iron/dark/smooth_edge,
 /area/station/science/breakroom)
+"tQr" = (
+/obj/structure/table/reinforced/rglass,
+/obj/item/aquarium_kit,
+/obj/item/producepad,
+/turf/open/floor/iron/dark/herringbone,
+/area/station/hallway/secondary/service)
 "tQx" = (
 /obj/structure/cable,
 /obj/machinery/door/airlock/maintenance,
@@ -162609,36 +162633,6 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/iron,
 /area/station/hallway/primary/central)
-"ycn" = (
-/obj/machinery/door/window/left/directional/west{
-	name = "Hydroponics Desk";
-	req_access = list("hydroponics")
-	},
-/obj/machinery/door/window/left/directional/east{
-	name = "Kitchen Desk";
-	req_access = list("kitchen")
-	},
-/obj/effect/turf_decal/siding/thinplating_new/dark{
-	dir = 4
-	},
-/obj/effect/turf_decal/siding/thinplating_new/dark{
-	dir = 8
-	},
-/obj/structure/table/reinforced,
-/obj/structure/desk_bell{
-	pixel_x = -5;
-	pixel_y = 10
-	},
-/obj/item/paper/paperslip{
-	pixel_x = 4;
-	pixel_y = 0
-	},
-/obj/item/pen{
-	pixel_x = 4;
-	pixel_y = 0
-	},
-/turf/open/floor/stone,
-/area/station/service/hydroponics)
 "ycp" = (
 /obj/structure/chair/sofa/corp/left{
 	dir = 1
@@ -188646,7 +188640,7 @@ izz
 cbA
 hWf
 rOO
-kYF
+eCW
 lOv
 gym
 gym
@@ -198163,7 +198157,7 @@ jtJ
 diw
 wcq
 hfI
-trN
+njw
 qmE
 fBY
 wLC
@@ -243869,7 +243863,7 @@ viM
 vHB
 sDr
 tqa
-rQo
+tQr
 uGe
 uUP
 xDF
@@ -248483,7 +248477,7 @@ aet
 kiX
 kiX
 dyV
-ycn
+hSg
 igU
 kiX
 kiX
@@ -250036,7 +250030,7 @@ nXU
 dGY
 lII
 glX
-dfH
+dJk
 ePF
 xHM
 sTe
@@ -250052,7 +250046,7 @@ pZJ
 wBi
 wvG
 jQT
-sSQ
+aIY
 nHd
 pXY
 wqD
@@ -265184,7 +265178,7 @@ rqO
 pjY
 eCh
 afb
-jrC
+hsd
 itU
 wYr
 xGM

@@ -11,7 +11,6 @@
 /datum/design/ai_uplink_brain
 	name = "AI-Uplink Brain"
 	desc = "A specialized cybernetic neural interface allowing a mainframe AI to remotely pilot a fully synthetic humanoid shell."
-	id = "ai_uplink_brain"
 	build_type = PROTOLATHE | MECHFAB
 	construction_time = 10 SECONDS
 	materials = list(
@@ -36,7 +35,7 @@
 
 /datum/techweb_node/ai_laws/New()
 	. = ..()
-	design_ids |= "ai_uplink_brain"
+	unlocked_designs |= /datum/design/ai_uplink_brain
 	if(!discount_experiments)
 		discount_experiments = list()
 	discount_experiments[/datum/experiment/scanning/points/ai_uplink_brain] = TECHWEB_TIER_3_POINTS

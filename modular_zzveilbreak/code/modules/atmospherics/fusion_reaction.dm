@@ -18,7 +18,7 @@
 		return temperature >= FUSION_MINIMUM_TEMPERATURE
 	return temperature >= FUSION_UNCATALYZED_MIN_TEMPERATURE
 
-/datum/gas_reaction/fusion
+/datum/gas_reaction/standard/fusion
 	name = "Fusion"
 	id = "fusion"
 	desc = "High-temperature fusion of plasma and oxygen, catalyzed by healium. At extreme temperatures, matter deconfines into quark-gluon plasma."
@@ -26,7 +26,7 @@
 	priority_group = PRIORITY_POST_FORMATION
 	expands_hotspot = TRUE
 
-/datum/gas_reaction/fusion/init_factors()
+/datum/gas_reaction/standard/fusion/init_factors()
 	factor = list(
 		/datum/gas/plasma = "Fuel for the fusion reaction. As the temperature increases, the fuel burn rate increases.",
 		/datum/gas/oxygen = "Oxidizer consumed 1:1 with plasma during fusion.",
@@ -38,14 +38,14 @@
 		"Radiation" = "Emits radiation pulses and nuclear particles scaling with reaction level.",
 	)
 
-/datum/gas_reaction/fusion/init_reqs()
+/datum/gas_reaction/standard/fusion/init_reqs()
 	requirements = list(
 		/datum/gas/plasma = MINIMUM_MOLE_COUNT,
 		/datum/gas/oxygen = MINIMUM_MOLE_COUNT,
 		"MIN_TEMP" = FUSION_MINIMUM_TEMPERATURE
 	)
 
-/datum/gas_reaction/fusion/react(datum/gas_mixture/air, datum/holder)
+/datum/gas_reaction/standard/fusion/react(datum/gas_mixture/air, datum/holder)
 	. = NO_REACTION
 	var/temperature = air.temperature
 	if(!fusion_mixture_ready(air, temperature))
@@ -131,8 +131,8 @@
 	return .
 
 // Plasmafire only suppressed when fusion actually reacted this tick (avoids stalling in a dead zone if temp changed mid-tick).
-/datum/gas_reaction/plasmafire/react(datum/gas_mixture/air, datum/holder)
-	if(air.reaction_results[/datum/gas_reaction/fusion])
+/datum/gas_reaction/standard/plasmafire/react(datum/gas_mixture/air, datum/holder)
+	if(air.reaction_results[/datum/gas_reaction/standard/fusion])
 		return NO_REACTION
 	return ..()
 

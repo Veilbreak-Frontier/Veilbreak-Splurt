@@ -83,19 +83,16 @@
 /datum/design/crusader_crossbow/wood_red
 	name = "Royal Crossbow (Red-Trimmed Wood)"
 	desc = "A single-shot medical crossbow with a polished wooden stock and crimson accents."
-	id = "crusader_crossbow_wood_red"
 	build_path = /obj/item/gun/syringe/crossbow/wood/red
 
 /datum/design/crusader_crossbow/wood_blue
 	name = "Royal Crossbow (Blue-Trimmed Wood)"
 	desc = "A single-shot medical crossbow with a polished wooden stock and azure accents."
-	id = "crusader_crossbow_wood_blue"
 	build_path = /obj/item/gun/syringe/crossbow/wood/blue
 
 /datum/design/crusader_crossbow/matte_red
 	name = "Tactical Crossbow (Red-Trimmed Matte)"
 	desc = "A single-shot medical crossbow with a matte black finish and crimson accents."
-	id = "crusader_crossbow_matte_red"
 	build_path = /obj/item/gun/syringe/crossbow/matte/red
 
 /datum/loadout_item/inhand/cerulean_surgeon

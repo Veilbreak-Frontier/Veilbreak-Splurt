@@ -65,7 +65,7 @@
 
 	/// We need to calc the would-be damage mitigation to know how much we would actually be taking from hurting ourselves..
 	var/mob/living/carbon/human/human_holder = power_holder
-	var/total_block = final_armor_block + human_holder.physiology?.damage_resistance + human_holder.dna?.species?.damage_modifier
+	var/total_block = final_armor_block + human_holder.damage_resistance + human_holder.dna?.species?.damage_modifier
 	var/damage_amount = damage * ((100 - total_block) / 100)
 	damage_amount *= human_holder.get_incoming_damage_modifier(damage_amount, attack_type, affecting, limb_sharpness, get_dir(attacker, human_holder))
 

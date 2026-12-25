@@ -3168,21 +3168,6 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /turf/open/floor/mineral/plastitanium/red,
 /area/ruin/space/has_grav/bubbers/dauntless/sec/prison)
-"oq" = (
-/obj/effect/turf_decal/tile/bar/opposingcorners{
-	dir = 8
-	},
-/obj/structure/cable,
-/obj/effect/turf_decal/siding{
-	dir = 8;
-	icon_state = "siding_plain_end"
-	},
-/obj/machinery/jukebox/online{
-	req_access = list("syndicate");
-	anchored = 0
-	},
-/turf/open/floor/iron/cafeteria,
-/area/ruin/space/has_grav/bubbers/dauntless/service/diner)
 "or" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
 	dir = 4
@@ -3918,6 +3903,21 @@
 	},
 /turf/open/floor/plating,
 /area/ruin/space/has_grav/bubbers/dauntless_space/engineering/turbine)
+"rG" = (
+/obj/effect/turf_decal/tile/bar/opposingcorners{
+	dir = 8
+	},
+/obj/structure/cable,
+/obj/effect/turf_decal/siding{
+	dir = 8;
+	icon_state = "siding_plain_end"
+	},
+/obj/machinery/jukebox/online{
+	req_access = list("syndicate");
+	anchored = 0
+	},
+/turf/open/floor/iron/cafeteria,
+/area/ruin/space/has_grav/bubbers/dauntless/service/diner)
 "rI" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
@@ -6760,23 +6760,6 @@
 	},
 /turf/open/floor/iron/freezer,
 /area/ruin/space/has_grav/bubbers/dauntless_space/service/hydro)
-"Dn" = (
-/obj/effect/turf_decal/siding/dark{
-	dir = 4
-	},
-/obj/effect/turf_decal/siding/dark/corner{
-	dir = 1
-	},
-/obj/effect/turf_decal/trimline/purple/filled/line{
-	dir = 2
-	},
-/obj/structure/table/reinforced/plastitaniumglass,
-/obj/item/mmi/posibrain,
-/obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
-	dir = 8
-	},
-/turf/open/floor/iron/dark/side,
-/area/ruin/space/has_grav/bubbers/dauntless_space/sci/robotics)
 "Dq" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
@@ -10784,6 +10767,23 @@
 	},
 /turf/open/floor/mineral/plastitanium,
 /area/ruin/space/has_grav/bubbers/dauntless/sec/brig)
+"Us" = (
+/obj/effect/turf_decal/siding/dark{
+	dir = 4
+	},
+/obj/effect/turf_decal/siding/dark/corner{
+	dir = 1
+	},
+/obj/effect/turf_decal/trimline/purple/filled/line{
+	dir = 2
+	},
+/obj/structure/table/reinforced/plastitaniumglass,
+/obj/item/brain_processor/positronic,
+/obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/side,
+/area/ruin/space/has_grav/bubbers/dauntless_space/sci/robotics)
 "Ut" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
@@ -13697,7 +13697,7 @@ el
 HO
 xG
 BK
-oq
+rG
 HV
 Fy
 My
@@ -14821,7 +14821,7 @@ WD
 mC
 As
 cm
-Dn
+Us
 Yx
 Kl
 wo

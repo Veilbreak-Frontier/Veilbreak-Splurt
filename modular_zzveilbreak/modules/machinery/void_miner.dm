@@ -142,7 +142,6 @@
 /datum/design/board/void_miner
 	name = "Machine Design (Void Miner)"
 	desc = "Allows for the construction of circuit boards used to build a void miner."
-	id = "void_miner"
 	build_path = /obj/item/circuitboard/machine/void_miner
 	category = list(
 		RND_CATEGORY_MACHINE + RND_SUBCATEGORY_MACHINE_ENGINEERING

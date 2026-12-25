@@ -62,7 +62,7 @@ GLOBAL_DATUM_INIT(manifest, /datum/manifest, new)
 			misc_list[++misc_list.len] = list(
 				"name" = name,
 				"rank" = rank,
-				"trim" = trim,
+				"trim" = job?.tgui_icon,
 				)
 			continue
 		for(var/department_type in job.departments_list)
@@ -76,7 +76,7 @@ GLOBAL_DATUM_INIT(manifest, /datum/manifest, new)
 			var/list/entry = list(
 				"name" = name,
 				"rank" = rank,
-				"trim" = trim,
+				"trim" = job.tgui_icon,
 				)
 			var/list/department_list = manifest_out[department.department_name]
 			var/list/department_seen = seen_entries_by_department[department.department_name]

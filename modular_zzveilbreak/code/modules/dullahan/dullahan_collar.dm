@@ -70,7 +70,6 @@
 
 /datum/design/item/dullahan_collar
 	name = "Dullahan Coupling Collar"
-	id = "dullahan_collar"
 	build_type = PROTOLATHE | AUTOLATHE
 	materials = list(
 		/datum/material/iron = SHEET_MATERIAL_AMOUNT * 2,

@@ -3,7 +3,6 @@
 /datum/design/void_piercer
 	name = "Void Piercer"
 	desc = "A void-tuned self-recharging energy weapon that fires searing piercing pulses."
-	id = "void_piercer"
 	build_type = PROTOLATHE | AWAY_LATHE
 	materials = list(
 		/datum/material/iron = SHEET_MATERIAL_AMOUNT * 4,

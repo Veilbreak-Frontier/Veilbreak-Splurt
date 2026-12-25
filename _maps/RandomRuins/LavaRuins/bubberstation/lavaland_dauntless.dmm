@@ -288,21 +288,6 @@
 /obj/machinery/plantgenes,
 /turf/open/floor/iron/dark/smooth_large,
 /area/ruin/space/has_grav/bubbers/dauntless/service/hydro)
-"by" = (
-/obj/effect/turf_decal/tile/bar/opposingcorners{
-	dir = 8
-	},
-/obj/structure/cable,
-/obj/effect/turf_decal/siding{
-	dir = 8;
-	icon_state = "siding_plain_end"
-	},
-/obj/machinery/jukebox/online{
-	req_access = list("syndicate");
-	anchored = 0
-	},
-/turf/open/floor/iron/cafeteria,
-/area/ruin/space/has_grav/bubbers/dauntless/service/diner)
 "bA" = (
 /obj/structure/cable,
 /obj/machinery/light/cold/directional/north,
@@ -7336,6 +7321,23 @@
 	dir = 1
 	},
 /area/ruin/space/has_grav/bubbers/dauntless/sci/robotics)
+"EH" = (
+/obj/effect/turf_decal/siding/dark{
+	dir = 4
+	},
+/obj/effect/turf_decal/siding/dark/corner{
+	dir = 1
+	},
+/obj/effect/turf_decal/trimline/purple/filled/line{
+	dir = 2
+	},
+/obj/structure/table/reinforced/plastitaniumglass,
+/obj/item/brain_processor/positronic,
+/obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/side,
+/area/ruin/space/has_grav/bubbers/dauntless/sci/robotics)
 "EM" = (
 /obj/structure/disposalpipe/segment,
 /turf/open/floor/iron/dark/diagonal,
@@ -9227,6 +9229,21 @@
 /obj/effect/turf_decal/skyrat_decals/syndicate/top/middle,
 /turf/open/floor/mineral/plastitanium/red,
 /area/ruin/space/has_grav/bubbers/dauntless/command/bridge)
+"NT" = (
+/obj/effect/turf_decal/tile/bar/opposingcorners{
+	dir = 8
+	},
+/obj/structure/cable,
+/obj/effect/turf_decal/siding{
+	dir = 8;
+	icon_state = "siding_plain_end"
+	},
+/obj/machinery/jukebox/online{
+	req_access = list("syndicate");
+	anchored = 0
+	},
+/turf/open/floor/iron/cafeteria,
+/area/ruin/space/has_grav/bubbers/dauntless/service/diner)
 "NW" = (
 /obj/effect/turf_decal/trimline/dark_blue/line{
 	dir = 4
@@ -10574,23 +10591,6 @@
 /obj/structure/cable,
 /turf/open/floor/catwalk_floor/iron_dark,
 /area/ruin/space/has_grav/bubbers/dauntless/engineering)
-"Tt" = (
-/obj/effect/turf_decal/siding/dark{
-	dir = 4
-	},
-/obj/effect/turf_decal/siding/dark/corner{
-	dir = 1
-	},
-/obj/effect/turf_decal/trimline/purple/filled/line{
-	dir = 2
-	},
-/obj/structure/table/reinforced/plastitaniumglass,
-/obj/item/mmi/posibrain,
-/obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
-	dir = 8
-	},
-/turf/open/floor/iron/dark/side,
-/area/ruin/space/has_grav/bubbers/dauntless/sci/robotics)
 "Tu" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
@@ -13843,7 +13843,7 @@ ea
 EP
 yf
 vn
-by
+NT
 NF
 kI
 mC
@@ -15075,7 +15075,7 @@ KG
 pU
 uS
 dl
-Tt
+EH
 rV
 KC
 LP

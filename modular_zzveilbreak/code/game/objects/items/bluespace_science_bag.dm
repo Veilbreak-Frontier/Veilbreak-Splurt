@@ -14,7 +14,6 @@
 /datum/design/bluespace_science_bag
 	name = "Bluespace Science Bag"
 	desc = "Allows printing a bluespace science bag for xenobiology—expanded capacity for cores and crossbred extracts alike."
-	id = "bluespace_science_bag"
 	build_type = PROTOLATHE
 	materials = list(
 		/datum/material/plastic = SHEET_MATERIAL_AMOUNT,

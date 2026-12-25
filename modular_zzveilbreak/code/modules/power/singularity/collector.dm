@@ -100,7 +100,7 @@
 				D.adjust_money(bitcoins_mined)
 			var/datum/techweb/station_techweb = locate(/datum/techweb/science) in SSresearch.techwebs
 			if(station_techweb)
-				station_techweb.add_point_list(list(TECHWEB_POINT_TYPE_GENERIC = bitcoins_mined))
+				station_techweb.adjust_multiple_points(list(TECHWEB_POINT_TYPE_GENERIC = bitcoins_mined))
 			last_push = stored_energy
 			stored_energy = 0
 

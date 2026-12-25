@@ -28,7 +28,7 @@ SUBSYSTEM_DEF(veilbreak_atmos)
 /datum/gas/delirium
 	id = GAS_DELIRIUM
 	specific_heat = 3000
-	dangerous = TRUE
+	cargo_flags = GAS_DANGEROUS
 	name = "Delirium"
 	gas_overlay = "delirium"
 	moles_visible = 5

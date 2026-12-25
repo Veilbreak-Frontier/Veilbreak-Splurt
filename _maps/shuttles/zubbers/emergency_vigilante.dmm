@@ -379,6 +379,26 @@
 	},
 /turf/open/floor/wood/large,
 /area/shuttle/escape)
+"fj" = (
+/obj/effect/turf_decal/delivery,
+/obj/structure/closet/crate/secure/syndicate/self,
+/obj/item/mod/module/baton_holster{
+	pixel_x = -9;
+	pixel_y = -5
+	},
+/obj/item/mod/module/dna_lock{
+	pixel_y = -3;
+	pixel_x = -2
+	},
+/obj/item/mod/module/holster,
+/obj/item/mod/module/jetpack/advanced{
+	pixel_y = 2;
+	pixel_x = 6
+	},
+/obj/item/mod/module/storage/syndicate,
+/obj/item/brain_processor/positronic/sphere,
+/turf/open/floor/iron/dark/smooth_large,
+/area/shuttle/escape)
 "fk" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2{
 	dir = 4
@@ -1026,26 +1046,6 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/structure/cable,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/escape)
-"pe" = (
-/obj/effect/turf_decal/delivery,
-/obj/structure/closet/crate/secure/syndicate/self,
-/obj/item/mod/module/baton_holster{
-	pixel_x = -9;
-	pixel_y = -5
-	},
-/obj/item/mod/module/dna_lock{
-	pixel_y = -3;
-	pixel_x = -2
-	},
-/obj/item/mod/module/holster,
-/obj/item/mod/module/jetpack/advanced{
-	pixel_y = 2;
-	pixel_x = 6
-	},
-/obj/item/mod/module/storage/syndicate,
-/obj/item/mmi/posibrain/sphere,
-/turf/open/floor/iron/dark/smooth_large,
 /area/shuttle/escape)
 "ph" = (
 /obj/machinery/light/directional/east,
@@ -1873,6 +1873,12 @@
 /obj/machinery/light/directional/east,
 /obj/item/toy/balloon/syndicate,
 /obj/machinery/status_display/evac/directional/east,
+/turf/open/floor/carpet/black,
+/area/shuttle/escape)
+"AF" = (
+/obj/machinery/jukebox/online,
+/obj/structure/sign/flag/syndicate/directional/north,
+/obj/machinery/light/directional/north,
 /turf/open/floor/carpet/black,
 /area/shuttle/escape)
 "AL" = (
@@ -2979,12 +2985,6 @@
 	dir = 4
 	},
 /turf/open/floor/wood,
-/area/shuttle/escape)
-"Pm" = (
-/obj/machinery/jukebox/online,
-/obj/structure/sign/flag/syndicate/directional/north,
-/obj/machinery/light/directional/north,
-/turf/open/floor/carpet/black,
 /area/shuttle/escape)
 "PA" = (
 /obj/machinery/suit_storage_unit/syndicate,
@@ -4644,7 +4644,7 @@ kN
 Co
 LE
 vm
-pe
+fj
 XB
 ce
 jN
@@ -4805,7 +4805,7 @@ Hf
 oN
 oN
 vg
-Pm
+AF
 RD
 sN
 GQ

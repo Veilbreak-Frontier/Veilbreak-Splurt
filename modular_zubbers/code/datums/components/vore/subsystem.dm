@@ -3,6 +3,9 @@ PROCESSING_SUBSYSTEM_DEF(vore)
 	name = "Vore Belly Ticker"
 	wait = 2 SECONDS
 	ss_flags = SS_KEEP_TIMING
+	#ifdef VORE_TESTING_ALL_MOBS_ARE_VORE_MOBS
+	dependencies = list(/datum/controller/subsystem/atoms)
+	#endif
 
 /datum/controller/subsystem/processing/vore/Initialize()
 	RegisterSignal(SSdcs, COMSIG_GLOB_MOB_LOGGED_IN, PROC_REF(on_mob_login))

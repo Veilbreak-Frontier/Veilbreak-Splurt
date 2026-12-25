@@ -68,7 +68,6 @@
 /datum/design/riftwalker_goggles
 	name = "Rift Goggles"
 	desc = "A special set of goggles that let you see bluespace rifts. Does not let you enter rifts, but does let you use items (such as anomaly neutralizers) on it."
-	id = "riftwalker_goggles"
 	build_type = PROTOLATHE | AWAY_LATHE
 	materials = list(
 		/datum/material/iron = SMALL_MATERIAL_AMOUNT * 5,
@@ -83,8 +82,7 @@
 
 /// Temp node that I'll expand later with the science updoot, but gets it into the techweb for people to print.
 /datum/techweb_node/rift_research
-	id = "rift_research"
 	display_name = "Rift Research"
 	description = "Study of the large-scale advent of bluespace distortions known as 'rifts'."
-	starting_node = TRUE
-	design_ids = list("riftwalker_goggles")
+	node_flags = parent_type::node_flags | TECHWEB_NODE_STARTER
+	unlocked_designs = list(/datum/design/riftwalker_goggles)

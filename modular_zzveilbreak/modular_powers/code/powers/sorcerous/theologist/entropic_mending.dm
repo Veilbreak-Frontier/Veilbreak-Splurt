@@ -120,7 +120,7 @@ Entropic Mending removes wounds (sometimes) and speeds up the target's metabolis
 
 	// Makes our blood regenerate faster
 	if(!physiology_modified)
-		victim.physiology.blood_regen_mod *= blood_regen_rate
+		MODIFY_PHYSIOLOGY(victim, PHYS_COEFF_BLOOD_REGEN, blood_regen_rate)
 		physiology_modified = TRUE
 
 	return TRUE
@@ -147,7 +147,7 @@ Entropic Mending removes wounds (sometimes) and speeds up the target's metabolis
 /datum/status_effect/power/entropic_mending/on_remove()
 	// Removes the blood regen mult
 	if(physiology_modified)
-		victim.physiology.blood_regen_mod /= blood_regen_rate
+		MODIFY_PHYSIOLOGY(victim, PHYS_COEFF_BLOOD_REGEN, 1 / blood_regen_rate)
 		physiology_modified = FALSE
 	expire()
 

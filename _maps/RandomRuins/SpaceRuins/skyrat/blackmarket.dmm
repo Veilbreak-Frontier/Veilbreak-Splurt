@@ -684,6 +684,16 @@
 	},
 /turf/open/misc/asteroid,
 /area/ruin/space/has_grav/powered/skyrat/blackmarket)
+"Hs" = (
+/obj/effect/spawner/random/structure/closet_private,
+/obj/item/modular_computer/pda/crew,
+/obj/item/storage/box/nif_ghost_box/ghost_role,
+/obj/item/storage/box/rubbershot,
+/obj/effect/spawner/random/contraband/armory,
+/obj/effect/spawner/random/contraband/prison,
+/obj/item/gun/ballistic/shotgun/lethal,
+/turf/open/floor/iron/smooth_large,
+/area/ruin/space/has_grav/powered/skyrat/blackmarket)
 "Hy" = (
 /obj/structure/marker_beacon/teal,
 /turf/open/misc/asteroid/airless,
@@ -975,16 +985,6 @@
 /obj/effect/turf_decal/bot_white,
 /turf/open/floor/iron/dark/textured_large,
 /area/ruin/space/has_grav/powered/skyrat/blackmarket)
-"VF" = (
-/obj/effect/spawner/random/structure/closet_private,
-/obj/item/modular_computer/pda,
-/obj/item/storage/box/nif_ghost_box/ghost_role,
-/obj/item/storage/box/rubbershot,
-/obj/effect/spawner/random/contraband/armory,
-/obj/effect/spawner/random/contraband/prison,
-/obj/item/gun/ballistic/shotgun/lethal,
-/turf/open/floor/iron/smooth_large,
-/area/ruin/space/has_grav/powered/skyrat/blackmarket)
 "VG" = (
 /obj/structure/toilet/snappop{
 	dir = 4
@@ -1265,7 +1265,7 @@ xz
 AY
 fa
 Zh
-VF
+Hs
 mP
 ht
 Zh

@@ -960,6 +960,17 @@
 /obj/structure/alien/weeds,
 /turf/open/floor/iron/dark,
 /area/shuttle/abandoned)
+"kf" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/firealarm/directional/north,
+/obj/machinery/jukebox/online,
+/obj/effect/turf_decal/siding/wood,
+/obj/effect/decal/cleanable/dirt,
+/obj/structure/alien/weeds,
+/obj/machinery/airalarm/directional/east,
+/obj/effect/mapping_helpers/airalarm/all_access,
+/turf/open/floor/wood,
+/area/shuttle/abandoned/bar)
 "kg" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden{
@@ -1698,6 +1709,15 @@
 /obj/item/gun/ballistic/automatic/wt550,
 /turf/open/floor/iron/dark,
 /area/shuttle/abandoned)
+"pz" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/structure/cable,
+/obj/structure/closet/crate,
+/obj/item/grenade/chem_grenade/metalfoam,
+/obj/item/assembly/relic,
+/obj/item/t_scanner,
+/turf/open/floor/iron/dark,
+/area/shuttle/abandoned/cargo)
 "pA" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
@@ -2547,6 +2567,18 @@
 /obj/structure/bed/nest,
 /turf/open/floor/iron,
 /area/shuttle/abandoned/bridge)
+"xB" = (
+/obj/structure/table,
+/obj/item/construction/rcd{
+	pixel_y = 5
+	},
+/obj/item/rcd_upgrade/frames,
+/obj/item/rcd_upgrade/furnishing,
+/obj/item/rcd_upgrade/silo_link,
+/obj/item/rcd_upgrade/simple_circuits,
+/obj/item/brain_processor/organic,
+/turf/open/floor/circuit,
+/area/shuttle/abandoned/engine)
 "xS" = (
 /obj/structure/railing{
 	dir = 8
@@ -2654,17 +2686,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark,
 /area/shuttle/abandoned/bridge)
-"yT" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/firealarm/directional/north,
-/obj/machinery/jukebox/online,
-/obj/effect/turf_decal/siding/wood,
-/obj/effect/decal/cleanable/dirt,
-/obj/structure/alien/weeds,
-/obj/machinery/airalarm/directional/east,
-/obj/effect/mapping_helpers/airalarm/all_access,
-/turf/open/floor/wood,
-/area/shuttle/abandoned/bar)
 "yX" = (
 /obj/structure/window/reinforced/spawner/directional/north,
 /obj/item/kirbyplants/photosynthetic,
@@ -2796,18 +2817,6 @@
 /obj/structure/closet/crate/bin,
 /turf/open/floor/iron/dark,
 /area/shuttle/abandoned)
-"Af" = (
-/obj/structure/table,
-/obj/item/construction/rcd{
-	pixel_y = 5
-	},
-/obj/item/rcd_upgrade/frames,
-/obj/item/rcd_upgrade/furnishing,
-/obj/item/rcd_upgrade/silo_link,
-/obj/item/rcd_upgrade/simple_circuits,
-/obj/item/mmi,
-/turf/open/floor/circuit,
-/area/shuttle/abandoned/engine)
 "As" = (
 /obj/machinery/computer/shuttle/white_ship/bridge{
 	dir = 8
@@ -4257,15 +4266,6 @@
 	},
 /turf/closed/wall/mineral/titanium,
 /area/shuttle/abandoned/bar)
-"Pj" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/structure/cable,
-/obj/structure/closet/crate,
-/obj/item/grenade/chem_grenade/metalfoam,
-/obj/item/relic,
-/obj/item/t_scanner,
-/turf/open/floor/iron/dark,
-/area/shuttle/abandoned/cargo)
 "Pk" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/turf_decal/box/white/corners{
@@ -5664,7 +5664,7 @@ EU
 EU
 EU
 ii
-Af
+xB
 qw
 TF
 ei
@@ -5878,7 +5878,7 @@ QL
 mH
 qf
 ji
-Pj
+pz
 ev
 DW
 br
@@ -6562,7 +6562,7 @@ GH
 (50,1,1) = {"
 GH
 dV
-yT
+kf
 FI
 FI
 FI
