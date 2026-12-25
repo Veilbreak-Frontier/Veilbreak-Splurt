@@ -170,6 +170,7 @@ GLOBAL_LIST_INIT(tail_slot_ui_styles, list(
 
 /obj/item/storage/wallet/tailbag
 	extra_slot_flags = ITEM_SLOT_TAIL
+	slot_equipment_priority = list(ITEM_SLOT_TAIL, ITEM_SLOT_ID, ITEM_SLOT_BELT, ITEM_SLOT_LPOCKET, ITEM_SLOT_RPOCKET)
 
 /obj/item/clothing/head/ribbon
 	extra_slot_flags = ITEM_SLOT_TAIL
@@ -179,6 +180,7 @@ GLOBAL_LIST_INIT(tail_slot_ui_styles, list(
 	desc = "A neat fabric bow designed to tie comfortably around the base or tip of a tail."
 	slot_flags = NONE
 	extra_slot_flags = ITEM_SLOT_TAIL
+	slot_equipment_priority = list(ITEM_SLOT_TAIL, ITEM_SLOT_LPOCKET, ITEM_SLOT_RPOCKET)
 
 /datum/loadout_item/pocket_items/tail_bow
 	name = "Tail Bow"
