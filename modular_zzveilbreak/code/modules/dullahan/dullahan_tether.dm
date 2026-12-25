@@ -321,8 +321,6 @@
 /datum/component/dullahan_tether/proc/on_owner_login(datum/source)
 	SIGNAL_HANDLER
 	var/mob/living/carbon/human/human = parent
-	if(!HAS_TRAIT(human, "memento_mori_tunnel_vision"))
-		human.client?.view_size?.resetToDefault()
 	if(is_detached())
 		sync_perspective()
 
@@ -353,8 +351,6 @@
 	if(!is_detached())
 		human.cure_blind(TRAIT_GENERIC)
 		human.reset_perspective(human)
-		if(human.client?.view_size && !HAS_TRAIT(human, "memento_mori_tunnel_vision"))
-			human.client.view_size.resetToDefault()
 		human.update_sight()
 		human.update_damage_hud()
 		syncing_perspective = FALSE
@@ -365,8 +361,6 @@
 	else
 		human.cure_blind(TRAIT_GENERIC)
 		human.reset_perspective(detached_head)
-	if(human.client?.view_size && !HAS_TRAIT(human, "memento_mori_tunnel_vision"))
-		human.client.view_size.resetToDefault()
 	human.update_sight()
 	human.update_damage_hud()
 	syncing_perspective = FALSE
