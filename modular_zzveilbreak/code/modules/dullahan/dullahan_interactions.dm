@@ -27,12 +27,67 @@
 		return
 	open_detached_head_interaction_menu(usr)
 
+/proc/is_dullahan_ear_interaction(datum/interaction/I)
+	if(!istype(I))
+		return FALSE
+	if(istype(I, /datum/interaction/lewd/ears_rub) || istype(I, /datum/interaction/lewd/ears_lick))
+		return TRUE
+	if(istype(I, /datum/interaction/lewd/extreme/earfuck) || istype(I, /datum/interaction/lewd/extreme/earsocketfuck))
+		return TRUE
+	var/datum/interaction/lewd/L = I
+	if(istype(L) && L.custom_slot == ORGAN_SLOT_EARS)
+		return TRUE
+	return FALSE
+
+/proc/is_dullahan_eye_interaction(datum/interaction/I)
+	if(!istype(I))
+		return FALSE
+	if(istype(I, /datum/interaction/lewd/extreme/eyefuck) || istype(I, /datum/interaction/lewd/extreme/eyesocketfuck))
+		return TRUE
+	var/datum/interaction/lewd/L = I
+	if(istype(L) && L.custom_slot == ORGAN_SLOT_EYES)
+		return TRUE
+	return FALSE
+
+/proc/is_dullahan_head_interaction(datum/interaction/I, as_target = TRUE)
+	if(!istype(I))
+		return FALSE
+	if(as_target)
+		if(INTERACTION_REQUIRE_TARGET_MOUTH in I.interaction_requires)
+			return TRUE
+		if(is_dullahan_ear_interaction(I) || is_dullahan_eye_interaction(I))
+			return TRUE
+		if(istype(I, /datum/interaction/lewd/kiss))
+			return TRUE
+		var/lower_name = LOWER_TEXT(I.name)
+		if(findtext(lower_name, "headpat") || findtext(lower_name, "pat head") || findtext(lower_name, "cheek") || findtext(lower_name, "forehead"))
+			return TRUE
+	else
+		if(INTERACTION_REQUIRE_SELF_MOUTH in I.interaction_requires)
+			return TRUE
+	return FALSE
+
+/datum/component/interactable/open_interaction_menu(mob/living/target, mob/living/user)
+	var/datum/component/dullahan_tether/t_tether = ishuman(target) ? target.GetComponent(/datum/component/dullahan_tether) : null
+	var/datum/component/dullahan_tether/u_tether = ishuman(user) ? user.GetComponent(/datum/component/dullahan_tether) : null
+	// Direct body menu opens clear head-only mode unless explicitly routed from the detached head
+	if(t_tether && t_tether.interacting_via_head != "pending")
+		t_tether.interacting_via_head = FALSE
+	else if(t_tether)
+		t_tether.interacting_via_head = TRUE
+	if(u_tether && u_tether.interacting_via_head != "pending")
+		u_tether.interacting_via_head = FALSE
+	else if(u_tether)
+		u_tether.interacting_via_head = TRUE
+	return ..()
+
 /obj/item/bodypart/head/proc/open_detached_head_interaction_menu(mob/living/actor)
 	var/obj/item/dullahan_relay/tether/relay = locate() in src
 	var/mob/living/carbon/human/head_owner = relay?.owner
 	if(!istype(head_owner))
 		to_chat(actor, span_warning("This head isn't tethered to anyone."))
 		return FALSE
+	var/datum/component/dullahan_tether/owner_tether = head_owner.GetComponent(/datum/component/dullahan_tether)
 	if(actor == head_owner)
 		var/list/nearby_partners = list()
 		for(var/mob/living/carbon/human/candidate in view(1, src))
@@ -45,6 +100,8 @@
 		if(!istype(chosen))
 			return FALSE
 		var/datum/component/interactable/partner_menu = chosen.GetComponent(/datum/component/interactable)
+		if(owner_tether)
+			owner_tether.interacting_via_head = "pending"
 		partner_menu?.open_interaction_menu(chosen, head_owner)
 		return TRUE
 
@@ -52,6 +109,8 @@
 	if(!menu)
 		to_chat(actor, span_warning("[head_owner] cannot be interacted with right now."))
 		return FALSE
+	if(owner_tether)
+		owner_tether.interacting_via_head = "pending"
 	menu.open_interaction_menu(head_owner, actor)
 	return TRUE
 
@@ -89,6 +148,31 @@
 	if(!user_head_detached && !target_head_detached)
 		return ..()
 
+	// Enforce strict separation between detached head interactions and headless body interactions
+	if(user_head_detached)
+		var/user_head_act = is_dullahan_head_interaction(src, as_target = FALSE)
+		if(user_tether.interacting_via_head && !user_head_act)
+			return FALSE
+		if(!user_tether.interacting_via_head && user_head_act)
+			return FALSE
+
+	if(target_head_detached)
+		var/target_head_act = is_dullahan_head_interaction(src, as_target = TRUE)
+		if(target_tether.interacting_via_head && !target_head_act)
+			return FALSE
+		if(!target_tether.interacting_via_head && target_head_act)
+			return FALSE
+		if(target_head_act)
+			if(is_dullahan_ear_interaction(src) && !target.get_organ_slot(ORGAN_SLOT_EARS))
+				return FALSE
+			if(is_dullahan_eye_interaction(src) && !target.get_organ_slot(ORGAN_SLOT_EYES))
+				return FALSE
+			var/obj/item/bodypart/head/t_head = target_tether.detached_head
+			var/head_accessible = isturf(t_head.loc) || ismob(t_head.loc)
+			var/in_reach = head_accessible && (t_head.loc == user || user.Adjacent(t_head))
+			if(!in_reach)
+				return FALSE
+
 	var/list/original_requires = interaction_requires
 	var/list/filtered_requires = original_requires.Copy()
 
@@ -103,11 +187,6 @@
 
 	if(INTERACTION_REQUIRE_TARGET_MOUTH in filtered_requires)
 		if(target_head_detached)
-			var/obj/item/bodypart/head/t_head = target_tether.detached_head
-			var/head_accessible = isturf(t_head.loc) || ismob(t_head.loc)
-			var/in_reach = head_accessible && (t_head.loc == user || user.Adjacent(t_head))
-			if(!in_reach)
-				return FALSE
 			filtered_requires -= INTERACTION_REQUIRE_TARGET_MOUTH
 
 	interaction_requires = filtered_requires

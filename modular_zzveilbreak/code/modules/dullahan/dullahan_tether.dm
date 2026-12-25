@@ -29,6 +29,7 @@
 	var/in_relay_speech = FALSE
 	var/obj/item/neck_stash
 	var/list/stored_head_gear = list()
+	var/interacting_via_head = FALSE
 	var/datum/action/cooldown/dullahan_toggle_head/toggle_head_action
 	var/datum/action/cooldown/dullahan_tug_head/tug_head_action
 
@@ -368,6 +369,7 @@
 					return TRUE
 	var/datum/component/interactable/menu = human.GetComponent(/datum/component/interactable)
 	if(menu)
+		interacting_via_head = TRUE
 		menu.open_interaction_menu(human, target)
 		return TRUE
 	return FALSE
