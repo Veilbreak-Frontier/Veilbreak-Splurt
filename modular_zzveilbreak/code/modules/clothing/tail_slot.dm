@@ -3,7 +3,7 @@
 
 #define ITEM_SLOT_TAIL (ITEM_SLOT_EXTRA | (1<<5))
 #define TAIL_LAYER -35.6
-#define ui_tail "WEST+2:10,SOUTH+3:11"
+#define ui_tail "WEST+2:10,SOUTH:5"
 
 /datum/inventory_slot/human/tail
 	name = "tail"
@@ -96,10 +96,15 @@
 		overlays_standing[TAIL_LAYER] = tail_overlay
 		apply_overlay(TAIL_LAYER)
 
+/mob/living/carbon/human/on_preference_applied()
+	. = ..()
+	hud_used?.update_locked_slots()
+
 /mob/living/carbon/human/regenerate_icons()
 	. = ..()
 	if(!.)
 		update_worn_tail()
+	hud_used?.update_locked_slots()
 
 /mob/update_clothing(slot_flags)
 	. = ..()
