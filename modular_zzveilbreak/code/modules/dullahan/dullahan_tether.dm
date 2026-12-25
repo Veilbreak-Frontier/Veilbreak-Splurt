@@ -321,11 +321,12 @@
 		return NONE
 	var/mob/living/carbon/human/human = parent
 	if(interacting_with == human)
-		if(user == human && check_zone(user.zone_selected) != BODY_ZONE_HEAD)
-			var/datum/component/interactable/self_menu = human.GetComponent(/datum/component/interactable)
-			if(self_menu)
-				INVOKE_ASYNC(self_menu, TYPE_PROC_REF(/datum/component/interactable, open_interaction_menu), human, human)
-				return ITEM_INTERACT_SUCCESS
+		if(check_zone(user.zone_selected) == BODY_ZONE_HEAD)
+			return NONE
+		var/datum/component/interactable/owner_menu = human.GetComponent(/datum/component/interactable)
+		if(owner_menu)
+			INVOKE_ASYNC(owner_menu, TYPE_PROC_REF(/datum/component/interactable, open_interaction_menu), human, user)
+			return ITEM_INTERACT_SUCCESS
 		return NONE
 	if(interacting_with == user)
 		INVOKE_ASYNC(detached_head, TYPE_PROC_REF(/obj/item/bodypart/head, open_detached_head_interaction_menu), user)
@@ -336,6 +337,11 @@
 		if(partner_menu)
 			INVOKE_ASYNC(partner_menu, TYPE_PROC_REF(/datum/component/interactable, open_interaction_menu), partner, human)
 			return ITEM_INTERACT_SUCCESS
+	var/mob/living/carbon/human/third_party = interacting_with
+	var/datum/component/interactable/third_menu = third_party.GetComponent(/datum/component/interactable)
+	if(third_menu)
+		INVOKE_ASYNC(third_menu, TYPE_PROC_REF(/datum/component/interactable, open_interaction_menu), third_party, human)
+		return ITEM_INTERACT_SUCCESS
 	return NONE
 
 /datum/component/dullahan_tether/proc/on_owner_examine(datum/source, mob/user, list/examine_list)
@@ -525,8 +531,10 @@
 /datum/component/dullahan_tether/proc/on_owner_item_interaction(atom/source, mob/living/user, obj/item/tool, list/modifiers)
 	SIGNAL_HANDLER
 	if(tool == detached_head && is_detached())
-		INVOKE_ASYNC(src, PROC_REF(try_reattach_head), user)
-		return ITEM_INTERACT_SUCCESS
+		if(check_zone(user.zone_selected) == BODY_ZONE_HEAD)
+			INVOKE_ASYNC(src, PROC_REF(try_reattach_head), user)
+			return ITEM_INTERACT_SUCCESS
+		return NONE
 
 	if(!is_detached() || user.combat_mode || check_zone(user.zone_selected) != BODY_ZONE_HEAD)
 		return NONE
