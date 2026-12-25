@@ -34,8 +34,6 @@
 
 /datum/keybinding/mob/swap_hands_vertical/down(client/user, turf/target, mousepos_x, mousepos_y)
 	. = ..()
-	if(.)
-		return
 	var/mob/M = user.mob
 	M.cycle_hand(cycle_dir = 2)
 	return TRUE
@@ -50,8 +48,6 @@
 
 /datum/keybinding/mob/cycle_hands/down(client/user, turf/target, mousepos_x, mousepos_y)
 	. = ..()
-	if(.)
-		return
 	var/mob/M = user.mob
 	M.cycle_hand(cycle_dir = 1)
 	return TRUE
