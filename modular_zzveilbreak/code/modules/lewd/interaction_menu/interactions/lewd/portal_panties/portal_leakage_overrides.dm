@@ -52,7 +52,10 @@
 	var/obj/item/organ/genital/testicles/donor_testes = donor.get_organ_slot(ORGAN_SLOT_TESTICLES)
 	var/datum/reagent/donor_reagent = donor_testes?.reagents?.get_master_reagent()
 	foreign_cum_type = donor_reagent ? donor_reagent.type : (donor_testes?.internal_fluid_datum || /datum/reagent/consumable/cum)
-	if(donor_reagent?.color && donor_reagent.color != initial(donor_reagent.color))
+	var/custom_color = donor.get_custom_fluid_color()
+	if(custom_color)
+		foreign_cum_color = custom_color
+	else if(donor_reagent?.color && donor_reagent.color != initial(donor_reagent.color))
 		foreign_cum_color = donor_reagent.color
 	else
 		foreign_cum_color = null
@@ -125,6 +128,9 @@
 			reagents.trans_to(LeakR, drip_volume)
 			foreign_cum_volume = max(0, foreign_cum_volume - drip_volume)
 			T.add_liquid_from_reagents(LeakR, FALSE, 1)
+			if(T.liquids && foreign_cum_color)
+				T.liquids.custom_fluid_color = foreign_cum_color
+				T.liquids.set_reagent_color_for_liquid()
 			qdel(LeakR)
 	if(reagents.total_volume <= 10 || foreign_cum_volume <= 10)
 		STOP_PROCESSING(SSprocessing, src)

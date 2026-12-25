@@ -1,3 +1,20 @@
+/obj/effect/abstract/liquid_turf
+	var/custom_fluid_color = null
+
+/obj/effect/abstract/liquid_turf/set_reagent_color_for_liquid()
+	if(custom_fluid_color)
+		color = custom_fluid_color
+		return
+	return ..()
+
+/mob/living/carbon/human/proc/get_custom_fluid_color()
+	var/feat_color = dna?.features?["custom_fluid_color"]
+	if(feat_color)
+		return feat_color
+	if(client?.prefs?.read_preference(/datum/preference/toggle/custom_fluid_color))
+		return client.prefs.read_preference(/datum/preference/color/fluid_color)
+	return null
+
 // Bridges detached Dullahan heads (both on the ground and held in hand) into the Mob
 // Interaction menu, mouth requirement checks, and in-round consent toggle synchronization.
 
@@ -117,30 +134,36 @@
 	if(!veilbreak_allows_cum_dripping(came_in))
 		return
 
-	var/obj/item/organ/genital/testicles/donor_testes = cumming.get_organ_slot(ORGAN_SLOT_TESTICLES)
-	var/amount = donor_testes?.cumshot_size || 0
+	var/obj/item/organ/genital/donor_organ = cumming.get_organ_slot(ORGAN_SLOT_TESTICLES)
+	if(!donor_organ)
+		for(var/obj/item/organ/genital/candidate in cumming.organs)
+			if(candidate.internal_fluid_datum && candidate.slot != ORGAN_SLOT_BREASTS)
+				donor_organ = candidate
+				break
+	var/obj/item/organ/genital/testicles/donor_testes = donor_organ
+	var/amount = istype(donor_testes) ? (donor_testes.cumshot_size || 0) : (donor_organ?.reagents?.total_volume || 0)
 	var/is_messy = HAS_TRAIT(cumming, TRAIT_MESSY)
-	if(!is_messy && amount <= 100)
+	if(!is_messy && amount <= 10)
 		return
 
-	var/overflow = amount > 100 ? max(amount - 100, min(amount * 0.35, 35)) : min(max(amount * 0.35, 5), 35)
+	var/overflow = amount > 10 ? max(amount - 10, min(amount * 0.5, 35)) : 15
 	if(is_messy)
 		overflow = max(overflow, 15)
 	if(overflow <= 0)
 		return
 
-	var/datum/reagent/donor_reagent = donor_testes?.reagents?.get_master_reagent()
-	var/reagent_type = donor_reagent ? donor_reagent.type : (donor_testes?.internal_fluid_datum || /datum/reagent/consumable/cum)
-	var/reagent_color = (donor_reagent?.color && donor_reagent.color != initial(donor_reagent.color)) ? donor_reagent.color : null
+	var/reagent_type = donor_organ?.internal_fluid_datum || initial(donor_organ?.internal_fluid_datum)
+	var/reagent_color = cumming.get_custom_fluid_color() || ((donor_organ?.color && donor_organ.color != initial(donor_organ.color)) ? donor_organ.color : null)
 
 	came_in.add_cum_splatter_floor(head_turf, cum_reagent = reagent_type)
 	var/obj/effect/decal/cleanable/cum/stain = locate(/obj/effect/decal/cleanable/cum) in head_turf
 	if(stain && reagent_color)
 		stain.color = reagent_color
 
-	var/datum/reagents/overflow_reagents = new(overflow)
-	overflow_reagents.add_reagent(reagent_type, overflow)
-	head_turf.add_liquid_from_reagents(overflow_reagents, FALSE, 1)
-	qdel(overflow_reagents)
+	if(reagent_type)
+		head_turf.add_liquid(reagent_type, overflow)
+		if(head_turf.liquids && reagent_color)
+			head_turf.liquids.custom_fluid_color = reagent_color
+			head_turf.liquids.set_reagent_color_for_liquid()
 
 	tether.detached_head.visible_message(span_userlove("Excess fluid spills from [tether.detached_head]'s throat onto [head_turf]!"))

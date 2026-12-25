@@ -12145,4 +12145,5 @@
 #include "modular_zzveilbreak\code\modules\dullahan\dullahan_interactions.dm"
 #include "modular_zzveilbreak\code\modules\clothing\belts\medbandolier.dm"
 #include "modular_zzveilbreak\code\modules\clothing\tail_slot.dm"
+#include "modular_zzveilbreak\code\modules\client\preferences\custom_fluid_color.dm"
 // END_INCLUDE

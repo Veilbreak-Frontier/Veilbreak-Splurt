@@ -980,6 +980,25 @@
 		if(inv.slot_id == ITEM_SLOT_WRISTS || inv.slot_id == ITEM_SLOT_BRA)
 			inv.alpha = initial(inv.alpha)
 
+/datum/action/innate/regenerate_limbs/IsAvailable(feedback = FALSE)
+	var/mob/living/carbon/human/human_owner = owner
+	if(istype(human_owner))
+		var/datum/component/dullahan_tether/tether = human_owner.GetComponent(/datum/component/dullahan_tether)
+		if(tether?.is_detached())
+			if(feedback)
+				human_owner.balloon_alert(human_owner, "reattach your head first!")
+			return FALSE
+	return ..()
+
+/datum/action/innate/regenerate_limbs/Activate()
+	var/mob/living/carbon/human/human_owner = owner
+	if(istype(human_owner))
+		var/datum/component/dullahan_tether/tether = human_owner.GetComponent(/datum/component/dullahan_tether)
+		if(tether?.is_detached())
+			human_owner.balloon_alert(human_owner, "reattach your head first!")
+			return FALSE
+	return ..()
+
 #undef DULLAHAN_DETACH_TIME
 #undef DULLAHAN_STEAL_TIME
 #undef DULLAHAN_REATTACH_TIME
