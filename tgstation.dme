@@ -12139,4 +12139,8 @@
 #include "modular_zzveilbreak\code\datums\quirks\negative\selectable_allergies.dm"
 #include "modular_zzveilbreak\code\modules\mining\memento_mori_vision.dm"
 #include "modular_zzveilbreak\code\modules\loadout\loadout_presets_fix.dm"
+#include "modular_zzveilbreak\code\modules\dullahan\dullahan_quirk_and_surgery.dm"
+#include "modular_zzveilbreak\code\modules\dullahan\dullahan_tether.dm"
+#include "modular_zzveilbreak\code\modules\dullahan\dullahan_collar.dm"
+#include "modular_zzveilbreak\code\modules\dullahan\dullahan_interactions.dm"
 // END_INCLUDE

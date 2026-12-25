@@ -1,5 +1,5 @@
-// Fixes multi-preset loadout persistence, empty preset deletion during sanitize/save,
-// and stale list references when adding or replacing items in a named loadout preset.
+// Preserves empty named loadout presets across save/deserialize cycles and refreshes
+// the active preset list after duplicate-category item replacements.
 
 /datum/preference/loadout/normalize_loadout_presets(list/input, datum/preferences/preferences)
 	var/datum/preference/loadout/loadout_pref = GLOB.preference_entries[/datum/preference/loadout]
@@ -26,7 +26,6 @@
 			continue
 		if(!isnull(preset_items) && !islist(preset_items))
 			continue
-		// sanitize_loadout_list() returns null when empty; coerce back to list() so empty presets survive save/load.
 		var/list/sanitized_preset = islist(preset_items) ? loadout_pref.sanitize_loadout_list(preset_items, preferences?.parent?.mob, preferences?.parent) : null
 		output[key] = islist(sanitized_preset) ? sanitized_preset : list()
 
@@ -86,7 +85,6 @@
 		to_chat(preferences.parent, span_warning("You cannot select this item!"))
 		return
 
-	// Re-fetch active preset after handle_duplicate_entires() in case a conflicting item was deselected.
 	loadout = get_current_loadout()
 	LAZYSET(loadout, selected_item.item_path, list())
 	save_current_loadout(loadout)

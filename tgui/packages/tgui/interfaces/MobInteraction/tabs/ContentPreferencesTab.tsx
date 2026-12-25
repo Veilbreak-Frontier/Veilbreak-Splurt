@@ -23,6 +23,7 @@ type ContentPrefsInfo = {
   genitalia_removal_pref: boolean;
   new_genitalia_growth_pref: boolean;
   allow_bodywriting: boolean;
+  allow_head_detachment: boolean;
   // SPLURT additions
   butt_enlargement_pref: boolean;
   butt_shrinkage_pref: boolean;
@@ -70,6 +71,8 @@ export const ContentPreferencesTab = ({
     autoemote_pref,
     genitalia_removal_pref,
     new_genitalia_growth_pref,
+    allow_bodywriting,
+    allow_head_detachment,
     // SPLURT additions
     butt_enlargement_pref,
     butt_shrinkage_pref,
@@ -194,6 +197,18 @@ export const ContentPreferencesTab = ({
             'new_genitalia_growth_pref',
             new_genitalia_growth_pref,
             'Allow New Genitalia Growth',
+          )}
+          {renderToggle(
+            'allow_bodywriting',
+            allow_bodywriting,
+            'Allow Bodywriting',
+            'Allow others to apply or remove tattoos and body writing on you.',
+          )}
+          {renderToggle(
+            'allow_head_detachment',
+            allow_head_detachment,
+            'Allow Head Detachment',
+            'Allow others to detach or reattach your head and unlatch your coupling collar.',
           )}
 
           {/* SPLURT Additions */}
