@@ -29,9 +29,13 @@
 	var/in_relay_speech = FALSE
 	var/obj/item/neck_stash
 	var/list/stored_head_gear = list()
+	var/list/detached_head_overlays = list()
+	var/obj/item/tank/internals/stored_internal_tank
 	var/interacting_via_head = FALSE
+	var/viewing_body = FALSE
 	var/datum/action/cooldown/dullahan_toggle_head/toggle_head_action
 	var/datum/action/cooldown/dullahan_tug_head/tug_head_action
+	var/datum/action/cooldown/dullahan_switch_focus/switch_focus_action
 
 /datum/component/dullahan_tether/Initialize()
 	if(!ishuman(parent))
@@ -46,7 +50,7 @@
 	), REF(src))
 
 	RegisterSignal(human, COMSIG_MOB_SAY, PROC_REF(on_owner_say))
-	RegisterSignal(human, COMSIG_MOB_EMOTE, PROC_REF(on_owner_emote))
+	RegisterSignal(human, COMSIG_MOB_PRE_EMOTED, PROC_REF(on_owner_pre_emote))
 	RegisterSignal(human, COMSIG_MOB_SLIPPED, PROC_REF(on_owner_slipped))
 	RegisterSignal(human, COMSIG_MOVABLE_IMPACT, PROC_REF(on_owner_impact))
 	RegisterSignal(human, COMSIG_CLICK_ALT, PROC_REF(on_owner_alt_click))
@@ -64,6 +68,8 @@
 	toggle_head_action.Grant(human)
 	tug_head_action = new(src)
 	tug_head_action.Grant(human)
+	switch_focus_action = new(src)
+	switch_focus_action.Grant(human)
 
 /datum/component/dullahan_tether/UnregisterFromParent()
 	var/mob/living/carbon/human/human = parent
@@ -84,7 +90,7 @@
 		), REF(src))
 		UnregisterSignal(human, list(
 			COMSIG_MOB_SAY,
-			COMSIG_MOB_EMOTE,
+			COMSIG_MOB_PRE_EMOTED,
 			COMSIG_MOB_SLIPPED,
 			COMSIG_MOVABLE_IMPACT,
 			COMSIG_CLICK_ALT,
@@ -102,8 +108,10 @@
 		human.become_hearing_sensitive(TRAIT_GENERIC)
 		human.cure_blind(TRAIT_GENERIC)
 		human.reset_perspective(human)
+	human.cure_blind(REF(src))
 	QDEL_NULL(toggle_head_action)
 	QDEL_NULL(tug_head_action)
+	QDEL_NULL(switch_focus_action)
 
 /datum/component/dullahan_tether/proc/normalize_detachable_zone(raw_zone)
 	var/zone = check_zone(raw_zone)
@@ -179,9 +187,74 @@
 				qdel(gear)
 	stored_head_gear.Cut()
 
-/datum/component/dullahan_tether/proc/restore_stored_head_gear()
-	if(!length(stored_head_gear))
+/datum/component/dullahan_tether/proc/apply_detached_head_gear_effects()
+	var/mob/living/carbon/human/human = parent
+	if(QDELETED(human) || QDELETED(detached_head))
 		return
+	detached_head.cut_overlay(detached_head_overlays)
+	detached_head_overlays.Cut()
+	for(var/slot_key in stored_head_gear)
+		var/obj/item/gear = stored_head_gear[slot_key]
+		if(QDELETED(gear))
+			continue
+		var/slot_id = text2num(slot_key)
+		if(!HAS_TRAIT(gear, TRAIT_NO_WORN_ICON))
+			var/default_icon
+			switch(slot_id)
+				if(ITEM_SLOT_EYES)
+					default_icon = 'icons/mob/clothing/eyes.dmi'
+				if(ITEM_SLOT_EARS_LEFT, ITEM_SLOT_EARS_RIGHT)
+					default_icon = 'icons/mob/clothing/ears.dmi'
+				if(ITEM_SLOT_MASK)
+					default_icon = 'icons/mob/clothing/mask.dmi'
+				if(ITEM_SLOT_HEAD)
+					default_icon = 'icons/mob/clothing/head/default.dmi'
+			var/mutable_appearance/worn_ov = gear.build_worn_icon(default_layer = FLOAT_LAYER, default_icon_file = default_icon, bodyshape = human.bodyshape)
+			if(worn_ov)
+				worn_ov.pixel_y -= 11
+				detached_head_overlays += worn_ov
+		if(istype(gear, /obj/item/clothing/glasses))
+			var/obj/item/clothing/glasses/G = gear
+			if(length(G.clothing_traits))
+				human.add_traits(G.clothing_traits, REF(G))
+		if(istype(gear, /obj/item/radio/headset))
+			var/obj/item/radio/headset/H = gear
+			H.set_listening(H.should_be_listening)
+			RegisterSignal(H, COMSIG_MOVABLE_HEAR, PROC_REF(on_detached_headset_hear), override = TRUE)
+	if(length(detached_head_overlays))
+		detached_head.add_overlay(detached_head_overlays)
+	human.update_sight()
+
+/datum/component/dullahan_tether/proc/clear_detached_head_gear_effects()
+	var/mob/living/carbon/human/human = parent
+	if(!QDELETED(detached_head) && length(detached_head_overlays))
+		detached_head.cut_overlay(detached_head_overlays)
+	detached_head_overlays.Cut()
+	for(var/slot_key in stored_head_gear)
+		var/obj/item/gear = stored_head_gear[slot_key]
+		if(QDELETED(gear))
+			continue
+		if(istype(gear, /obj/item/clothing/glasses) && !QDELETED(human))
+			var/obj/item/clothing/glasses/G = gear
+			if(length(G.clothing_traits))
+				human.remove_traits(G.clothing_traits, REF(G))
+		if(istype(gear, /obj/item/radio/headset))
+			UnregisterSignal(gear, COMSIG_MOVABLE_HEAR)
+
+/datum/component/dullahan_tether/proc/on_detached_headset_hear(datum/source, list/hearing_args)
+	SIGNAL_HANDLER
+	var/mob/living/carbon/human/human = parent
+	if(QDELETED(human) || !human.client)
+		return
+	var/atom/movable/speaker = hearing_args[HEARING_SPEAKER]
+	var/raw_message = hearing_args[HEARING_RAW_MESSAGE]
+	var/datum/language/language = hearing_args[HEARING_LANGUAGE]
+	var/list/spans = hearing_args[HEARING_SPANS]
+	if(raw_message)
+		human.Hear(raw_message, speaker, language, raw_message, spans)
+
+/datum/component/dullahan_tether/proc/restore_stored_head_gear()
+	clear_detached_head_gear_effects()
 	var/mob/living/carbon/human/human = parent
 	var/turf/fallback_turf = human.drop_location()
 	for(var/slot_key in stored_head_gear)
@@ -194,6 +267,10 @@
 			if(fallback_turf)
 				gear.forceMove(fallback_turf)
 	stored_head_gear.Cut()
+	if(!QDELETED(stored_internal_tank) && human.wear_mask && (human.wear_mask.flags_cover & MASKINTERNALS) && stored_internal_tank.loc == human)
+		human.open_internals(stored_internal_tank)
+	stored_internal_tank = null
+	human.update_sight()
 
 /datum/component/dullahan_tether/proc/eject_targeted_limb(zone)
 	var/mob/living/carbon/human/human = parent
@@ -408,10 +485,29 @@
 		return
 	sync_perspective()
 
+/datum/component/dullahan_tether/proc/toggle_focus_mode()
+	var/mob/living/carbon/human/human = parent
+	if(QDELETED(human) || !is_detached())
+		return FALSE
+	viewing_body = !viewing_body
+	sync_perspective()
+	if(viewing_body)
+		human.balloon_alert(human, "focus: headless body (blind/mute)")
+	else
+		human.balloon_alert(human, "focus: detached head")
+	return TRUE
+
 /datum/component/dullahan_tether/proc/on_owner_update_sight(datum/source)
 	SIGNAL_HANDLER
 	var/mob/living/carbon/human/human = parent
 	if(!is_detached() || QDELETED(human) || human.stat == DEAD)
+		return
+	if(viewing_body)
+		human.set_sight(0)
+		human.set_invis_see(SEE_INVISIBLE_LIVING)
+		human.lighting_cutoff = 0
+		human.lighting_color_cutoffs = list(0, 0, 0)
+		human.overlay_fullscreen("blindness", /atom/movable/screen/fullscreen/blind)
 		return
 	human.sight &= ~BLIND
 	human.clear_fullscreen("blindness", FALSE)
@@ -421,8 +517,18 @@
 	if(QDELETED(human) || syncing_perspective)
 		return
 	syncing_perspective = TRUE
-	human.cure_blind(TRAIT_GENERIC)
-	human.reset_perspective(is_detached() ? detached_head : human)
+	if(!is_detached())
+		viewing_body = FALSE
+		human.cure_blind(REF(src))
+		human.cure_blind(TRAIT_GENERIC)
+		human.reset_perspective(human)
+	else if(viewing_body)
+		human.become_blind(REF(src))
+		human.reset_perspective(human)
+	else
+		human.cure_blind(REF(src))
+		human.cure_blind(TRAIT_GENERIC)
+		human.reset_perspective(detached_head)
 	human.update_sight()
 	human.update_damage_hud()
 	syncing_perspective = FALSE
@@ -437,18 +543,33 @@
 		qdel(neck_stash)
 	neck_stash = null
 
-/datum/component/dullahan_tether/proc/on_owner_emote(datum/source, datum/emote/emote, key, type_override, message, intentional, list/emote_args)
+/datum/component/dullahan_tether/proc/on_owner_pre_emote(datum/source, key, params, type_override, intentional, datum/emote/emote)
 	SIGNAL_HANDLER
 	if(!is_detached())
 		return
+	var/mob/living/carbon/human/human = parent
 	var/static/list/body_only_emotes = list(
 		"wave", "bow", "salute", "nod", "shake", "shrug", "clap", "snap", "point",
 		"sit", "stand", "dance", "spin", "jump", "flip", "hug", "highfive",
+		"twitch", "tremble", "shiver", "stretch", "collapse", "faint",
 	)
-	if(key in body_only_emotes)
+	var/static/list/head_only_emotes = list(
+		"smile", "grin", "frown", "scowl", "pout", "wink", "blink", "blush",
+		"gasp", "scream", "laugh", "giggle", "chuckle", "sigh", "yawn",
+		"cough", "sneeze", "cry", "whimper", "groan", "moan", "snore",
+		"burp", "hiccup", "snarl", "growl", "hiss", "purr", "lick", "kiss",
+	)
+	if(viewing_body)
+		if(key in head_only_emotes)
+			human.balloon_alert(human, "switch focus to head first!")
+			return COMPONENT_CANT_EMOTE
 		return
-	var/rendered = message ? message : "[key]s!"
+	if(key in body_only_emotes)
+		human.balloon_alert(human, "switch focus to body first!")
+		return COMPONENT_CANT_EMOTE
+	var/rendered = params ? params : "[key]s!"
 	detached_head.visible_message(span_info("<b>[detached_head]</b> [rendered]"))
+	return COMPONENT_CANT_EMOTE
 
 /datum/component/dullahan_tether/proc/on_head_attack_hand(atom/source, mob/living/user, list/modifiers)
 	SIGNAL_HANDLER
@@ -495,9 +616,17 @@
 	if(!raw_msg)
 		return
 
+	if(viewing_body)
+		human.balloon_alert(human, "headless body cannot speak!")
+		speech_args[SPEECH_MESSAGE] = ""
+		return
+
 	var/list/message_mods = speech_args[SPEECH_MODS]
 	if(message_mods?[MODE_HEADSET] || message_mods?[RADIO_EXTENSION] || speech_args[SPEECH_SAYMODE])
-		to_chat(human, span_warning("You can't press your headset button while your head is detached!"))
+		if(human.radio(raw_msg, message_mods, speech_args[SPEECH_SPANS], speech_args[SPEECH_LANGUAGE]))
+			speech_args[SPEECH_MESSAGE] = ""
+			return
+		to_chat(human, span_warning("You have no active radio headset on your head!"))
 		speech_args[SPEECH_MESSAGE] = ""
 		return
 
@@ -803,6 +932,7 @@
 		return FALSE
 
 	stored_head_gear.Cut()
+	stored_internal_tank = human.internal
 	for(var/slot_id in list(ITEM_SLOT_EYES, ITEM_SLOT_EARS_LEFT, ITEM_SLOT_EARS_RIGHT, ITEM_SLOT_MASK, ITEM_SLOT_HEAD))
 		var/obj/item/gear = human.get_item_by_slot(slot_id)
 		if(gear && human.temporarilyRemoveItemFromInventory(gear, force = TRUE))
@@ -845,6 +975,7 @@
 	var/datum/component/interactable/interact_comp = human.GetComponent(/datum/component/interactable)
 	if(interact_comp && !interact_comp.body_relay)
 		interact_comp.body_relay = detached_head
+	apply_detached_head_gear_effects()
 	ADD_TRAIT(human, TRAIT_NOBREATH, REF(src))
 	human.lose_hearing_sensitivity(TRAIT_GENERIC)
 	human.update_visible_name()
@@ -932,9 +1063,11 @@
 		head.forceMove(human.drop_location())
 		return FALSE
 
+	viewing_body = FALSE
 	restore_stored_head_gear()
 	human.hud_used?.update_locked_slots()
 	REMOVE_TRAIT(human, TRAIT_NOBREATH, REF(src))
+	human.cure_blind(REF(src))
 	human.become_hearing_sensitive(TRAIT_GENERIC)
 	human.cure_blind(TRAIT_GENERIC)
 	human.reset_perspective(human)
@@ -1000,6 +1133,54 @@
 			human_owner.balloon_alert(human_owner, "reattach your head first!")
 			return FALSE
 	return ..()
+
+/mob/living/carbon/human/update_sight()
+	. = ..()
+	if(!client)
+		return
+	var/datum/component/dullahan_tether/tether = GetComponent(/datum/component/dullahan_tether)
+	if(!tether?.is_detached())
+		return
+	if(tether.viewing_body)
+		set_sight(0)
+		set_invis_see(SEE_INVISIBLE_LIVING)
+		lighting_cutoff = 0
+		lighting_color_cutoffs = list(0, 0, 0)
+		return
+	var/obj/item/clothing/glasses/G = tether.stored_head_gear["[ITEM_SLOT_EYES]"]
+	if(!istype(G))
+		return
+	var/new_sight = sight | G.vision_flags
+	if(G.invis_override)
+		set_invis_see(G.invis_override)
+	else if(G.invis_view)
+		set_invis_see(min(see_invisible, G.invis_view))
+	if(!isnull(G.lighting_cutoff))
+		lighting_cutoff = max(lighting_cutoff, G.lighting_cutoff)
+	if(!isnull(G.color_cutoffs))
+		lighting_color_cutoffs = blend_cutoff_colors(lighting_color_cutoffs, G.color_cutoffs)
+	set_sight(new_sight)
+
+/mob/living/carbon/human/radio(message, list/message_mods = list(), list/spans, language)
+	. = ..()
+	if(.)
+		return
+	var/datum/component/dullahan_tether/tether = GetComponent(/datum/component/dullahan_tether)
+	if(!tether?.is_detached())
+		return FALSE
+	var/obj/item/radio/headset/left_ear = tether.stored_head_gear["[ITEM_SLOT_EARS_LEFT]"]
+	var/obj/item/radio/headset/right_ear = tether.stored_head_gear["[ITEM_SLOT_EARS_RIGHT]"]
+	if(message_mods[MODE_HEADSET])
+		if(istype(left_ear) && left_ear.talk_into(src, message, , spans, language, message_mods))
+			return ITALICS | REDUCE_RANGE
+		if(istype(right_ear) && right_ear.talk_into(src, message, , spans, language, message_mods))
+			return ITALICS | REDUCE_RANGE
+	else if(message_mods[RADIO_EXTENSION] == MODE_DEPARTMENT || GLOB.default_radio_channels[message_mods[RADIO_EXTENSION]])
+		if(istype(left_ear) && left_ear.talk_into(src, message, message_mods[RADIO_EXTENSION], spans, language, message_mods))
+			return ITALICS | REDUCE_RANGE
+		if(istype(right_ear) && right_ear.talk_into(src, message, message_mods[RADIO_EXTENSION], spans, language, message_mods))
+			return ITALICS | REDUCE_RANGE
+	return FALSE
 
 #undef DULLAHAN_DETACH_TIME
 #undef DULLAHAN_STEAL_TIME

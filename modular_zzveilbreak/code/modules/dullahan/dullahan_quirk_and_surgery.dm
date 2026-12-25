@@ -155,3 +155,22 @@
 		human_owner.balloon_alert(human_owner, "head is attached!")
 		return FALSE
 	return tether.tug_head_toward_body()
+
+/datum/action/cooldown/dullahan_switch_focus
+	name = "Switch Focus: Head / Body"
+	desc = "Toggle your awareness between your detached head (full sight, speech, head emotes) and your headless body (blind, mute, body emotes)."
+	button_icon = 'icons/mob/actions/actions_minor_antag.dmi'
+	button_icon_state = "mindswap"
+	cooldown_time = 0.5 SECONDS
+
+/datum/action/cooldown/dullahan_switch_focus/Activate(atom/target)
+	. = ..()
+	var/mob/living/carbon/human/human_owner = owner
+	if(!istype(human_owner))
+		return FALSE
+	var/datum/component/dullahan_tether/tether = human_owner.GetComponent(/datum/component/dullahan_tether)
+	if(!tether || !tether.is_detached())
+		human_owner.balloon_alert(human_owner, "head is attached!")
+		return FALSE
+	tether.toggle_focus_mode()
+	return TRUE
