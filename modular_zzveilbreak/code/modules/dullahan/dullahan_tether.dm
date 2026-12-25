@@ -153,7 +153,7 @@
 			COMSIG_ATOM_ITEM_INTERACTION,
 			COMSIG_ATOM_ATTACK_HAND,
 			COMSIG_ITEM_ATTACK_SELF,
-			COMSIG_ITEM_INTERACT_WITH_ATOM,
+			COMSIG_ITEM_INTERACTING_WITH_ATOM,
 			COMSIG_CLICK_ALT,
 			COMSIG_ATOM_EXAMINE,
 			COMSIG_ATOM_REQUESTING_CONTEXT_FROM_ITEM,
@@ -348,7 +348,6 @@
 
 /datum/component/dullahan_tether/proc/on_owner_login(datum/source)
 	SIGNAL_HANDLER
-	var/mob/living/carbon/human/human = parent
 	if(is_detached())
 		sync_perspective()
 
@@ -614,6 +613,7 @@
 	human.reset_perspective(human)
 	human.regenerate_limb(BODY_ZONE_HEAD)
 	human.dna?.species?.regenerate_organs(human, human.dna.species, replace_current = FALSE)
+	human.hud_used?.update_locked_slots()
 	human.apply_damage(40, BRUTE, BODY_ZONE_HEAD)
 	human.update_visible_name()
 	human.update_body(is_creating = TRUE)
@@ -792,7 +792,7 @@
 	RegisterSignal(detached_head, COMSIG_MOVABLE_IMPACT, PROC_REF(on_head_impact))
 	RegisterSignal(detached_head, COMSIG_ATOM_ATTACK_HAND, PROC_REF(on_head_attack_hand))
 	RegisterSignal(detached_head, COMSIG_ITEM_ATTACK_SELF, PROC_REF(on_head_attack_self))
-	RegisterSignal(detached_head, COMSIG_ITEM_INTERACT_WITH_ATOM, PROC_REF(on_head_interact_with_atom))
+	RegisterSignal(detached_head, COMSIG_ITEM_INTERACTING_WITH_ATOM, PROC_REF(on_head_interact_with_atom))
 
 	var/datum/component/interactable/interact_comp = human.GetComponent(/datum/component/interactable)
 	if(interact_comp && !interact_comp.body_relay)
@@ -885,6 +885,7 @@
 		return FALSE
 
 	restore_stored_head_gear()
+	human.hud_used?.update_locked_slots()
 	REMOVE_TRAIT(human, TRAIT_NOBREATH, REF(src))
 	human.become_hearing_sensitive(TRAIT_GENERIC)
 	human.cure_blind(TRAIT_GENERIC)
@@ -920,6 +921,18 @@
 		set_health(round(health - head_damage, DAMAGE_PRECISION))
 		update_stat()
 		update_stamina()
+
+/datum/hud/human/update_locked_slots()
+	. = ..()
+	var/mob/living/carbon/human/human_mob = mymob
+	if(!istype(human_mob) || !human_mob.GetComponent(/datum/component/dullahan_tether))
+		return
+	for(var/slot_key in screen_objects)
+		var/atom/movable/screen/inventory/inv = screen_objects[slot_key]
+		if(!istype(inv))
+			continue
+		if(inv.slot_id == ITEM_SLOT_WRISTS || inv.slot_id == ITEM_SLOT_BRA)
+			inv.alpha = initial(inv.alpha)
 
 #undef DULLAHAN_DETACH_TIME
 #undef DULLAHAN_STEAL_TIME
