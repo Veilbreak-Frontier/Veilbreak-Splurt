@@ -12143,4 +12143,5 @@
 #include "modular_zzveilbreak\code\modules\dullahan\dullahan_tether.dm"
 #include "modular_zzveilbreak\code\modules\dullahan\dullahan_collar.dm"
 #include "modular_zzveilbreak\code\modules\dullahan\dullahan_interactions.dm"
+#include "modular_zzveilbreak\code\modules\clothing\belts\medbandolier.dm"
 // END_INCLUDE
