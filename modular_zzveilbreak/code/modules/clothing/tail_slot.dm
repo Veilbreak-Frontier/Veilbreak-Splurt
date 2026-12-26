@@ -130,7 +130,7 @@ GLOBAL_LIST_INIT(tail_slot_ui_styles, list(
 	return
 
 /mob/living/carbon/human/update_worn_tail()
-	remove_overlay(TAIL_LAYER)
+	remove_overlay(TAIL_SLOT_LAYER)
 	var/atom/movable/screen/inventory/tail_inv = hud_used?.screen_objects?[HUD_KEY_ITEM_SLOT(ITEM_SLOT_TAIL)]
 	if(w_tail && istype(tail_inv))
 		w_tail.plane = tail_inv.plane
@@ -142,8 +142,8 @@ GLOBAL_LIST_INIT(tail_slot_ui_styles, list(
 	var/icon_file = w_tail.worn_icon || 'modular_zzveilbreak/icons/mob/clothing/tail_worn.dmi'
 	var/mutable_appearance/tail_overlay = w_tail.build_worn_icon(default_layer = TAIL_LAYER, default_icon_file = icon_file, bodyshape = bodyshape)
 	if(tail_overlay)
-		overlays_standing[TAIL_LAYER] = tail_overlay
-		apply_overlay(TAIL_LAYER)
+		overlays_standing[TAIL_SLOT_LAYER] = tail_overlay
+		apply_overlay(TAIL_SLOT_LAYER)
 
 /mob/living/carbon/human/on_preference_applied()
 	. = ..()

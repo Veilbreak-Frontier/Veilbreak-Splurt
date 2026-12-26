@@ -275,7 +275,7 @@
 
 /mob/living/carbon/human/Initialize(mapload)
 	. = ..()
-	RegisterSignal(src, COMSIG_ATOM_EXAMINE, PROC_REF(veilbreak_examine_chastity_portal))
+	RegisterSignal(src, COMSIG_ATOM_EXAMINE, PROC_REF(veilbreak_examine_chastity_portal), override = TRUE)
 
 /mob/living/carbon/human/proc/veilbreak_examine_chastity_portal(datum/source, mob/user, list/examine_list)
 	SIGNAL_HANDLER

@@ -3,10 +3,6 @@
 	group = "Costumes & Civilian Outfits"
 	abstract_type = /datum/loadout_item/uniform/veilbreak_costume
 
-/datum/loadout_item/uniform/veilbreak_costume/maid
-	name = "Maid Uniform"
-	item_path = /obj/item/clothing/under/costume/maid
-
 /datum/loadout_item/uniform/veilbreak_costume/geisha
 	name = "Geisha Suit"
 	item_path = /obj/item/clothing/under/costume/geisha
@@ -22,14 +18,6 @@
 /datum/loadout_item/uniform/veilbreak_costume/sacred_gi
 	name = "Sacred Gi"
 	item_path = /obj/item/clothing/under/costume/gi/goku
-
-/datum/loadout_item/uniform/veilbreak_costume/griffin
-	name = "Griffin Suit"
-	item_path = /obj/item/clothing/under/costume/griffin
-
-/datum/loadout_item/uniform/veilbreak_costume/kilt
-	name = "Highlander Kilt"
-	item_path = /obj/item/clothing/under/costume/kilt
 
 /datum/loadout_item/uniform/veilbreak_costume/skyrat_kilt
 	name = "Tartan Kilt"
@@ -163,18 +151,6 @@
 	group = "Capes, Mantles & Ponchos"
 	abstract_type = /datum/loadout_item/neck/veilbreak_magic
 
-/datum/loadout_item/neck/veilbreak_magic/wide_cape
-	name = "Wide Cape"
-	item_path = /obj/item/clothing/neck/wide_cape
-
-/datum/loadout_item/neck/veilbreak_magic/long_cape
-	name = "Long Cape"
-	item_path = /obj/item/clothing/neck/long_cape
-
-/datum/loadout_item/neck/veilbreak_magic/mantle
-	name = "Mantle"
-	item_path = /obj/item/clothing/neck/mantle
-
 /datum/loadout_item/neck/veilbreak_magic/doppler_mantle
 	name = "Resonant Mantle"
 	item_path = /obj/item/clothing/neck/doppler_mantle
@@ -182,10 +158,6 @@
 /datum/loadout_item/neck/veilbreak_magic/basic_poncho
 	name = "Poncho"
 	item_path = /obj/item/clothing/neck/basic_poncho
-
-/datum/loadout_item/neck/veilbreak_magic/ranger_poncho
-	name = "Ranger Poncho"
-	item_path = /obj/item/clothing/neck/ranger_poncho
 
 /datum/loadout_item/neck/veilbreak_magic/patterned_poncho
 	name = "Patterned Poncho"
@@ -295,10 +267,6 @@
 	group = "Civilian Glasses"
 	abstract_type = /datum/loadout_item/glasses/veilbreak_costume
 
-/datum/loadout_item/glasses/veilbreak_costume/jamjar
-	name = "Jamjar Glasses"
-	item_path = /obj/item/clothing/glasses/regular/jamjar
-
 /datum/loadout_item/glasses/veilbreak_costume/kim
 	name = "Binoclard Lenses"
 	item_path = /obj/item/clothing/glasses/kim
@@ -399,14 +367,6 @@
 	name = "Patriotic Suit"
 	item_path = /obj/item/clothing/under/misc/patriotsuit
 
-/datum/loadout_item/uniform/veilbreak_costume/turtleskirt_knit
-	name = "Cableknit Skirt"
-	item_path = /obj/item/clothing/under/dress/skirt/skyrat/turtleskirt_knit
-
-/datum/loadout_item/uniform/veilbreak_costume/vicvest
-	name = "Double-Breasted Vest & Shirt"
-	item_path = /obj/item/clothing/under/pants/skyrat/vicvest
-
 /datum/loadout_item/neck/veilbreak_magic/watcher_wreath
 	name = "Watcher Wreath"
 	item_path = /obj/item/clothing/neck/wreath
@@ -418,10 +378,6 @@
 /datum/loadout_item/neck/veilbreak_magic/magmawing_wreath
 	name = "Magmawing Wreath"
 	item_path = /obj/item/clothing/neck/wreath/magmawing
-
-/datum/loadout_item/neck/veilbreak_magic/tattered_cloak
-	name = "Tattered Cloak"
-	item_path = /obj/item/clothing/neck/warrior_cape/loadout
 
 /datum/loadout_item/accessory/veilbreak_costume
 	group = "Costumes & Trinkets"

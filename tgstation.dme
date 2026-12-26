@@ -11789,6 +11789,7 @@
 #include "modular_zzveilbreak\code\modules\interraction_overrides\veilbreak_overrides.dm"
 #include "modular_zzveilbreak\code\modules\ipod_online\_ipod_online_defines.dm"
 #include "modular_zzveilbreak\code\modules\ipod_online\ipod_item.dm"
+#include "modular_zzveilbreak\code\modules\ipod_online\admin_cloud_sound.dm"
 #include "modular_zzveilbreak\code\modules\ipod_online\ipod_subsystem.dm"
 #include "modular_zzveilbreak\code\modules\jobs\fair_single_slot.dm"
 #include "modular_zzveilbreak\code\modules\jobs\job_types\_job.dm"

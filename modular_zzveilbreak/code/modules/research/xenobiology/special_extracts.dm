@@ -197,7 +197,9 @@
 	target_turf.visible_message(span_danger("The slime extract begins to vibrate violently!"))
 	addtimer(CALLBACK(src, PROC_REF(slime_legion), holder), 5 SECONDS)
 	var/obj/item/slime_extract/extract = holder.my_atom
-	deltimer(extract.qdel_timer)
+	if(extract.qdel_timer)
+		deltimer(extract.qdel_timer)
+		extract.qdel_timer = null
 	..()
 	if(extract.extract_uses <= 0)
 		extract.qdel_timer = QDEL_IN(extract, 5.5 SECONDS)

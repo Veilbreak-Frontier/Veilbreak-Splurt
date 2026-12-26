@@ -210,6 +210,7 @@ GLOBAL_LIST_INIT(knitting_patterns, init_knitting_patterns())
 	desc = "A tightly wound ball of soft spun yarn. Use knitting needles on it to start a project, or use a crayon or spraycan on it to dye the yarn."
 	icon = 'modular_zzveilbreak/icons/obj/knitting.dmi'
 	icon_state = "yarn_ball"
+	post_init_icon_state = "yarn_ball"
 	w_class = WEIGHT_CLASS_TINY
 	greyscale_config = /datum/greyscale_config/yarn_ball
 	greyscale_colors = "#ECE6DA"
@@ -304,6 +305,7 @@ GLOBAL_LIST_INIT(knitting_patterns, init_knitting_patterns())
 	desc = "A woven drawstring pouch designed to hold balls of yarn, knitting needles, and works-in-progress."
 	icon = 'modular_zzveilbreak/icons/obj/knitting.dmi'
 	icon_state = "yarn_bag"
+	post_init_icon_state = "yarn_bag"
 	w_class = WEIGHT_CLASS_SMALL
 	greyscale_config = /datum/greyscale_config/yarn_bag
 	greyscale_colors = "#B83232#2E4A7D"
@@ -373,6 +375,7 @@ GLOBAL_LIST_INIT(knitting_patterns, init_knitting_patterns())
 /obj/item/storage/bag/yarn/starter
 	name = "knitting starter kit"
 	desc = "A woven yarn bag pre-stocked with wooden knitting needles and six colorful balls of yarn."
+	icon_state = "yarn_bag"
 
 /obj/item/storage/bag/yarn/starter/PopulateContents()
 	new /obj/item/knitting_needles(src)
@@ -447,6 +450,7 @@ GLOBAL_LIST_INIT(knitting_patterns, init_knitting_patterns())
 	desc = "A work-in-progress knitted swatch. Hold knitting needles in your other hand and use this in-hand, or click it with knitting needles, to stitch. Use wirecutters to unravel it back into yarn."
 	icon = 'modular_zzveilbreak/icons/obj/knitting.dmi'
 	icon_state = "knitting_work"
+	post_init_icon_state = "knitting_work"
 	w_class = WEIGHT_CLASS_SMALL
 	greyscale_config = /datum/greyscale_config/knitting_work
 	greyscale_colors = "#ECE6DA#ECE6DA"

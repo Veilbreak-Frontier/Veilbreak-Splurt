@@ -9,7 +9,7 @@
 
 /mob/living/Initialize(mapload)
 	. = ..()
-	RegisterSignal(src, COMSIG_MOB_LOGIN, PROC_REF(on_powers_login))
+	RegisterSignal(src, COMSIG_MOB_LOGIN, PROC_REF(on_powers_login), override = TRUE)
 
 /mob/living/proc/on_powers_login(datum/source)
 	SIGNAL_HANDLER

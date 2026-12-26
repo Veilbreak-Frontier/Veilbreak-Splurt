@@ -7,9 +7,6 @@
  *   `SSlighting.setup_static_lighting_if_needed()` creates destination turf lighting objects.
  */
 
-/datum/map_template/shuttle/arrival
-	mappath = "_maps/shuttle/arrival_frontier"
-
 /obj/machinery/light/LateInitialize()
 	. = ..()
 	var/area/local_area = get_room_area()

@@ -56,6 +56,9 @@
 	associated_typepath = /datum/quirk/dullahan
 	customization_options = list(/datum/preference/toggle/allow_head_detachment)
 
+/datum/surgery_operation/chest
+	abstract_type = /datum/surgery_operation/chest
+
 /datum/surgery_operation/chest/dullahan_tether
 	name = "cervical tether reconstruction"
 	rnd_name = "Cervical Tether Reconstruction (Dullahan)"
