@@ -223,7 +223,6 @@
 		if(istype(gear, /obj/item/radio/headset))
 			var/obj/item/radio/headset/H = gear
 			H.set_listening(H.should_be_listening)
-			RegisterSignal(H, COMSIG_MOVABLE_HEAR, PROC_REF(on_detached_headset_hear), override = TRUE)
 	if(length(detached_head_overlays))
 		detached_head.add_overlay(detached_head_overlays)
 	human.update_sight()
@@ -241,21 +240,6 @@
 			var/obj/item/clothing/glasses/G = gear
 			if(length(G.clothing_traits))
 				human.remove_traits(G.clothing_traits, REF(G))
-		if(istype(gear, /obj/item/radio/headset))
-			UnregisterSignal(gear, COMSIG_MOVABLE_HEAR)
-
-/datum/component/dullahan_tether/proc/on_detached_headset_hear(datum/source, list/hearing_args)
-	SIGNAL_HANDLER
-	var/mob/living/carbon/human/human = parent
-	if(QDELETED(human) || !human.client)
-		return
-	var/atom/movable/speaker = hearing_args[HEARING_SPEAKER]
-	var/raw_message = hearing_args[HEARING_RAW_MESSAGE]
-	var/datum/language/language = hearing_args[HEARING_LANGUAGE]
-	var/list/spans = hearing_args[HEARING_SPANS]
-	if(raw_message)
-		human.Hear(raw_message, speaker, language, raw_message, spans)
-
 /datum/component/dullahan_tether/proc/restore_stored_head_gear()
 	clear_detached_head_gear_effects()
 	var/mob/living/carbon/human/human = parent
@@ -641,6 +625,8 @@
 	if(!is_detached() || in_relay_speech)
 		return
 	var/mob/living/carbon/human/human = parent
+	if(isdullahan(human))
+		return
 	var/raw_msg = speech_args[SPEECH_MESSAGE]
 	if(!raw_msg)
 		return
