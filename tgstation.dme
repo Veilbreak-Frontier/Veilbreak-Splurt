@@ -11829,6 +11829,7 @@
 #include "modular_zzveilbreak\code\modules\microbricks\micro_bricks.dm"
 #include "modular_zzveilbreak\code\modules\mining\equipment\mining_tools.dm"
 #include "modular_zzveilbreak\code\modules\mining\equipment\order_mining.dm"
+#include "modular_zzveilbreak\code\modules\atmospherics\airlock_cycling_fix.dm"
 #include "modular_zzveilbreak\code\modules\mining\memento_mori_vision.dm"
 #include "modular_zzveilbreak\code\modules\mining\ore_silo_fixes.dm"
 #include "modular_zzveilbreak\code\modules\mining\saltmining_overrides.dm"
