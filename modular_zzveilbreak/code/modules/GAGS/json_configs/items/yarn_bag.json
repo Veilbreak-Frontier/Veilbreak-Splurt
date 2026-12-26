@@ -1,0 +1,21 @@
+{
+	"yarn_bag": [
+		{
+			"type": "icon_state",
+			"icon_state": "yarn_bag_yarn1",
+			"blend_mode": "overlay",
+			"color_ids": [1]
+		},
+		{
+			"type": "icon_state",
+			"icon_state": "yarn_bag_yarn2",
+			"blend_mode": "overlay",
+			"color_ids": [2]
+		},
+		{
+			"type": "icon_state",
+			"icon_state": "yarn_bag_base",
+			"blend_mode": "overlay"
+		}
+	]
+}

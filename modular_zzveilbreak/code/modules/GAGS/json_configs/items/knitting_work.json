@@ -1,0 +1,16 @@
+{
+	"knitting_work": [
+		{
+			"type": "icon_state",
+			"icon_state": "knitting_work_base",
+			"blend_mode": "overlay",
+			"color_ids": [1]
+		},
+		{
+			"type": "icon_state",
+			"icon_state": "knitting_work_stripe",
+			"blend_mode": "overlay",
+			"color_ids": [2]
+		}
+	]
+}
