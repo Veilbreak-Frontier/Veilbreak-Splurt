@@ -448,6 +448,9 @@
 /obj/item/raw_anomaly_core
 	can_pile = TRUE
 
+/obj/item/xenoarch
+	can_pile = TRUE
+
 // Spent Casings, Currency, Paperwork, Trash & Small Collectibles
 /obj/item/ammo_casing
 	can_pile = TRUE
@@ -512,6 +515,28 @@
 /obj/item/yarn_ball
 	can_pile = TRUE
 
+// Kitchen, Medical, Pest & Party Clutter
+/obj/item/plate
+	can_pile = TRUE
+
+/obj/item/swab
+	can_pile = TRUE
+
+/obj/item/petri_dish
+	can_pile = TRUE
+
+/obj/item/feather
+	can_pile = TRUE
+
+/obj/item/spider_egg
+	can_pile = TRUE
+
+/obj/item/latexballoon
+	can_pile = TRUE
+
+/obj/item/reagent_containers
+	can_pile = TRUE
+
 /proc/can_be_piled(obj/item/I)
 	if(!istype(I) || QDELETED(I) || !I.can_pile)
 		return FALSE
@@ -523,6 +548,9 @@
 		return FALSE
 	if(I.contents.len > 0 || I.atom_storage)
 		return FALSE
+	if(istype(I, /obj/item/reagent_containers) && !istype(I, /obj/item/food) && !istype(I, /obj/item/reagent_containers/applicator))
+		if(I.reagents && I.reagents.total_volume > 0)
+			return FALSE
 	if(istype(I, /obj/item/slime_extract))
 		var/obj/item/slime_extract/S = I
 		if(S.extract_uses != 1 || S.qdel_timer || (S.reagents && S.reagents.total_volume > 0))
