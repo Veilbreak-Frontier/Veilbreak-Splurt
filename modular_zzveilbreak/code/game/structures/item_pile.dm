@@ -406,58 +406,122 @@
 		return
 	return ..()
 
+// Default FALSE so engineering assemblies, construction frames, kits, electronics, tools, and equipment never pile.
 /obj/item
-	var/can_pile = TRUE
+	var/can_pile = FALSE
 
-/obj/item/solar_assembly
-	can_pile = FALSE
+// Botany, Forestry, Fishing & Food Commodities
+/obj/item/food
+	can_pile = TRUE
 
-/obj/item/wallframe
-	can_pile = FALSE
+/obj/item/grown
+	can_pile = TRUE
 
-/obj/item/circuitboard
-	can_pile = FALSE
+/obj/item/seeds
+	can_pile = TRUE
 
-/obj/item/stock_parts
-	can_pile = FALSE
+/obj/item/honey_frame
+	can_pile = TRUE
 
-/obj/item/electronics
-	can_pile = FALSE
+/obj/item/fish
+	can_pile = TRUE
 
-/obj/item/assembly
-	can_pile = FALSE
+// Mining, Xenobiology & Research Commodities
+/obj/item/boulder
+	can_pile = TRUE
+
+/obj/item/gibtonite
+	can_pile = TRUE
+
+/obj/item/slime_extract
+	can_pile = TRUE
+
+/obj/item/slime_cookie
+	can_pile = TRUE
+
+/obj/item/research_scrap
+	can_pile = TRUE
+
+/obj/item/research_notes
+	can_pile = TRUE
+
+/obj/item/raw_anomaly_core
+	can_pile = TRUE
+
+// Spent Casings, Currency, Paperwork, Trash & Small Collectibles
+/obj/item/ammo_casing
+	can_pile = TRUE
+
+/obj/item/coin
+	can_pile = TRUE
+
+/obj/item/holochip
+	can_pile = TRUE
+
+/obj/item/poker_chip
+	can_pile = TRUE
+
+/obj/item/rupee
+	can_pile = TRUE
+
+/obj/item/paper
+	can_pile = TRUE
+
+/obj/item/photo
+	can_pile = TRUE
+
+/obj/item/tcgcard
+	can_pile = TRUE
+
+/obj/item/coupon
+	can_pile = TRUE
+
+/obj/item/ticket_machine_ticket
+	can_pile = TRUE
+
+/obj/item/cigarette
+	can_pile = TRUE
+
+/obj/item/cigbutt
+	can_pile = TRUE
+
+/obj/item/match
+	can_pile = TRUE
+
+/obj/item/trash
+	can_pile = TRUE
+
+/obj/item/shard
+	can_pile = TRUE
+
+/obj/item/plate_shard
+	can_pile = TRUE
+
+/obj/item/shrapnel
+	can_pile = TRUE
+
+/obj/item/serviette
+	can_pile = TRUE
+
+/obj/item/serviette_used
+	can_pile = TRUE
+
+/obj/item/toy
+	can_pile = TRUE
+
+/obj/item/yarn_ball
+	can_pile = TRUE
 
 /proc/can_be_piled(obj/item/I)
 	if(!istype(I) || QDELETED(I) || !I.can_pile)
 		return FALSE
 	if(I.anchored || I.pulledby || (I.item_flags & ABSTRACT))
 		return FALSE
-	if(I.w_class >= WEIGHT_CLASS_BULKY)
+	if(I.w_class >= WEIGHT_CLASS_BULKY && !istype(I, /obj/item/grown/log) && !istype(I, /obj/item/boulder))
 		return FALSE
 	if(istype(I, /obj/item/stack))
 		return FALSE
 	if(I.contents.len > 0 || I.atom_storage)
-		return FALSE
-	if(is_type_in_list(I, list(
-		/obj/item/solar_assembly,
-		/obj/item/wallframe,
-		/obj/item/mounted,
-		/obj/item/electronics,
-		/obj/item/circuitboard,
-		/obj/item/stock_parts,
-		/obj/item/assembly,
-		/obj/item/tank,
-		/obj/item/clothing,
-		/obj/item/storage,
-		/obj/item/gun,
-		/obj/item/card,
-		/obj/item/modular_computer,
-		/obj/item/organ,
-		/obj/item/bodypart,
-		/obj/item/paicard,
-	)))
-		return FALSE
-	if(istype(I, /obj/item/reagent_containers) && !istype(I, /obj/item/food) && !istype(I, /obj/item/reagent_containers/applicator))
 		return FALSE
 	if(istype(I, /obj/item/slime_extract))
 		var/obj/item/slime_extract/S = I
@@ -466,10 +530,6 @@
 	if(istype(I, /obj/item/food/monkeycube))
 		var/obj/item/food/monkeycube/M = I
 		if(M.expanding)
-			return FALSE
-	if(istype(I, /obj/item/grenade))
-		var/obj/item/grenade/G = I
-		if(G.active)
 			return FALSE
 	if(istype(I, /obj/item/cigarette))
 		var/obj/item/cigarette/C = I
