@@ -406,14 +406,56 @@
 		return
 	return ..()
 
+/obj/item
+	var/can_pile = TRUE
+
+/obj/item/solar_assembly
+	can_pile = FALSE
+
+/obj/item/wallframe
+	can_pile = FALSE
+
+/obj/item/circuitboard
+	can_pile = FALSE
+
+/obj/item/stock_parts
+	can_pile = FALSE
+
+/obj/item/electronics
+	can_pile = FALSE
+
+/obj/item/assembly
+	can_pile = FALSE
+
 /proc/can_be_piled(obj/item/I)
-	if(!istype(I) || QDELETED(I))
+	if(!istype(I) || QDELETED(I) || !I.can_pile)
 		return FALSE
 	if(I.anchored || I.pulledby || (I.item_flags & ABSTRACT))
 		return FALSE
+	if(I.w_class >= WEIGHT_CLASS_BULKY)
+		return FALSE
 	if(istype(I, /obj/item/stack))
 		return FALSE
-	if(I.contents.len > 0)
+	if(I.contents.len > 0 || I.atom_storage)
+		return FALSE
+	if(is_type_in_list(I, list(
+		/obj/item/solar_assembly,
+		/obj/item/wallframe,
+		/obj/item/mounted,
+		/obj/item/electronics,
+		/obj/item/circuitboard,
+		/obj/item/stock_parts,
+		/obj/item/assembly,
+		/obj/item/tank,
+		/obj/item/clothing,
+		/obj/item/storage,
+		/obj/item/gun,
+		/obj/item/card,
+		/obj/item/modular_computer,
+		/obj/item/organ,
+		/obj/item/bodypart,
+		/obj/item/paicard,
+	)))
 		return FALSE
 	if(istype(I, /obj/item/reagent_containers) && !istype(I, /obj/item/food) && !istype(I, /obj/item/reagent_containers/applicator))
 		return FALSE
