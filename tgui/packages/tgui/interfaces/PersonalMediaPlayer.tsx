@@ -30,6 +30,9 @@ interface MediaPlayerData {
   api_healthy: boolean;
   uploader_ckey: string;
   is_admin?: boolean;
+  is_admin_console?: boolean;
+  auto_open_upload?: boolean;
+  announce_track?: boolean;
   playing: boolean;
   speaker_mode: boolean;
   volume: number;
@@ -67,6 +70,9 @@ export const PersonalMediaPlayer = () => {
     api_healthy = false,
     uploader_ckey = 'Unknown',
     is_admin = false,
+    is_admin_console = false,
+    auto_open_upload = false,
+    announce_track = true,
     playing = false,
     speaker_mode = true,
     volume = 50,
@@ -94,6 +100,12 @@ export const PersonalMediaPlayer = () => {
   const [editTitle, setEditTitle] = useState('');
   const [editArtist, setEditArtist] = useState('');
   const [editAlbum, setEditAlbum] = useState('');
+
+  useEffect(() => {
+    if (auto_open_upload && fileInputRef.current) {
+      fileInputRef.current.click();
+    }
+  }, [auto_open_upload]);
 
   useEffect(() => {
     if (!pending_metadata_track_id) return;
@@ -180,7 +192,7 @@ export const PersonalMediaPlayer = () => {
     setUploadError('');
     setUploadPercent(30);
     setLocalProgress(
-      `Uploading ${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB) via cloud proxy...`,
+      `Uploading ${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB) to audio library...`,
     );
 
     try {
@@ -225,7 +237,7 @@ export const PersonalMediaPlayer = () => {
       width={760}
       height={760}
       theme="ntos"
-      title="Fenotech Earpod Media Player"
+      title={is_admin_console ? "Admin Library Audio Broadcast" : "Fenotech Earpod Media Player"}
     >
       <Window.Content>
         <Flex direction="column" height="100%">
@@ -237,7 +249,7 @@ export const PersonalMediaPlayer = () => {
                   <Button
                     icon={api_healthy ? 'check-circle' : 'times-circle'}
                     color={api_healthy ? 'green' : 'red'}
-                    content={api_healthy ? 'Cloud Library Online' : 'Backend Offline'}
+                    content={api_healthy ? 'Audio Library Online' : 'Backend Offline'}
                     tooltip={`Backend service: ${api_url}`}
                   />
                   <Button
@@ -311,20 +323,31 @@ export const PersonalMediaPlayer = () => {
                   />
                 </Flex.Item>
                 <Flex.Item>
-                  <Button
-                    icon={speaker_mode ? 'volume-up' : 'headphones'}
-                    color={speaker_mode ? 'green' : 'blue'}
-                    tooltip={
-                      speaker_mode
-                        ? 'Mobile Speaker Mode: broadcasts spatially around you as you move'
-                        : 'Private Earpod Mode: plays only to you'
-                    }
-                    onClick={() =>
-                      act('set_speaker_mode', { speaker_mode: !speaker_mode })
-                    }
-                  >
-                    {speaker_mode ? 'Speaker (Mobile)' : 'Private Earpod'}
-                  </Button>
+                  {is_admin_console ? (
+                    <Button
+                      icon={announce_track ? 'bullhorn' : 'eye-slash'}
+                      color={announce_track ? 'green' : 'default'}
+                      tooltip="Announce track title and artist in chat to all players when playing"
+                      onClick={() => act('toggle_announce')}
+                    >
+                      {announce_track ? 'Announce: ON' : 'Announce: OFF'}
+                    </Button>
+                  ) : (
+                    <Button
+                      icon={speaker_mode ? 'volume-up' : 'headphones'}
+                      color={speaker_mode ? 'green' : 'blue'}
+                      tooltip={
+                        speaker_mode
+                          ? 'Mobile Speaker Mode: broadcasts spatially around you as you move'
+                          : 'Private Earpod Mode: plays only to you'
+                      }
+                      onClick={() =>
+                        act('set_speaker_mode', { speaker_mode: !speaker_mode })
+                      }
+                    >
+                      {speaker_mode ? 'Speaker (Mobile)' : 'Private Earpod'}
+                    </Button>
+                  )}
                 </Flex.Item>
                 <Flex.Item>
                   <Button

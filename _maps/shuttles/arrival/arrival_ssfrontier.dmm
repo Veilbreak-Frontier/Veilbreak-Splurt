@@ -38,7 +38,7 @@
 	name = "Arrivals Shuttle Airlock"
 	},
 /obj/docking_port/mobile/arrivals{
-	id = "arrivals";
+	shuttle_id = "arrivals_shuttle";
 	destination = "arrivals_stationary";
 	name = "Arrivals Shuttle";
 	dir = 8;

@@ -935,10 +935,14 @@ GLOBAL_ALIST_INIT(human_heights_to_offsets, alist(
 	#define BODY_BEHIND_LAYER 35.2
 	/// Mutations layer - Tk headglows, cold resistance glow, etc. Very bottom of the mob
 	#define MUTATIONS_LAYER 35.9
+//VEILBREAK EDIT START - Standing overlay index for Veilbreak tail slot
+#define TAIL_SLOT_LAYER 36
+//VEILBREAK EDIT END
 /// Total number of standing overlays.
 /// KEEP THIS UP-TO-DATE OR SHIT WILL BREAK.
 /// (You ONLY need to update this if you add a standing overlay, adding an integer.)
-#define TOTAL_LAYERS 35
+//VEILBREAK EDIT - Bumped TOTAL_LAYERS from 35 to 36 for TAIL_SLOT_LAYER
+#define TOTAL_LAYERS 36
 
 // Legacy mutant bodypart layering defines for icon states
 // Don't change these without updating all relevant icon states

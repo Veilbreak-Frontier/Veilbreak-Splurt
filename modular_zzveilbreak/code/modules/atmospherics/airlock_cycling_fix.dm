@@ -127,7 +127,9 @@
 
 	if(on)
 		set_on(FALSE)
-		deltimer(emergency_stop_timer)
+		if(emergency_stop_timer)
+			deltimer(emergency_stop_timer)
+			emergency_stop_timer = null
 
 	if(!powered())
 		return

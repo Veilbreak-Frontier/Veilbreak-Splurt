@@ -3,14 +3,6 @@
 	group = "Magic & Caster"
 	abstract_type = /datum/loadout_item/suit/veilbreak_magic
 
-/datum/loadout_item/suit/veilbreak_magic/wizrobe_fake
-	name = "Replica Wizard Robe"
-	item_path = /obj/item/clothing/suit/wizrobe/fake
-
-/datum/loadout_item/suit/veilbreak_magic/marisa_fake
-	name = "Replica Witch Robe"
-	item_path = /obj/item/clothing/suit/wizrobe/marisa/fake
-
 /datum/loadout_item/suit/veilbreak_magic/tape_fake
 	name = "Taped Wizard Robe"
 	item_path = /obj/item/clothing/suit/wizrobe/tape/fake
@@ -43,33 +35,13 @@
 	name = "Shrine Maiden's Outfit"
 	item_path = /obj/item/clothing/suit/costume/shrine_maiden
 
-/datum/loadout_item/suit/veilbreak_magic/dracula
-	name = "Vampire Coat"
-	item_path = /obj/item/clothing/suit/costume/dracula
-
 /datum/loadout_item/suit/veilbreak_magic/drfreeze
 	name = "Doctor Freeze's Labcoat"
 	item_path = /obj/item/clothing/suit/costume/drfreeze_coat
 
-/datum/loadout_item/suit/veilbreak_magic/owlwings
-	name = "Owl Wings"
-	item_path = /obj/item/clothing/suit/toggle/owlwings
-
-/datum/loadout_item/suit/veilbreak_magic/griffinwings
-	name = "Griffin Wings"
-	item_path = /obj/item/clothing/suit/toggle/owlwings/griffinwings
-
-/datum/loadout_item/suit/veilbreak_magic/carp_costume
-	name = "Carp Suit"
-	item_path = /obj/item/clothing/suit/hooded/carp_costume
-
 /datum/loadout_item/suit/veilbreak_magic/judgerobe
 	name = "Judge's Robe"
 	item_path = /obj/item/clothing/suit/costume/judgerobe
-
-/datum/loadout_item/suit/veilbreak_magic/whitedress
-	name = "White Gown"
-	item_path = /obj/item/clothing/suit/costume/whitedress
 
 /datum/loadout_item/suit/veilbreak_costume
 	group = "Costumes & Civilian Outerwear"
@@ -119,34 +91,6 @@
 	name = "Anti-Skub Shirt"
 	item_path = /obj/item/clothing/suit/costume/wellworn_shirt/skub/anti
 
-/datum/loadout_item/suit/veilbreak_costume/cardborg
-	name = "Cardborg Costume"
-	item_path = /obj/item/clothing/suit/costume/cardborg
-
-/datum/loadout_item/suit/veilbreak_costume/deckers
-	name = "Deckers Jacket"
-	item_path = /obj/item/clothing/suit/costume/deckers
-
-/datum/loadout_item/suit/veilbreak_costume/hawaiian
-	name = "Hawaiian Shirt"
-	item_path = /obj/item/clothing/suit/costume/hawaiian
-
-/datum/loadout_item/suit/veilbreak_costume/poncho
-	name = "Poncho"
-	item_path = /obj/item/clothing/suit/costume/poncho
-
-/datum/loadout_item/suit/veilbreak_costume/red_poncho
-	name = "Red Poncho"
-	item_path = /obj/item/clothing/suit/costume/poncho/red
-
-/datum/loadout_item/suit/veilbreak_costume/green_poncho
-	name = "Green Poncho"
-	item_path = /obj/item/clothing/suit/costume/poncho/green
-
-/datum/loadout_item/suit/veilbreak_costume/snowman
-	name = "Snowman Outfit"
-	item_path = /obj/item/clothing/suit/costume/snowman
-
 /datum/loadout_item/suit/veilbreak_costume/blazer
 	name = "Blazer Jacket"
 	item_path = /obj/item/clothing/suit/jacket/blazer
@@ -178,10 +122,6 @@
 /datum/loadout_item/suit/veilbreak_costume/tailcoat_usa
 	name = "Stars Tailcoat"
 	item_path = /obj/item/clothing/suit/jacket/tailcoat/usa
-
-/datum/loadout_item/suit/veilbreak_costume/ronin_jacket
-	name = "Ronin Jacket"
-	item_path = /obj/item/clothing/suit/jacket/trucker/ronin
 
 /datum/loadout_item/suit/veilbreak_costume/spooky_ghost
 	name = "Spooky Ghost Sheet"

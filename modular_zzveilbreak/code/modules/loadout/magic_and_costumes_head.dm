@@ -7,14 +7,6 @@
 	name = "Chanterelle Cap"
 	item_path = /obj/item/clothing/head/wizard/chanterelle
 
-/datum/loadout_item/head/veilbreak_magic/wizard_fake
-	name = "Replica Wizard Hat"
-	item_path = /obj/item/clothing/head/wizard/fake
-
-/datum/loadout_item/head/veilbreak_magic/marisa_fake
-	name = "Replica Witch Hat"
-	item_path = /obj/item/clothing/head/wizard/marisa/fake
-
 /datum/loadout_item/head/veilbreak_magic/tape_fake
 	name = "Taped Wizard Hat"
 	item_path = /obj/item/clothing/head/wizard/tape/fake
@@ -43,10 +35,6 @@
 	group = "Costumes & Civilian Hats"
 	abstract_type = /datum/loadout_item/head/veilbreak_costume
 
-/datum/loadout_item/head/veilbreak_costume/jester
-	name = "Jester Hat"
-	item_path = /obj/item/clothing/head/costume/jester
-
 /datum/loadout_item/head/veilbreak_costume/shrine_wig
 	name = "Shrine Maiden's Wig"
 	item_path = /obj/item/clothing/head/costume/shrine_wig
@@ -62,10 +50,6 @@
 /datum/loadout_item/head/veilbreak_costume/drfreezehat
 	name = "Doctor Freeze's Wig"
 	item_path = /obj/item/clothing/head/costume/drfreezehat
-
-/datum/loadout_item/head/veilbreak_costume/griffin
-	name = "Griffin Head"
-	item_path = /obj/item/clothing/head/costume/griffin
 
 /datum/loadout_item/head/veilbreak_costume/lobsterhat
 	name = "Foam Lobster Head"
@@ -218,10 +202,6 @@
 /datum/loadout_item/head/veilbreak_costume/beanie_yellow
 	name = "Yellow Beanie"
 	item_path = /obj/item/clothing/head/beanie/yellow
-
-/datum/loadout_item/head/veilbreak_costume/fedora_brown
-	name = "Brown Fedora"
-	item_path = /obj/item/clothing/head/fedora/brown
 
 /datum/loadout_item/head/veilbreak_costume/rimless_cap
 	name = "Rimless Baseball Cap"
