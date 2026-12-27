@@ -229,27 +229,26 @@ GLOBAL_DATUM_INIT(admin_cloud_player, /datum/admin_cloud_media_player, new)
 
 	SSipod.record_play_async(track_id)
 
-	var/sound/admin_sound = new()
-	admin_sound.file = sound_file
-	admin_sound.priority = 250
-	admin_sound.channel = CHANNEL_ADMIN
-	admin_sound.frequency = 1
-	admin_sound.wait = 1
-	admin_sound.repeat = (playback_mode == 1)
-	admin_sound.status = SOUND_STREAM
-	admin_sound.volume = volume
-
 	var/list/recipients = list()
 	for(var/client/C as anything in GLOB.clients)
-		var/volume_modifier = C.prefs.read_preference(/datum/preference/numeric/volume/sound_midi)
+		var/volume_modifier = C.prefs?.read_preference(/datum/preference/numeric/volume/sound_midi)
+		if(isnull(volume_modifier))
+			volume_modifier = 100
 		if(volume_modifier > 0)
+			var/admin_vol_scale = isnum(C.admin_music_volume) ? C.admin_music_volume : 1
+			var/final_vol = clamp(round(volume * admin_vol_scale * (volume_modifier / 100)), 0, 100)
+			if(final_vol <= 0)
+				continue
 			recipients += C
 			SEND_SOUND(C, sound(null, channel = CHANNEL_LOBBYMUSIC))
-			SEND_SOUND(C, sound(null, channel = CHANNEL_ADMIN))
 			C.tgui_panel?.stop_music()
-			admin_sound.volume = volume * C.admin_music_volume * (volume_modifier / 100)
-			SEND_SOUND(C, admin_sound)
-			admin_sound.volume = volume
+			var/sound/client_sound = sound(sound_file)
+			client_sound.channel = CHANNEL_ADMIN
+			client_sound.priority = 255
+			client_sound.repeat = (playback_mode == 1)
+			client_sound.status = SOUND_STREAM
+			client_sound.volume = final_vol
+			SEND_SOUND(C, client_sound)
 
 	if(announce_track && length(recipients))
 		var/credit_line = current_track_artist ? "Now Playing: <b>[html_encode(current_track_title)]</b> by <b>[html_encode(current_track_artist)]</b>" : "Now Playing: <b>[html_encode(current_track_title)]</b>"
@@ -333,10 +332,13 @@ GLOBAL_DATUM_INIT(admin_cloud_player, /datum/admin_cloud_media_player, new)
 	volume = clamp(new_vol, 0, 100)
 	if(playing)
 		for(var/client/C as anything in GLOB.clients)
-			var/volume_modifier = C.prefs.read_preference(/datum/preference/numeric/volume/sound_midi)
+			var/volume_modifier = C.prefs?.read_preference(/datum/preference/numeric/volume/sound_midi)
+			if(isnull(volume_modifier))
+				volume_modifier = 100
 			if(volume_modifier > 0)
+				var/admin_vol_scale = isnum(C.admin_music_volume) ? C.admin_music_volume : 1
 				var/sound/vol_snd = sound(null, channel = CHANNEL_ADMIN)
-				vol_snd.volume = volume * C.admin_music_volume * (volume_modifier / 100)
+				vol_snd.volume = clamp(round(volume * admin_vol_scale * (volume_modifier / 100)), 0, 100)
 				vol_snd.status = SOUND_STREAM | SOUND_UPDATE
 				SEND_SOUND(C, vol_snd)
 	SStgui.update_uis(src)
