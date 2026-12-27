@@ -26,7 +26,7 @@
 /obj/item/sensor_device/Initialize(mapload)
 	. = ..()
 	AddElement(/datum/element/drag_to_activate)
-	alarm_timer = addtimer(CALLBACK(src, PROC_REF(alarm)), 5 SECONDS)
+	alarm_timer = addtimer(CALLBACK(src, PROC_REF(alarm)), 5 SECONDS, TIMER_STOPPABLE)
 
 /obj/item/sensor_device/Destroy()
 	if(alarm_timer)
@@ -35,7 +35,7 @@
 
 /// Beeps while a Nanotrasen-aligned crew member is critically injured or dead.
 /obj/item/sensor_device/proc/alarm()
-	alarm_timer = addtimer(CALLBACK(src, PROC_REF(alarm)), 5 SECONDS)
+	alarm_timer = addtimer(CALLBACK(src, PROC_REF(alarm)), 5 SECONDS, TIMER_STOPPABLE)
 
 	if(muted)
 		return
