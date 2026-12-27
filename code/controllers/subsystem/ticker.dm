@@ -137,8 +137,13 @@ SUBSYSTEM_DEF(ticker)
 			current_state = GAME_STATE_PREGAME
 		// BUBBERSTATION EDIT START
 			var/storyteller = CONFIG_GET(string/default_storyteller)
-			if(storyteller && !SSgamemode.storyteller_vote_can_override()) // SPLURT EDIT - Original: if(storyteller)
-				SSgamemode.set_storyteller(text2path(storyteller), TRUE)
+		//VEILBREAK EDIT
+			var/storyteller_path = storyteller ? text2path(storyteller) : null
+			if(storyteller && !storyteller_path)
+				log_config("Invalid DEFAULT_STORYTELLER path '[storyteller]', falling back to storyteller vote.")
+			if(storyteller_path && !SSgamemode.storyteller_vote_can_override()) // SPLURT EDIT - Original: if(storyteller)
+				SSgamemode.set_storyteller(storyteller_path, TRUE)
+		//VEILBREAK EDIT
 			else
 				SSvote.initiate_vote(/datum/vote/storyteller, "Storyteller Vote", forced = TRUE)
 		// BUBBERSTATION EDIT END

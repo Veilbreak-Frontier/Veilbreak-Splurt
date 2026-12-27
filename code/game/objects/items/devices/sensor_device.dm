@@ -26,7 +26,9 @@
 /obj/item/sensor_device/Initialize(mapload)
 	. = ..()
 	AddElement(/datum/element/drag_to_activate)
+	//VEILBREAK EDIT
 	alarm_timer = addtimer(CALLBACK(src, PROC_REF(alarm)), 5 SECONDS, TIMER_STOPPABLE)
+	//VEILBREAK EDIT
 
 /obj/item/sensor_device/Destroy()
 	if(alarm_timer)
@@ -35,7 +37,9 @@
 
 /// Beeps while a Nanotrasen-aligned crew member is critically injured or dead.
 /obj/item/sensor_device/proc/alarm()
+	//VEILBREAK EDIT
 	alarm_timer = addtimer(CALLBACK(src, PROC_REF(alarm)), 5 SECONDS, TIMER_STOPPABLE)
+	//VEILBREAK EDIT
 
 	if(muted)
 		return
