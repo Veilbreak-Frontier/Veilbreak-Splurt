@@ -7,8 +7,11 @@
 
 	if(!(text2num(time2text(world.realtime, "DD")) % days_until_storyteller_votable == 0))
 		return FALSE
-
-	if(!(GLOB.round_id % rounds_until_storyteller_votable == 0))
+	//VEILBREAK EDIT
+	//VEILBREAK EDIT
+	var/round_num = text2num(GLOB.round_id)
+	if(isnull(round_num) || (round_num % rounds_until_storyteller_votable != 0))
 		return FALSE
-		
+	//VEILBREAK EDIT
+	//VEILBREAK EDIT
 	return TRUE

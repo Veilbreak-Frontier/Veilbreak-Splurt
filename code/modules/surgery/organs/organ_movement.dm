@@ -72,11 +72,13 @@
 		if(movement_flags & DELETE_IF_REPLACED)
 			qdel(replaced)
 		else
+			//VEILBREAK EDIT
 			var/turf/drop_turf = get_turf(receiver)
 			if(drop_turf)
 				replaced.forceMove(drop_turf)
 			else
 				replaced.moveToNullspace()
+			//VEILBREAK EDIT
 
 	if(!IS_ROBOTIC_ORGAN(src) && (organ_flags & ORGAN_VIRGIN))
 		blood_dna_info = receiver.get_blood_dna_list()
