@@ -11711,6 +11711,8 @@
 #include "modular_zzveilbreak\code\game\objects\structures\lavaland\ore_vent.dm"
 #include "modular_zzveilbreak\code\controllers\subsystem\weather_overrides.dm"
 #include "modular_zzveilbreak\code\modules\food_and_drinks\piecake_slicing.dm"
+#include "modular_zzveilbreak\code\modules\asset_cache\asset_json_fix.dm"
+#include "modular_zzveilbreak\code\game\objects\items\devices\sensor_device_fix.dm"
 #include "modular_zzveilbreak\code\game\objects\structures\veilbreak_lootbox.dm"
 #include "modular_zzveilbreak\code\game\spells\ignite.dm"
 #include "modular_zzveilbreak\code\game\structures\item_pile.dm"
