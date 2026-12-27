@@ -79,7 +79,10 @@
 	for(var/datum/loadout_item/item as anything in loadout_datums)
 		if(item.category != selected_item.category)
 			continue
-		if(!item.category.handle_duplicate_entires(src, item, selected_item, loadout_datums))
+		var/list/current_datums = loadout_list_to_datums(get_current_loadout())
+		if(!(item in current_datums))
+			continue
+		if(!item.category.handle_duplicate_entires(src, item, selected_item, current_datums))
 			return
 	if(!isnull(selected_item.ckeywhitelist) && !(preferences?.parent?.ckey in selected_item.ckeywhitelist))
 		to_chat(preferences.parent, span_warning("You cannot select this item!"))

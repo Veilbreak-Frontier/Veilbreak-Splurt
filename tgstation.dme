@@ -11835,6 +11835,7 @@
 #include "modular_zzveilbreak\code\modules\loadout\donator_public.dm"
 #include "modular_zzveilbreak\code\modules\loadout\ears_override.dm"
 #include "modular_zzveilbreak\code\modules\loadout\loadout_presets_fix.dm"
+#include "modular_zzveilbreak\code\modules\loadout\category_limits.dm"
 #include "modular_zzveilbreak\code\modules\loadout\magic_and_costumes_head.dm"
 #include "modular_zzveilbreak\code\modules\loadout\magic_and_costumes_misc.dm"
 #include "modular_zzveilbreak\code\modules\loadout\magic_and_costumes_suit.dm"
