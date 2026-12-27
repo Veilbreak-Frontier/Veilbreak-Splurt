@@ -12222,4 +12222,5 @@
 #include "modular_zzveilbreak\modules\taur_mechanics\taur_body_overrides.dm"
 #include "modular_zzveilbreak\modules\taur_mechanics\taur_leg_surgery.dm"
 #include "modular_zzveilbreak\code\modules\clothing\knitting.dm"
+#include "modular_zzveilbreak\code\modules\vending\clothesmate_cache.dm"
 // END_INCLUDE
