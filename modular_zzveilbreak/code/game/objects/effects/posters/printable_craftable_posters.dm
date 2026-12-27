@@ -1,9 +1,5 @@
-// Modular printable & craftable posters:
-// 1) Registers ALL posters (standard, motivational, demotivational, fluff, Splurt, Skyrat, and
-//    contraband) into SSlibrary.printable_posters so any Library Management Computer can print all of them.
-// 2) Builds a batched 96x96 spritesheet (/datum/asset/spritesheet_batched/posters) of every poster.
-// 3) Adds a craftable Blank Poster Roll (/obj/item/poster/blank) made from 4 sheets of paper that
-//    opens the visual PosterDesigner gallery TGUI so players can preview and click the poster they want.
+// Registers all posters on the Library Management Computer and adds a craftable Blank Poster Roll
+// that opens the visual PosterDesigner TGUI gallery in-hand.
 
 /proc/get_poster_category_tag(obj/structure/sign/poster/poster_type)
 	if(ispath(poster_type, /obj/structure/sign/poster/contraband))

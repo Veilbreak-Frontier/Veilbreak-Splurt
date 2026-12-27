@@ -1,7 +1,5 @@
-// Modular pizza-style progressive slicing component for cakes, pies, cheese wheels, bread loaves, and baked trays.
-// - Left-click with a cutting tool slices the whole food in place so players can take pieces one by one.
-// - Right-click with a cutting tool (or left-clicking again after sliced) separates all remaining pieces at once.
-// - Visually masks out taken slices using radial wedge masks (piecake_masks.dmi) or loaf/pan masks (loaf_masks.dmi).
+// Progressive pizza-style slicing component with live alpha-mask cutouts for cakes, pies,
+// cheese wheels, bread loaves, and baked trays.
 
 /datum/component/progressive_slice
 	var/slice_type

@@ -1,6 +1,5 @@
-// Prevents MODsuit deployment, retraction, activation, or module usage while:
-// 1) Anyone is actively stripping, retracting, or deactivating the MODsuit (blocks both wearer and installed pAI).
-// 2) The wearer is handcuffed or incapacitated (blocks wearer HUD actions, hotkeys, and TGUI).
+// Locks MODsuit deployment, retraction, activation, and modules while being stripped
+// or while the wearer is handcuffed or incapacitated.
 
 /obj/item/mod/control
 	/// Number of active strip/unequip/retract/deactivate attempts currently targeting this MODsuit.

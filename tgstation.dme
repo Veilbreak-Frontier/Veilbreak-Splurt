@@ -11860,6 +11860,7 @@
 #include "modular_zzveilbreak\code\modules\mob_spawn\ghost_roles\ash_walkers_slave.dm"
 #include "modular_zzveilbreak\code\modules\mod\modsuit_strip_lock.dm"
 #include "modular_zzveilbreak\code\game\objects\effects\posters\printable_craftable_posters.dm"
+#include "modular_zzveilbreak\code\modules\clothing\normalizer_fixes.dm"
 #include "modular_zzveilbreak\code\modules\modular_computers\programs\guest_access_pass.dm"
 #include "modular_zzveilbreak\code\modules\modular_items\lewd_items\lewd_uniform_fixes.dm"
 #include "modular_zzveilbreak\code\modules\modular_nif\vore_nifsofts.dm"
