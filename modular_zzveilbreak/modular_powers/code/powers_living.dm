@@ -7,12 +7,8 @@
 	/// List of all powers we currently have.
 	var/list/powers = list()
 
-/mob/living/Initialize(mapload)
+/mob/living/Login()
 	. = ..()
-	RegisterSignal(src, COMSIG_MOB_LOGIN, PROC_REF(on_powers_login), override = TRUE)
-
-/mob/living/proc/on_powers_login(datum/source)
-	SIGNAL_HANDLER
 	if(client && SSpowers)
 		SSpowers.assign_powers(src, client)
 
