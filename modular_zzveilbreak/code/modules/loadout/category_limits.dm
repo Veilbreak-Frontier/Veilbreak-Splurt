@@ -3,12 +3,12 @@
 
 /datum/loadout_category
 	/// Maximum number of loadout items selectable in this category.
-	var/max_allowed = 1
+	var/category_max_allowed = 1
 
 /datum/loadout_category/New()
 	. = ..()
-	if(max_allowed > 1)
-		category_info = "([max_allowed] allowed)"
+	if(category_max_allowed > 1)
+		category_info = "([category_max_allowed] allowed)"
 
 /datum/loadout_category/handle_duplicate_entires(
 	datum/preference_middleware/loadout/manager,
@@ -16,7 +16,7 @@
 	datum/loadout_item/added_item,
 	list/datum/loadout_item/all_loadout_items,
 )
-	if(max_allowed <= 1)
+	if(category_max_allowed <= 1)
 		manager.deselect_item(conflicting_item)
 		return TRUE
 
@@ -25,54 +25,96 @@
 		if(existing.category == src)
 			same_category += existing
 
-	if(length(same_category) >= max_allowed)
+	if(length(same_category) >= category_max_allowed)
 		manager.deselect_item(same_category[1])
 	return TRUE
 
 // Clothing-related categories: 3 allowed
 /datum/loadout_category/head
-	max_allowed = 3
+	category_max_allowed = 3
 
 /datum/loadout_category/glasses
-	max_allowed = 3
+	category_max_allowed = 3
 
 /datum/loadout_category/neck
-	max_allowed = 3
+	category_max_allowed = 3
 
 /datum/loadout_category/accessories
-	max_allowed = 3
+	category_max_allowed = 3
+
+/datum/loadout_category/accessories/handle_duplicate_entires(
+	datum/preference_middleware/loadout/manager,
+	datum/loadout_item/conflicting_item,
+	datum/loadout_item/added_item,
+	list/datum/loadout_item/all_loadout_items,
+)
+	var/list/datum/loadout_item/same_category = list()
+	for(var/datum/loadout_item/existing in all_loadout_items)
+		if(existing.category == src)
+			same_category += existing
+	if(length(same_category) >= category_max_allowed)
+		manager.deselect_item(same_category[1])
+	return TRUE
 
 /datum/loadout_category/suits
-	max_allowed = 3
+	category_max_allowed = 3
 
 /datum/loadout_category/shoes
-	max_allowed = 3
+	category_max_allowed = 3
 
 /datum/loadout_category/belts
-	max_allowed = 3
+	category_max_allowed = 3
 
 /datum/loadout_category/ears
-	max_allowed = 3
+	category_max_allowed = 3
 
 /datum/loadout_category/gloves
-	max_allowed = 3
+	category_max_allowed = 3
 
 /datum/loadout_category/mask
-	max_allowed = 3
+	category_max_allowed = 3
 
 /datum/loadout_category/uniform
-	max_allowed = 3
+	category_max_allowed = 3
 
 // Inhand category: 3 allowed
 /datum/loadout_category/inhands
-	max_allowed = 3
+	category_max_allowed = 3
 
 // Misc & Toys categories: 4 allowed
 /datum/loadout_category/pocket
-	max_allowed = 4
+	category_max_allowed = 4
+
+/datum/loadout_category/pocket/handle_duplicate_entires(
+	datum/preference_middleware/loadout/manager,
+	datum/loadout_item/conflicting_item,
+	datum/loadout_item/added_item,
+	list/datum/loadout_item/all_loadout_items,
+)
+	var/list/datum/loadout_item/same_category = list()
+	for(var/datum/loadout_item/existing in all_loadout_items)
+		if(existing.category == src)
+			same_category += existing
+	if(length(same_category) >= category_max_allowed)
+		manager.deselect_item(same_category[1])
+	return TRUE
 
 /datum/loadout_category/toys
-	max_allowed = 4
+	category_max_allowed = 4
+
+/datum/loadout_category/toys/handle_duplicate_entires(
+	datum/preference_middleware/loadout/manager,
+	datum/loadout_item/conflicting_item,
+	datum/loadout_item/added_item,
+	list/datum/loadout_item/all_loadout_items,
+)
+	var/list/datum/loadout_item/same_category = list()
+	for(var/datum/loadout_item/existing in all_loadout_items)
+		if(existing.category == src)
+			same_category += existing
+	if(length(same_category) >= category_max_allowed)
+		manager.deselect_item(same_category[1])
+	return TRUE
 
 // Ensure shoes also preserve prior items into backpack_contents when stacking multiple loadout shoes
 /datum/loadout_item/shoes/insert_path_into_outfit(datum/outfit/outfit, mob/living/carbon/human/equipper, visuals_only, loadout_placement_preference)
