@@ -196,3 +196,9 @@ GLOBAL_LIST_EMPTY(crew_armory_free_primary_claimed)
 
 #undef CREW_ARMORY_SLOT_SIDEARM
 #undef CREW_ARMORY_SLOT_PRIMARY
+
+// Automatically spawn against a wall in Arrivals on every station map
+/datum/area_spawn/crew_armory_arrivals
+	target_areas = list(/area/station/hallway/secondary/entry, /area/station/terminal/interlink)
+	desired_atom = /obj/machinery/vending/crew_armory
+	mode = AREA_SPAWN_MODE_HUG_WALL
