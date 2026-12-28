@@ -1,8 +1,17 @@
+2026-11-01:
+  fenfen:
+  - bugfix: Fixed mob examine handling.
+2026-11-04:
+  fenfen:
+  - bugfix: Fixed portal fluid routing, portal leakage spam, and lewd interaction/knotting
+      fluid isolation.
 2026-11-09:
   Vhariik:
   - rscadd: Walls and floors
   - bugfix: Inconsistencies in veilbreak map
   - rscdel: Space
+  fenfen:
+  - tweak: Updated vore nifsoft behaviors and synced upstream GitHub workflows.
 2026-11-18:
   MysteryMan21333:
   - rscadd: Added new holosynth species.
@@ -41,6 +50,8 @@
   MysteryMan21333:
   - bugfix: The stabilized gold extract's familiar now offers itself to ghosts so
       a player can become your familiar.
+  fenfen:
+  - rscdel: Removed werewolf transformation triggers from Mosley drinks.
 2026-11-26:
   Vhariik:
   - qol: removed flaps from genetics

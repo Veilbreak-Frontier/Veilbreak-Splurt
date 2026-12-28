@@ -1,0 +1,21 @@
+2026-08-02:
+  fenfen:
+  - tweak: Refined monophobia interactions with nearby friends and comfort items.
+2026-08-03:
+  fenfen:
+  - rscadd: Ported upstream Splurt additions including bsmoke emote and sound, Armadyne
+      sechuds, lighters, toys, and drinks.
+  - tweak: Updated Messy and Productive quirks, announcer preference checks, ERT loadouts,
+      Nanotrasen trooper AI, and vore config defaults.
+  - bugfix: Fixed infinite recursion in modsuit parts, jukebox music cutting out,
+      closet packing, and BigDerelict1 ruin spawns.
+2026-08-12:
+  fenfen:
+  - rscadd: Added custom alternative job titles and extended storyteller mode voting
+      adjustments.
+2026-08-14:
+  fenfen:
+  - bugfix: Fixed dynamic lighting on moving shuttles.
+2026-08-18:
+  fenfen:
+  - refactor: Reordered module include priority in tgstation.dme.

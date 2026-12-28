@@ -4,3 +4,120 @@
   - qol: Custom vendors now tell you to link your ID before loading items instead
       of failing silently.
   - bugfix: Custom vendor UI now refreshes after a canister restock.
+2026-12-08:
+  fenfen:
+  - bugfix: Fixed ashwalker slave caskets assigning mismatched lungs and tongues.
+  - bugfix: Fixed drying racks not respecting powered door states, anchorability on
+      ash floors, and auto-ejecting on dry.
+  - rscdel: Removed the Radiation Nebula station trait.
+  - rscadd: Unlocked additional bot variants.
+  - qol: Allowed picking up, throwing, and catching featherweight and micro characters.
+  - bugfix: Prevented closets from spawning packing peanuts and fixed cybernetic ears
+      overriding existing character ears.
+2026-12-11:
+  fenfen:
+  - qol: Expanded tailbags to 6 slots and allowed them to hold small items.
+  - bugfix: Stopped ore vent node drones from scurrying toward twin nodes and fixed
+      umbrella and AME radio issues.
+  - rscadd: Added pattern mining modes to the diamond mining drill.
+  - rscadd: Upgraded security hailers to act as universal translators and granted
+      security jobs appropriate language knowledge.
+  - tweak: Reworked monophobia interactions around plushies and comfort items.
+  - bugfix: Fixed limb and body marking conflicts across species.
+2026-12-12:
+  fenfen:
+  - rscadd: Added holo-chassis slot support for pAIs.
+  - rscadd: Added Tier 1 xenoarchaeology gear to autolathes and Tier 2 gear and bags
+      to Cargo/Science.
+  - rscadd: Restored Rapid Colony Fabricator (RCF) designs and water basins; stonefruit
+      now yields rock chunks.
+  - bugfix: Fixed Protean cortical brain overrides and stopped monkeys from spawning
+      with humanized ears.
+  - refactor: Overhauled the online jukebox playback, listener syncing, library, and
+      UI.
+  - rscadd: Added temporary tattoos and refactored the tattoo kit interface and removal
+      tools.
+2026-12-13:
+  fenfen:
+  - qol: Added a mute toggle for the interaction menu ping sound.
+  - bugfix: Fixed TTV tank nitrogen overlays and restored newscaster player channel
+      alerts.
+  - bugfix: Fixed multi-layer camera photo compositing, lighting blending, and slime
+      translucency.
+  - bugfix: Fixed multi-egg pregnancy handling, locked portal fleshlights, and shuttle
+      lighting.
+2026-12-14:
+  fenfen:
+  - bugfix: Fixed ore silo overwrite conflicts and granted paramedics access to Cargo
+      and the Lavaland base.
+  - rscadd: Added allergen indicators to medical HUDs.
+  - bugfix: Resolved body marking and horn layering conflicts.
+  - bugfix: Finalized camera capture pipeline rescaling and shadow rendering fixes.
+2026-12-17:
+  fenfen:
+  - rscadd: Added the Lisp and Multi-Arm quirks with HUD slot support.
+  - bugfix: Realigned surgery operations, mushroom cap organ layers, and taur leg
+      surgery matching.
+  - qol: Expanded webbing storage capacity.
+  - rscadd: Added microbricks crafting, window tinting controls, and Love Dice from
+      Lustwish vendors.
+  - bugfix: Fixed bluespace smithing and cannabis grinder plant size handling.
+2026-12-18:
+  fenfen:
+  - rscadd: Added the Explorer and Stowaway jobs, DIY shuttle crafting, and Layenia
+      crystals.
+  - rscadd: Added the Earpod personal media player with streaming cache and loadout
+      support.
+  - rscadd: Ported SaltMining gear, weapons, ammo, and surplus mining crates.
+  - bugfix: Fixed Linux client title screen fade flickering.
+2026-12-19:
+  fenfen:
+  - rscadd: Added the AI Uplink Brain to the advanced research techweb node.
+  - tweak: Improved multi-arm sprites for moths.
+2026-12-21:
+  fenfen:
+  - bugfix: Fixed tattoo kit persistence, Love Dice storage, and simple mob color
+      application.
+  - qol: Wet wipes and serviettes now clean off lipstick.
+  - bugfix: Locked modsuit stripping while worn without wiggling, and allowed carrying
+      spider pets and putting hats on them.
+2026-12-24:
+  fenfen:
+  - rscadd: Added stackable item piles for common items, tools, and materials, with
+      sorter and manipulator support.
+  - bugfix: Fixed PKA skin variants and prevented power species slot bleed.
+2026-12-25:
+  fenfen:
+  - rscadd: Added the Dullahan quirk, detachable head tethering, collar controls,
+      and Memento Mori vision.
+  - rscadd: Added selectable character allergies and medical bandolier tweaks.
+  - rscadd: Added the Tail Slot with custom HUD styles and auto-equipping.
+  - qol: Fixed small-scale ventcrawling and added Autodrobe and magic/costume loadout
+      items.
+2026-12-26:
+  fenfen:
+  - rscadd: Added a consent preference toggle for size alteration and size guns.
+  - rscadd: Added pink peppers and milkmelons to hydroponics, and restored the Colony
+      Ore Thumper design.
+  - tweak: Updated Rutt and MKUltra chemistry effects and fluid regeneration rates.
+  - map: Updated station, shuttle, and CentCom map templates.
+2026-12-27:
+  fenfen:
+  - rscadd: Added knitting with yarn balls, yarn bags, and knit cloaks.
+  - rscadd: Added the Gargoyle quirk and restored mining vouchers and the MCR-01 microfusion
+      weapon suite.
+  - rscadd: Added printable and paper-craftable posters with a Poster Designer UI.
+  - rscadd: Added pie and cake slicing with new slice sprites.
+  - balance: Adjusted Lavaland ash storm durations and ore vent behavior.
+  - bugfix: Fixed airlock cycling, sensor device alarm runtimes, and asset JSON loading.
+  - soundadd: Added expanded voice bark and instrument sound effects.
+2026-12-28:
+  fenfen:
+  - bugfix: Fixed ClothesMate vendor caching, mail delivery issues, and loadout category/preset
+      limits.
+  - bugfix: Fixed cell chargers and borg recharging stations stalling when grid surplus
+      is temporarily zero.
+  - rscadd: Added rich markdown formatting, hex colors, live preview, and a formatting
+      guide for flavor text, OOC notes, and character ads.
+  - rscadd: Added Cum Color and Cum Glow character customization preferences across
+      containers, splatters, puddles, and dripping.

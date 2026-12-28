@@ -1,0 +1,31 @@
+2026-10-13:
+  fenfen:
+  - bugfix: Fixed Ashwalker crusher weapon behavior.
+2026-10-14:
+  fenfen:
+  - qol: Improved character slot copying in the Preferences menu.
+2026-10-22:
+  fenfen:
+  - bugfix: Fixed boulder processing and character preview rendering issues.
+2026-10-26:
+  fenfen:
+  - bugfix: Fixed character height scaling in preferences preview and increased iPod
+      storage capacity.
+2026-10-27:
+  fenfen:
+  - rscadd: Unlocked Protean promotion options across jobs.
+  - bugfix: Fixed robotic brain surgery locations, Bitrunner double damage, Robodrobe
+      vending machines, bileworm behavior, smartfridge examine text, and drying racks.
+2026-10-28:
+  fenfen:
+  - bugfix: Fixed crew monitor faction and z-level tracking, quantum keycard GAGS
+      configs, and character preview UI layout.
+2026-10-29:
+  fenfen:
+  - bugfix: Fixed alternative job title assignments and medical console tracking.
+2026-10-30:
+  fenfen:
+  - bugfix: Fixed operating computer patient laydown detection.
+2026-10-31:
+  fenfen:
+  - bugfix: Fixed open floor context menu item pickup handling.

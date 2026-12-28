@@ -1,0 +1,45 @@
+2026-07-01:
+  fenfen:
+  - bugfix: Fixed character savefile reset clearing stale character data.
+2026-07-03:
+  fenfen:
+  - bugfix: Fixed adminhelp window layout in the client skin.
+2026-07-09:
+  fenfen:
+  - bugfix: Fixed R&D server circuitboards across station maps, completed Poly removal
+      on remaining maps, and reverted problematic modsuit activation changes.
+2026-07-12:
+  fenfen:
+  - bugfix: Fixed butt organ cloak layering.
+2026-07-14:
+  fenfen:
+  - rscadd: Added automatic spritesheet PNG deployment scripts and enabled RSC preloading
+      for fabricator and silo UIs.
+2026-07-17:
+  fenfen:
+  - rscadd: Added new custom hats and fixed aberrant cocoon deletion runtimes.
+  - map: Updated SSFrontier map layout.
+2026-07-19:
+  fenfen:
+  - tweak: Refined custom hat worn and in-hand sprites.
+2026-07-23:
+  fenfen:
+  - balance: Increased Entropic Converter power output to 800 kW and updated SSFrontier
+      map layout.
+2026-07-24:
+  fenfen:
+  - bugfix: Fixed transfer vote handling and added initial flatpacker machine overrides.
+2026-07-25:
+  fenfen:
+  - bugfix: Fixed flatpacker sheet material typepaths and exosuit fabricator UI integration.
+2026-07-27:
+  fenfen:
+  - bugfix: Fixed character preferences limb and name restoration and exosuit fabricator
+      UI behavior.
+2026-07-28:
+  fenfen:
+  - bugfix: Fixed civilian PDA bounty programs, Void Miner behavior, flatpacker overrides,
+      and aberrant vent crawling.
+2026-07-29:
+  fenfen:
+  - tweak: Updated monophobia fear interactions to account for vore states.
