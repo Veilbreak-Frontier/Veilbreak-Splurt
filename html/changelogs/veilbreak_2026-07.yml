@@ -8,6 +8,10 @@
   fenfen:
   - bugfix: Fixed R&D server circuitboards across station maps, completed Poly removal
       on remaining maps, and reverted problematic modsuit activation changes.
+2026-07-11:
+  nights-fury:
+  - bugfix: Fixed Autolathe, Design Browser, and Ore Silo UI rendering issues with
+      material icons.
 2026-07-12:
   fenfen:
   - bugfix: Fixed butt organ cloak layering.
@@ -32,14 +36,28 @@
 2026-07-25:
   fenfen:
   - bugfix: Fixed flatpacker sheet material typepaths and exosuit fabricator UI integration.
+2026-07-26:
+  nights-fury:
+  - rscadd: Expanded Character Powers with the Imbued and Irregular paths, Thaumaturge
+      Hemomancy, Psyker organs, and updated power path selection UI.
+  - bugfix: Fixed Ghost Cafe cyborg spawning and power living state handling.
 2026-07-27:
   fenfen:
   - bugfix: Fixed character preferences limb and name restoration and exosuit fabricator
       UI behavior.
+  nights-fury:
+  - rscadd: Integrated Succubus abilities into the Aberrant power tree with darkvision
+      cutoff preferences.
+  - bugfix: Fixed Ore Silo UI updates and flatpacker override handling.
 2026-07-28:
   fenfen:
   - bugfix: Fixed civilian PDA bounty programs, Void Miner behavior, flatpacker overrides,
       and aberrant vent crawling.
+  nights-fury:
+  - rscadd: Added the Void Power Path, Succubus achievements, and achievement-unlocked
+      powers.
 2026-07-29:
   fenfen:
   - tweak: Updated monophobia fear interactions to account for vore states.
+  nights-fury:
+  - rscadd: Added Succubus achievements to the in-game Achievements tab.

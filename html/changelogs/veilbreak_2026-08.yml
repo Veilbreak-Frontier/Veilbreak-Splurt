@@ -9,13 +9,44 @@
       Nanotrasen trooper AI, and vore config defaults.
   - bugfix: Fixed infinite recursion in modsuit parts, jukebox music cutting out,
       closet packing, and BigDerelict1 ruin spawns.
+  nights-fury:
+  - rscadd: Restored the Singularity, Tesla Generator, and Particle Accelerator engines
+      with Cargo order crates and TGUI controls.
+2026-08-04:
+  nights-fury:
+  - rscadd: Restored the Antimatter Engine, containment jars, shielding, AM Control
+      UI, and the Engines of Old techweb node.
+  - bugfix: Fixed energy ball and singularity power generation and radiation handling.
+2026-08-05:
+  nights-fury:
+  - rscadd: Added and configured the Extended Storyteller mode.
+2026-08-08:
+  nights-fury:
+  - tweak: Updated Veilbreak title screen configs and title fadeout transitions.
 2026-08-12:
   fenfen:
   - rscadd: Added custom alternative job titles and extended storyteller mode voting
       adjustments.
+2026-08-13:
+  nights-fury:
+  - tweak: Refined Extended Storyteller pacing, Succubus antagonist rule displays,
+      and achievement power costs.
 2026-08-14:
   fenfen:
   - bugfix: Fixed dynamic lighting on moving shuttles.
+2026-08-15:
+  nights-fury:
+  - tweak: Adjusted shuttle lighting updates during transit.
 2026-08-18:
   fenfen:
   - refactor: Reordered module include priority in tgstation.dme.
+2026-08-22:
+  nights-fury:
+  - tweak: Updated Succubus antagonist status handling and singularity/collector interactions.
+2026-08-24:
+  nights-fury:
+  - tweak: Adjusted radiation collector designs and singularity nuclear particle behavior.
+  - map: Updated SSFrontier map layout.
+2026-08-25:
+  nights-fury:
+  - balance: Adjusted fusion reactions and Warfighter Tackler / Greater Tackler balance.

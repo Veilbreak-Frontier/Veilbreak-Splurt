@@ -1,3 +1,6 @@
+2026-09-08:
+  nights-fury:
+  - tweak: Updated custom atmospheric gas type definitions.
 2026-09-11:
   fenfen:
   - bugfix: Fixed client chat stylesheet formatting.
@@ -22,15 +25,24 @@
       not emit any light, affecting cargo and other shuttles.
   fenfen:
   - tweak: Adjusted custom gas mixture atmospherics definitions.
+  nights-fury:
+  - bugfix: Fixed research table interactions and adjusted supermatter waste output.
 2026-09-13:
   fenfen:
   - bugfix: Fixed user-based item pickup interactions.
+  nights-fury:
+  - rscadd: Added initial space RCD construction support.
 2026-09-14:
   fenfen:
   - rscadd: Added new action buttons to the IC panel.
+  nights-fury:
+  - refactor: Modularized Character Powers savefile migration, living power hooks,
+      and Succubus power interactions.
 2026-09-15:
   fenfen:
   - bugfix: Fixed Potentitaur taur body overrides.
+  nights-fury:
+  - rscadd: Added the Path Unseen shard puzzle and linked achievement power unlocks.
 2026-09-17:
   fenfen:
   - qol: Added taur body override buttons to the regenerate tab and replaced legacy
@@ -45,13 +57,23 @@
   fenfen:
   - rscadd: Allowed Frontier headsets to accept encryption keys and fixed RCD catwalk
       and holofan construction in space.
+2026-09-21:
+  nights-fury:
+  - tweak: Adjusted shard drop rates, stun effects, and lootbox rewards for the Path
+      Unseen puzzle.
 2026-09-22:
   fenfen:
   - bugfix: Fixed white parallax popup rendering inside camera views.
+  nights-fury:
+  - tweak: Refined Path Unseen puzzle limits and Strider expert power behavior.
 2026-09-24:
   fenfen:
   - rscadd: Restored the Breathless quirk and refactored custom Veilbreak verbs.
   - bugfix: Fixed TGUI window dragging occasionally missing Alt key release events.
+2026-09-25:
+  nights-fury:
+  - tweak: Updated the admin Instance Finder UI and resolved upstream compile compatibility
+      issues.
 2026-09-26:
   fenfen:
   - bugfix: Fixed taur maid outfits and catsuits, and resolved lightning/ash storm
@@ -60,6 +82,8 @@
   fenfen:
   - bugfix: Fixed operating computer patient state UI updates, modsuit shield components,
       and Void Portal initialization.
+  nights-fury:
+  - rscadd: Added the Void Laser Optic Puzzle.
 2026-09-28:
   fenfen:
   - rscadd: Added the service plumbing constructor (RPLD) and modularized body marking
