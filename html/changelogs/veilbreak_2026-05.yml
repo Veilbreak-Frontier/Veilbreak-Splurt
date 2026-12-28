@@ -1,3 +1,50 @@
+2026-05-02:
+  fenfen:
+  - bugfix: Fixed modsuit overslotting and external organ/tail overlay detection for
+      taur characters, and refined camera photo color matrices.
+2026-05-05:
+  fenfen:
+  - bugfix: Improved TGS startup initialization timing and round database initialization
+      stability.
+2026-05-06:
+  fenfen:
+  - bugfix: Prevented modsuits from eating items during activation and rescanning.
+2026-05-12:
+  fenfen:
+  - rscadd: Reactivated the Medical Crossbow and Bluespace Syringe Gun with updated
+      in-hand and HUD icons.
+2026-05-13:
+  fenfen:
+  - bugfix: Fixed ckey-locked loadout item checks.
+2026-05-17:
+  fenfen:
+  - bugfix: Fixed tattoo savefile persistence across character slots and donator rank
+      loadout checks.
+2026-05-19:
+  fenfen:
+  - bugfix: Fixed Online Jukebox configuration and UI issues, Hilbert's Hotel cooldowns,
+      and donator loadout categories.
+2026-05-20:
+  fenfen:
+  - rscadd: Added multi-branch changelog support (/tg/, Bubber, Splurt, and Veilbreak)
+      and observer tattoo visibility.
+  - bugfix: Fixed in-hand holder, closet, data HUD, mood event, and logging runtimes.
+2026-05-21:
+  fenfen:
+  - bugfix: Fixed soulcatcher deletion runtimes, recursive JSON logging, icon smoothing,
+      and LINDA turf atmos updates.
+2026-05-23:
+  fenfen:
+  - balance: Restored Thermoelectric Generator (TEG) power output.
+  - bugfix: Fixed transfer vote announcements and elevation component runtimes.
+2026-05-24:
+  fenfen:
+  - bugfix: Fixed Ashwalker damage datum procs and finalized multi-branch changelog
+      compilation scripts.
+2026-05-26:
+  fenfen:
+  - tweak: Updated Ghost Cafe cyborg spawners, cell activation checks, and SSFrontier
+      map layout.
 2026-05-27:
   Veilbreak-Frontier:
   - rscadd: '"Added Veilbreak''s own changelog archive and UI integration"'
@@ -15,3 +62,9 @@
       or closets containing packing peanuts."'
   - bugfix: '"Fixed a hard-deletion loop crash that occurred when a mob inside a mob_holder
       (such as a cockroach) died or was otherwise deleted while being carried."'
+2026-05-28:
+  fenfen:
+  - qol: Assembling medbots, repairbots, and secbots now places them in your active
+      hand, and weapon rechargers announce completion immediately.
+  - qol: Mech fabricator UI now displays Savannah-Ivanov supported equipment, and
+      mechs now display armor values on examine without duplicate headers.

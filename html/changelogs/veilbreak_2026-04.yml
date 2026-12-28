@@ -1,0 +1,73 @@
+2026-04-03:
+  fenfen:
+  - refactor: Rebuilt the Void Portal TGM map loader, placeholder mob spawning, and
+      portal destination setup.
+2026-04-06:
+  fenfen:
+  - bugfix: Fixed Quick Step quirk behavior, Online Jukebox playback issues, and prevented
+      water-breathing species from slipping on water tiles.
+2026-04-07:
+  fenfen:
+  - tweak: Added non-slip water tile detection and refined synthetic tattoo removal
+      tools.
+  - map: Updated SSFrontier and the Veilbreak Whiteship.
+2026-04-08:
+  fenfen:
+  - bugfix: Fixed Void Portal synchronization, duplicate portal spawning, and dungeon
+      loading sequence timings.
+2026-04-10:
+  fenfen:
+  - tweak: Improved Void Portal console linking and destination portal alignment.
+2026-04-11:
+  fenfen:
+  - tweak: Refined Void Portal turf centering, non-solid entry triggers, bump handling,
+      and exit offsets.
+2026-04-12:
+  fenfen:
+  - bugfix: Added tick yielding during dungeon portal processing and fixed exit portal
+      targeting.
+2026-04-13:
+  fenfen:
+  - bugfix: Fixed Void Portal destination z-level reuse and coordinate targeting.
+2026-04-14:
+  fenfen:
+  - rscadd: Added Naga tail detection for tail thumps and tail interactions, and fixed
+      survival pod spawns.
+  - map: Updated SSFrontier and the Veilbreak Whiteship.
+2026-04-15:
+  fenfen:
+  - rscadd: Added Void Portal research to R&D and moved the Veilbreak Whiteship into
+      the standard shuttles directory.
+  - bugfix: Fixed NaN temperature clamping (2.7K floor) and thermal equilibrium on
+      heat-exchange pipes.
+2026-04-16:
+  fenfen:
+  - tweak: Allowed items and objects to pass through Void Portals.
+2026-04-18:
+  fenfen:
+  - bugfix: Fixed Scryer and Hivemind nifsofts, cyborg chameleon disguise radios,
+      and enhanced character examine flavor text.
+2026-04-19:
+  fenfen:
+  - bugfix: Fixed augmented, leadership, and aberrant power bugs, fake chat hallucinations,
+      cybernetic augments, and taur body handling.
+  - rscadd: Added portal research assets to the techweb.
+2026-04-21:
+  fenfen:
+  - tweak: Switched mob line-of-sight vision checks to get_line and adjusted xenobiology
+      warping and genital organ handling.
+2026-04-22:
+  fenfen:
+  - bugfix: Fixed defibrillator mount overlays, miasmic conversion powers, and tattoo
+      slot shifting.
+2026-04-24:
+  fenfen:
+  - bugfix: Rewrote tattoo removal to properly support Proteans and synthetic species.
+2026-04-26:
+  fenfen:
+  - tweak: Updated tail sweep checks to recognize Naga tails and snake taurs, and
+      fixed cola vending machine drinks.
+2026-04-29:
+  fenfen:
+  - bugfix: Improved camera photo capturing to properly render and layer character
+      tails.

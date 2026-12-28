@@ -1,9 +1,12 @@
+2026-09-11:
+  fenfen:
+  - bugfix: Fixed client chat stylesheet formatting.
 2026-09-12:
   Alternativeidiot:
   - rscadd: Added CIN uniform into loadouts + presets
   Veilbreak-Frontier:
-  - bugfix: "Storyteller vote now appears in the pre\u2011round lobby with all eligible\
-      \ storytellers listed."
+  - bugfix: Storyteller vote now appears in the pre‑round lobby with all eligible
+      storytellers listed.
   - bugfix: Fixed runtime errors when attempting to set an invalid storyteller type.
   - bugfix: Fixed chameleon projector in ghost cafe.
   - bugfix: Fixed ghost cafe law logging.
@@ -17,3 +20,50 @@
   - bugfix: Shuttle lights now properly illuminate tiles after docking, undocking,
       and at round start. This resolves an issue where lights appeared on but did
       not emit any light, affecting cargo and other shuttles.
+  fenfen:
+  - tweak: Adjusted custom gas mixture atmospherics definitions.
+2026-09-13:
+  fenfen:
+  - bugfix: Fixed user-based item pickup interactions.
+2026-09-14:
+  fenfen:
+  - rscadd: Added new action buttons to the IC panel.
+2026-09-15:
+  fenfen:
+  - bugfix: Fixed Potentitaur taur body overrides.
+2026-09-17:
+  fenfen:
+  - qol: Added taur body override buttons to the regenerate tab and replaced legacy
+      apartment jukeboxes.
+2026-09-18:
+  fenfen:
+  - tweak: Refined Tauric tab UI controls.
+2026-09-19:
+  fenfen:
+  - bugfix: Fixed Void Miner maintenance access and Entropic Converter machine interactions.
+2026-09-20:
+  fenfen:
+  - rscadd: Allowed Frontier headsets to accept encryption keys and fixed RCD catwalk
+      and holofan construction in space.
+2026-09-22:
+  fenfen:
+  - bugfix: Fixed white parallax popup rendering inside camera views.
+2026-09-24:
+  fenfen:
+  - rscadd: Restored the Breathless quirk and refactored custom Veilbreak verbs.
+  - bugfix: Fixed TGUI window dragging occasionally missing Alt key release events.
+2026-09-26:
+  fenfen:
+  - bugfix: Fixed taur maid outfits and catsuits, and resolved lightning/ash storm
+      weather issues.
+2026-09-27:
+  fenfen:
+  - bugfix: Fixed operating computer patient state UI updates, modsuit shield components,
+      and Void Portal initialization.
+2026-09-28:
+  fenfen:
+  - rscadd: Added the service plumbing constructor (RPLD) and modularized body marking
+      conflict resolution.
+2026-09-30:
+  fenfen:
+  - tweak: Refined limb and body marking collision rules and TGUI customization lists.
