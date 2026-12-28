@@ -60,6 +60,11 @@
 @include meta.load-css('./interfaces/AnomalyTower.scss');
 @include meta.load-css('./interfaces/CivCargoHoldTerminal.scss');
 @include meta.load-css('./interfaces/EventLogger.scss');
+//VEILBREAK EDIT START - SLIME_RANCHER
+@include meta.load-css('./interfaces/SlimePen.scss');
+@include meta.load-css('./interfaces/SlimeRancherScanner.scss');
+@include meta.load-css('./themes/slime_rancher.scss');
+//VEILBREAK EDIT END - SLIME_RANCHER
 
 // Layouts
 @include meta.load-css('./layouts/Layout.scss');

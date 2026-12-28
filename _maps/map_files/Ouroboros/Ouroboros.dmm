@@ -66966,7 +66966,7 @@
 /turf/open/floor/wood/large,
 /area/station/hallway/secondary/exit/departure_lounge)
 "tpX" = (
-/obj/machinery/processor/slime,
+/obj/machinery/extract_compressor,
 /obj/effect/turf_decal/stripes/line,
 /obj/effect/turf_decal/bot,
 /obj/machinery/light_switch/directional/west,

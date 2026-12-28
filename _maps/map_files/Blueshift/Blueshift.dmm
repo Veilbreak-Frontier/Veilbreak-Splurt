@@ -32362,7 +32362,7 @@
 /obj/effect/turf_decal/stripes{
 	dir = 4
 	},
-/obj/machinery/processor/slime,
+/obj/machinery/extract_compressor,
 /turf/open/floor/iron,
 /area/station/science/xenobiology)
 "ggl" = (
@@ -110798,7 +110798,7 @@
 	dir = 9
 	},
 /obj/structure/table/glass,
-/obj/item/slime_scanner,
+/obj/item/slime_rancher_scanner,
 /turf/open/floor/iron,
 /area/station/science/xenobiology)
 "vfa" = (
@@ -116947,10 +116947,10 @@
 "wjN" = (
 /obj/effect/turf_decal/stripes,
 /obj/structure/table/glass,
-/obj/item/slime_scanner{
+/obj/item/slime_rancher_scanner{
 	pixel_y = 13
 	},
-/obj/item/slime_scanner{
+/obj/item/slime_rancher_scanner{
 	pixel_x = 4;
 	pixel_y = 13
 	},

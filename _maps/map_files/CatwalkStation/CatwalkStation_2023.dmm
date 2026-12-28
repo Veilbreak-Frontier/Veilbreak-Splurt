@@ -81973,7 +81973,7 @@
 /turf/open/openspace,
 /area/station/hallway/primary/central)
 "vNf" = (
-/obj/machinery/processor/slime,
+/obj/machinery/extract_compressor,
 /obj/effect/turf_decal/trimline/purple/filled/line{
 	dir = 4
 	},

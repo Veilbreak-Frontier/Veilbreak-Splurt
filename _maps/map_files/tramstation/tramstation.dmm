@@ -36220,7 +36220,7 @@
 /area/station/engineering/atmos)
 "lyQ" = (
 /obj/effect/turf_decal/trimline/purple/filled/line,
-/obj/machinery/processor/slime,
+/obj/machinery/extract_compressor,
 /turf/open/floor/iron/white,
 /area/station/science/xenobiology)
 "lyR" = (

@@ -6071,7 +6071,7 @@
 /area/station/engineering/supermatter/room)
 "ces" = (
 /obj/effect/turf_decal/trimline/purple/filled/line,
-/obj/machinery/processor/slime,
+/obj/machinery/extract_compressor,
 /obj/effect/turf_decal/bot_white,
 /turf/open/floor/iron,
 /area/station/science/xenobiology)

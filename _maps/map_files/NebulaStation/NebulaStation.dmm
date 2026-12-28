@@ -34841,7 +34841,7 @@
 	},
 /area/station/maintenance/starboard/fore)
 "fhd" = (
-/obj/machinery/processor/slime,
+/obj/machinery/extract_compressor,
 /obj/structure/cable,
 /obj/effect/turf_decal/trimline/purple,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
@@ -104629,7 +104629,7 @@
 /turf/open/floor/iron/dark,
 /area/station/hallway/secondary/exit/departure_lounge)
 "puv" = (
-/obj/machinery/processor/slime,
+/obj/machinery/extract_compressor,
 /obj/structure/cable,
 /obj/effect/turf_decal/trimline/purple,
 /turf/open/floor/iron/dark/diagonal,

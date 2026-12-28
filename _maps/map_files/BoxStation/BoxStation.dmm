@@ -16538,7 +16538,7 @@
 	dir = 4
 	},
 /obj/machinery/light/directional/south,
-/obj/machinery/processor/slime,
+/obj/machinery/extract_compressor,
 /obj/effect/turf_decal/delivery/white{
 	color = "#a56dc2"
 	},
@@ -17496,7 +17496,7 @@
 /obj/structure/table/reinforced,
 /obj/item/assembly/igniter,
 /obj/item/assembly/igniter,
-/obj/item/slime_scanner{
+/obj/item/slime_rancher_scanner{
 	pixel_x = -6
 	},
 /obj/machinery/light/directional/south,
@@ -49966,7 +49966,7 @@
 /area/station/security/interrogation)
 "lDC" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/processor/slime,
+/obj/machinery/extract_compressor,
 /turf/open/floor/iron,
 /area/station/maintenance/port/fore)
 "lDO" = (
@@ -51294,7 +51294,7 @@
 	color = "#a56dc2";
 	dir = 5
 	},
-/obj/item/slime_scanner{
+/obj/item/slime_rancher_scanner{
 	pixel_x = -6
 	},
 /turf/open/floor/iron/dark/smooth_large,

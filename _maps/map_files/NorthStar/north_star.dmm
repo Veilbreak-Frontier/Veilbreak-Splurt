@@ -36123,7 +36123,7 @@
 /turf/open/floor/iron/white,
 /area/station/medical/storage)
 "iWz" = (
-/obj/machinery/processor/slime,
+/obj/machinery/extract_compressor,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/mineral/plastitanium/pod/light,
 /area/station/maintenance/floor3/starboard)
@@ -74431,7 +74431,7 @@
 /turf/open/floor/catwalk_floor,
 /area/station/maintenance/floor3/port/aft)
 "suv" = (
-/obj/machinery/processor/slime,
+/obj/machinery/extract_compressor,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
