@@ -31062,7 +31062,7 @@
 	dir = 1
 	},
 /obj/item/clipboard,
-/obj/item/slime_scanner,
+/obj/item/slime_rancher_scanner,
 /obj/item/stack/sheet/mineral/plasma,
 /turf/open/floor/iron/white,
 /area/station/science/xenobiology)
@@ -32603,7 +32603,7 @@
 /turf/open/floor/iron/white,
 /area/station/science/cytology)
 "ird" = (
-/obj/machinery/processor/slime,
+/obj/machinery/extract_compressor,
 /obj/effect/turf_decal/stripes/line{
 	dir = 9
 	},

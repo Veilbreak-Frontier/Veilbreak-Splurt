@@ -1,5 +1,9 @@
 /obj/item/organ/tongue/copy_traits_from(obj/item/organ/tongue/old_tongue, copy_actions = FALSE)
 	. = ..()
+	//VEILBREAK EDIT
+	if(!old_tongue)
+		return
+	//VEILBREAK EDIT
 	// make sure we get food preferences too, because those are now tied to tongues for some reason
 	liked_foodtypes = old_tongue.liked_foodtypes
 	disliked_foodtypes = old_tongue.disliked_foodtypes

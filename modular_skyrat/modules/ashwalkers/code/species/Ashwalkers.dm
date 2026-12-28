@@ -30,6 +30,10 @@
 	var/datum/status_effect/ashwalker_damage/ashie_damage = living_target.has_status_effect(/datum/status_effect/ashwalker_damage)
 	if(!ashie_damage)
 		ashie_damage = living_target.apply_status_effect(/datum/status_effect/ashwalker_damage)
+	//VEILBREAK EDIT
+	if(!ashie_damage)
+		return
+	//VEILBREAK EDIT
 	ashie_damage.register_mob_damage(living_target)
 
 /**

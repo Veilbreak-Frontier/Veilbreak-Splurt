@@ -5020,7 +5020,7 @@
 "bLI" = (
 /obj/effect/turf_decal/bot_red,
 /obj/effect/turf_decal/stripes/line,
-/obj/machinery/processor/slime,
+/obj/machinery/extract_compressor,
 /turf/open/floor/iron/white/textured_large,
 /area/station/science/xenobiology)
 "bMb" = (
@@ -49014,7 +49014,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
-/obj/machinery/processor/slime,
+/obj/machinery/extract_compressor,
 /turf/open/floor/iron/white/textured_large,
 /area/station/science/xenobiology)
 "qUl" = (

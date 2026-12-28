@@ -15851,7 +15851,7 @@
 /turf/open/floor/iron,
 /area/station/cargo/miningdock)
 "ihl" = (
-/obj/machinery/processor/slime,
+/obj/machinery/extract_compressor,
 /turf/open/floor/engine,
 /area/station/science/xenobiology)
 "ihx" = (
@@ -40315,7 +40315,7 @@
 /obj/structure/table/reinforced,
 /obj/item/assembly/igniter,
 /obj/item/assembly/igniter,
-/obj/item/slime_scanner{
+/obj/item/slime_rancher_scanner{
 	pixel_x = -6
 	},
 /turf/open/floor/engine{
