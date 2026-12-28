@@ -1,20 +1,3 @@
-/obj/effect/abstract/liquid_turf
-	var/custom_fluid_color = null
-
-/obj/effect/abstract/liquid_turf/set_reagent_color_for_liquid()
-	if(custom_fluid_color)
-		color = custom_fluid_color
-		return
-	return ..()
-
-/mob/living/carbon/human/proc/get_custom_fluid_color()
-	var/feat_color = dna?.features?["custom_fluid_color"]
-	if(feat_color)
-		return feat_color
-	if(client?.prefs?.read_preference(/datum/preference/toggle/custom_fluid_color))
-		return client.prefs.read_preference(/datum/preference/color/fluid_color)
-	return null
-
 // Bridges detached Dullahan heads (both on the ground and held in hand) into the Mob
 // Interaction menu, mouth requirement checks, and in-round consent toggle synchronization.
 
@@ -241,8 +224,12 @@
 
 	if(reagent_type)
 		head_turf.add_liquid(reagent_type, overflow)
-		if(head_turf.liquids && reagent_color)
-			head_turf.liquids.custom_fluid_color = reagent_color
-			head_turf.liquids.set_reagent_color_for_liquid()
+		if(head_turf.liquids)
+			if(reagent_color)
+				head_turf.liquids.custom_fluid_color = reagent_color
+				head_turf.liquids.set_reagent_color_for_liquid()
+			if(cumming.has_custom_fluid_glow())
+				head_turf.liquids.custom_fluid_glow = TRUE
+				head_turf.liquids.update_appearance()
 
 	tether.detached_head.visible_message(span_userlove("Excess fluid spills from [tether.detached_head]'s throat onto [head_turf]!"))

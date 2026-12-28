@@ -6,11 +6,16 @@ import {
 } from '../../base';
 
 export const custom_fluid_color: FeatureToggle = {
-  name: 'Custom Fluid Color Enable',
+  name: 'Cum Color Enable',
   component: CheckboxInput,
 };
 
 export const fluid_color: Feature<string> = {
-  name: 'Custom Fluid Color',
+  name: 'Cum Color',
   component: FeatureColorInput,
+};
+
+export const custom_fluid_glow: FeatureToggle = {
+  name: 'Cum Glow',
+  component: CheckboxInput,
 };

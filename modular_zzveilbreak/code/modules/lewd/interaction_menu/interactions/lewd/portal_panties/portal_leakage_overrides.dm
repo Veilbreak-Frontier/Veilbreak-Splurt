@@ -45,6 +45,7 @@
 	var/foreign_cum_volume = 0
 	var/foreign_cum_type = /datum/reagent/consumable/cum
 	var/foreign_cum_color = null
+	var/foreign_cum_glow = FALSE
 
 /obj/item/organ/genital/proc/record_foreign_cum(mob/living/carbon/human/donor, amount)
 	if(!istype(donor) || amount <= 0)
@@ -59,6 +60,7 @@
 		foreign_cum_color = donor_reagent.color
 	else
 		foreign_cum_color = null
+	foreign_cum_glow = donor.has_custom_fluid_glow()
 	foreign_cum_volume = min(foreign_cum_volume + amount, internal_fluid_maximum || 100)
 	if(reagents && reagents.total_volume < foreign_cum_volume)
 		reagents.add_reagent(foreign_cum_type, foreign_cum_volume - reagents.total_volume)
@@ -98,8 +100,12 @@
 			var/reagent_type = filled_organ.foreign_cum_type || /datum/reagent/consumable/cum
 			came_in.add_cum_splatter_floor(recipient_turf, cum_reagent = reagent_type)
 			var/obj/effect/decal/cleanable/cum/stain = locate(/obj/effect/decal/cleanable/cum) in recipient_turf
-			if(stain && filled_organ.foreign_cum_color)
-				stain.color = filled_organ.foreign_cum_color
+			if(stain)
+				if(filled_organ.foreign_cum_color)
+					stain.color = filled_organ.foreign_cum_color
+				if(filled_organ.foreign_cum_glow)
+					stain.emissive_alpha = 200
+					stain.update_appearance()
 
 /obj/item/organ/genital/process(seconds_per_tick)
 	if(!ishuman(owner) || !reagents || reagents.total_volume <= 10 || foreign_cum_volume <= 10)
@@ -122,15 +128,23 @@
 			if(!(locate(/obj/effect/decal/cleanable/cum) in T))
 				human_owner.add_cum_splatter_floor(T, female = istype(src, /obj/item/organ/genital/vagina), cum_reagent = reagent_type)
 				var/obj/effect/decal/cleanable/cum/stain = locate(/obj/effect/decal/cleanable/cum) in T
-				if(stain && foreign_cum_color)
-					stain.color = foreign_cum_color
+				if(stain)
+					if(foreign_cum_color)
+						stain.color = foreign_cum_color
+					if(foreign_cum_glow)
+						stain.emissive_alpha = 200
+						stain.update_appearance()
 			var/datum/reagents/LeakR = new(drip_volume)
 			reagents.trans_to(LeakR, drip_volume)
 			foreign_cum_volume = max(0, foreign_cum_volume - drip_volume)
 			T.add_liquid_from_reagents(LeakR, FALSE, 1)
-			if(T.liquids && foreign_cum_color)
-				T.liquids.custom_fluid_color = foreign_cum_color
-				T.liquids.set_reagent_color_for_liquid()
+			if(T.liquids)
+				if(foreign_cum_color)
+					T.liquids.custom_fluid_color = foreign_cum_color
+					T.liquids.set_reagent_color_for_liquid()
+				if(foreign_cum_glow)
+					T.liquids.custom_fluid_glow = TRUE
+					T.liquids.update_appearance()
 			qdel(LeakR)
 	if(reagents.total_volume <= 10 || foreign_cum_volume <= 10)
 		STOP_PROCESSING(SSprocessing, src)

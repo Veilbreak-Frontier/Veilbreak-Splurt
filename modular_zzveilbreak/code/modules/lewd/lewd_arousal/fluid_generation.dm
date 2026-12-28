@@ -44,6 +44,7 @@
 		if(regen > free_space)
 			regen = free_space
 		breasts.reagents.add_reagent(breasts.internal_fluid_datum, regen)
+		breasts.apply_owner_custom_fluid_traits()
 
 /datum/status_effect/body_fluid_regen/testes/tick(seconds_between_ticks)
 	var/mob/living/carbon/human/affected_human = owner
@@ -59,6 +60,7 @@
 		var/size_mult = max(affected_human.dna?.features?["balls_size"] || 1, 0.5)
 		var/regen = (testes.reagents.maximum_volume / 600) * 5 * size_mult
 		testes.reagents.add_reagent(testes.internal_fluid_datum, regen)
+		testes.apply_owner_custom_fluid_traits()
 
 /datum/status_effect/body_fluid_regen/vagina/tick(seconds_between_ticks)
 	var/mob/living/carbon/human/affected_human = owner
@@ -74,5 +76,6 @@
 		var/size_mult = max(affected_human.dna?.features?["vagina_size"] || affected_human.dna?.features?["clit_size"] || 1, 0.5)
 		var/regen = (vagina.reagents.maximum_volume / 600) * 5 * size_mult
 		vagina.reagents.add_reagent(vagina.internal_fluid_datum, regen)
+		vagina.apply_owner_custom_fluid_traits()
 	else
 		vagina.reagents.remove_reagent(vagina.internal_fluid_datum, -0.05)
