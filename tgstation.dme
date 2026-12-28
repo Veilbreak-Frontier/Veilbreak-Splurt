@@ -12225,4 +12225,5 @@
 #include "modular_zzveilbreak\code\modules\vending\clothesmate_cache.dm"
 #include "modular_zzveilbreak\code\modules\mob\flavor_markdown_examine.dm"
 #include "modular_zzveilbreak\code\modules\machinery\charger_grid_fallback.dm"
+#include "modular_zzveilbreak\code\datums\changelog\changelog_fixes.dm"
 // END_INCLUDE
