@@ -238,7 +238,9 @@
 		if(TURF_PATHING_PASS_NO)
 			return TRUE
 
-	var/static/list/directional_blocker_cache = typecacheof(list(/obj/structure/window, /obj/machinery/door/window, /obj/structure/railing, /obj/machinery/door/firedoor/border_only))
+	//VEILBREAK EDIT START - SLIME_RANCHER
+	var/static/list/directional_blocker_cache = typecacheof(list(/obj/structure/window, /obj/machinery/door/window, /obj/structure/railing, /obj/machinery/door/firedoor/border_only, /obj/structure/slime_pen_barrier))
+	//VEILBREAK EDIT END - SLIME_RANCHER
 	// Source border object checks
 	for(var/obj/border in src)
 		if(!directional_blocker_cache[border.type])

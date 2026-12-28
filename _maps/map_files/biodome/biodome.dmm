@@ -29317,7 +29317,7 @@
 /area/station/command/heads_quarters/hop)
 "koy" = (
 /obj/item/radio/intercom/directional/east,
-/obj/machinery/processor/slime,
+/obj/machinery/extract_compressor,
 /obj/machinery/light/directional/east,
 /obj/structure/cable,
 /obj/effect/turf_decal/delivery,

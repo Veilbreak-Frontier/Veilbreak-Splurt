@@ -2638,7 +2638,7 @@
 "aNt" = (
 /obj/effect/turf_decal/bot,
 /obj/structure/window/reinforced/spawner/directional/north,
-/obj/machinery/processor/slime,
+/obj/machinery/extract_compressor,
 /obj/machinery/button/door/directional/south{
 	id = "xeno4";
 	name = "Creature Cell 4 Toggle";

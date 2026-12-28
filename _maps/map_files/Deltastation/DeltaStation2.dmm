@@ -52487,7 +52487,7 @@
 /turf/open/floor/iron,
 /area/station/maintenance/starboard/lesser)
 "mVe" = (
-/obj/machinery/processor/slime,
+/obj/machinery/extract_compressor,
 /obj/effect/turf_decal/bot_red,
 /turf/open/floor/iron/dark,
 /area/station/science/xenobiology)

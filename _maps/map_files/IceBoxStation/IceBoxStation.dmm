@@ -16306,7 +16306,7 @@
 /turf/open/misc/ice/coldroom,
 /area/station/service/kitchen/coldroom)
 "eyR" = (
-/obj/machinery/processor/slime,
+/obj/machinery/extract_compressor,
 /obj/structure/window/reinforced/spawner/directional/south,
 /turf/open/floor/iron,
 /area/station/science/xenobiology)
@@ -18457,7 +18457,7 @@
 /area/station/hallway/secondary/exit/departure_lounge)
 "fdl" = (
 /obj/structure/cable,
-/obj/machinery/processor/slime,
+/obj/machinery/extract_compressor,
 /obj/effect/turf_decal/stripes/line{
 	dir = 10
 	},

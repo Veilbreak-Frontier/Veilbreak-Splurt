@@ -131,7 +131,9 @@
 		return
 	UnregisterSignal(orbiter, list(COMSIG_MOVABLE_MOVED, COMSIG_ATOM_BEFORE_SHUTTLE_MOVE, COMSIG_ATOM_AFTER_SHUTTLE_MOVE))
 	SEND_SIGNAL(parent, COMSIG_ATOM_ORBIT_STOP, orbiter)
-	orbiter.SpinAnimation(0, 0)
+	//VEILBREAK EDIT START - SLIME_RANCHER
+	orbiter.SpinAnimation(0, 0, parallel = FALSE)
+	//VEILBREAK EDIT END - SLIME_RANCHER
 	if(istype(orbiter_list[orbiter],/matrix)) //This is ugly.
 		orbiter.transform = orbiter_list[orbiter]
 	orbiter_list -= orbiter
