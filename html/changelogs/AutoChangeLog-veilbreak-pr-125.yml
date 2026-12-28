@@ -1,0 +1,8 @@
+author: "fenfen"
+delete-after: True
+changes:
+  - rscadd: "Added the Persistent Personal Notebook loadout item under Miscellaneous with endless pages, custom naming, cover colors, copy-to-paper, and rich FlavorMarkdown formatting."
+  - bugfix: "Fixed Knitting skill experience failing to persist per character across rounds."
+  - bugfix: "Fixed a compile include order warning between Redgrub and Slime Rancher attack handlers."
+  - rscadd: "Added Silicon Art Reference and Silicon Art Reference (NSFW) options to the Silicon character preferences tab and wired them into the Silicon examine panel."
+  - rscdel: "Removed the obsolete Silicon Headshot and Silicon Headshot (NSFW) fields from the Silicon preferences tab."
