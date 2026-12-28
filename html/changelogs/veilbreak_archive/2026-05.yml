@@ -9,6 +9,10 @@
 2026-05-06:
   fenfen:
   - bugfix: Prevented modsuits from eating items during activation and rescanning.
+2026-05-09:
+  nights-fury:
+  - tweak: Updated PDA Guest Access Pass permissions and fixed missing Ghost Cafe
+      and winter apartment floor sprites.
 2026-05-12:
   fenfen:
   - rscadd: Reactivated the Medical Crossbow and Bluespace Syringe Gun with updated
@@ -16,14 +20,30 @@
 2026-05-13:
   fenfen:
   - bugfix: Fixed ckey-locked loadout item checks.
+2026-05-14:
+  nights-fury:
+  - bugfix: Fixed loadout UI display and loadout preference selection bugs.
+2026-05-16:
+  nights-fury:
+  - bugfix: Fixed Ashwalker suffocation when ghost-role quirks replace lungs, and
+      respected ghost-role preferences on Ashwalker slave spawns.
 2026-05-17:
   fenfen:
   - bugfix: Fixed tattoo savefile persistence across character slots and donator rank
       loadout checks.
+  nights-fury:
+  - bugfix: Fixed loadout savefile persistence and quirk loadout migrations.
+2026-05-18:
+  nights-fury:
+  - rscadd: Expanded public and donator loadout categories, loadout item display,
+      and preference migration handling.
 2026-05-19:
   fenfen:
   - bugfix: Fixed Online Jukebox configuration and UI issues, Hilbert's Hotel cooldowns,
       and donator loadout categories.
+  nights-fury:
+  - tweak: Adjusted Rich and Filthy Rich expert power payouts and updated fusion reaction
+      details.
 2026-05-20:
   fenfen:
   - rscadd: Added multi-branch changelog support (/tg/, Bubber, Splurt, and Veilbreak)

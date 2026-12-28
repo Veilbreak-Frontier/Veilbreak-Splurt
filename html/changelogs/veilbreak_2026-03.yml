@@ -1,46 +1,49 @@
+2026-03-23:
+  nights-fury:
+  - tweak: Adjusted supermatter waste gas output and removed pyro from supermatter extra effects.
+  - bugfix: Fixed heat-exchange pipe thermal behavior and BSRPD issues.
 2026-03-24:
   fenfen:
-  - rscadd: Initialized Veilbreak-Frontier modular systems, SSFrontier station and
-      arrival shuttles, Void/Bluespace atmospherics, Quark Matter, and custom fusion
-      reactions.
-  - rscadd: Added Void Portal dungeons, Portal Control console, Entropic Converter,
-      Void Miner, Mole Pump, and Void's Blessing techweb nodes.
-  - rscadd: Added the Succubus antagonist, Will to Live, Ignite, Static, and Hard
-      of Hearing quirks, Expanding Fire Ring, and custom bosses (Inai and Melos Vecare).
-  - rscadd: Added the Tattoo Kit system with custom tattoo icons and TGUI designer,
-      plus the Online Jukebox.
+  - rscadd: Initialized Veilbreak-Frontier modular systems, SSFrontier station and arrival shuttles, Void/Bluespace atmospherics, Quark Matter, and custom fusion reactions.
+  - rscadd: Added Void Portal dungeons, Portal Control console, Entropic Converter, Void Miner, Mole Pump, and Void's Blessing techweb nodes.
+  - rscadd: Added the Succubus antagonist, Will to Live, Ignite, Static, and Hard of Hearing quirks, Expanding Fire Ring, and custom bosses (Inai and Melos Vecare).
+  - rscadd: Added the Tattoo Kit system with custom tattoo icons and TGUI designer, plus the Online Jukebox.
   - rscdel: Removed Poly the parrot and parrot possession events across maps.
-  - bugfix: Fixed TGS database initialization race conditions, double round creation,
-      title screen startup, and donator loadout checks.
+  - bugfix: Fixed TGS database initialization race conditions, double round creation, title screen startup, and donator loadout checks.
 2026-03-25:
   fenfen:
-  - bugfix: Fixed forensic blood DNA tracking, beam rendering, part replacers, and
-      BSRPD issues.
+  - bugfix: Fixed forensic blood DNA tracking, beam rendering, part replacers, and BSRPD issues.
   - tweak: Updated chugging mechanics and multi-branch changelog UI display.
+  nights-fury:
+  - rscadd: Added Delirium gas mixtures, breathable delirium lungs, delirium breakdown reactions, and supermatter hallucination effects.
+  - tweak: Added healium to fusion reactions.
 2026-03-26:
   fenfen:
-  - bugfix: Resolved Online Jukebox initialization race conditions and round claim
-      ordering.
+  - bugfix: Resolved Online Jukebox initialization race conditions and round claim ordering.
+  nights-fury:
+  - tweak: Reworked Void Miner behavior, Delirium breakdown reactions, and atmospheric overlay definitions.
 2026-03-27:
   fenfen:
   - rscadd: Added character JSON import/export support and bodywriting preferences.
-  - bugfix: Fixed tattoo save/load persistence, action button nullchecks, and NT Representative
-      headset radio flags.
+  - bugfix: Fixed tattoo save/load persistence, action button nullchecks, and NT Representative headset radio flags.
   - rscdel: Removed legacy relay hooks from skin and defines.
 2026-03-28:
   fenfen:
-  - bugfix: Fixed skeleton rot handling, breeding runtimes, transit tube pods, remote
-      material components, and fennec mobs.
+  - bugfix: Fixed skeleton rot handling, breeding runtimes, transit tube pods, remote material components, and fennec mobs.
   - map: Updated SSFrontier map layout.
 2026-03-29:
   fenfen:
-  - refactor: Overhauled Void Portal dungeon initialization, air/lighting setup, portal
-      linking, and async map loading.
+  - refactor: Overhauled Void Portal dungeon initialization, air/lighting setup, portal linking, and async map loading.
+  nights-fury:
+  - tweak: Adjusted Void Miner logic and added mapdiff bot workflow support.
 2026-03-30:
   fenfen:
-  - bugfix: Isolated Online Jukebox sound channels and fixed audio falloff and stop
-      behavior.
+  - bugfix: Isolated Online Jukebox sound channels and fixed audio falloff and stop behavior.
   - bugfix: Fixed z-level lighting initialization for generated dungeon levels.
+  nights-fury:
+  - balance: Rebalanced Void Miner ore yields.
 2026-03-31:
   fenfen:
   - bugfix: Fixed elegant heels outfit checks.
+  nights-fury:
+  - balance: Adjusted fusion heat generation and enabled gateway configuration.

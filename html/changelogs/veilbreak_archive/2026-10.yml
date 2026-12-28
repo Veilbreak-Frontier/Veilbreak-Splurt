@@ -1,9 +1,20 @@
+2026-10-03:
+  nights-fury:
+  - bugfix: Fixed Void Laser Optic Puzzle beam range, braking, duplicate TGUI popups,
+      and dungeon config defines.
+2026-10-05:
+  Guidance:
+  - map: Updated SSFrontier station layout and the Apartment Capsule template.
 2026-10-13:
   fenfen:
   - bugfix: Fixed Ashwalker crusher weapon behavior.
 2026-10-14:
   fenfen:
   - qol: Improved character slot copying in the Preferences menu.
+2026-10-18:
+  nights-fury:
+  - balance: Toned down Lavaland fauna AI targeting and telegraph aggression.
+  - bugfix: Fixed HUD overlay issues with Thaumaturge Hemomancy.
 2026-10-22:
   fenfen:
   - bugfix: Fixed boulder processing and character preview rendering issues.
@@ -11,21 +22,36 @@
   fenfen:
   - bugfix: Fixed character height scaling in preferences preview and increased iPod
       storage capacity.
+  nights-fury:
+  - bugfix: Fixed Limbs page and Character Preview background rendering in Preferences.
 2026-10-27:
+  Guidance:
+  - map: Updated SSFrontier station layout.
   fenfen:
   - rscadd: Unlocked Protean promotion options across jobs.
   - bugfix: Fixed robotic brain surgery locations, Bitrunner double damage, Robodrobe
       vending machines, bileworm behavior, smartfridge examine text, and drying racks.
+  nights-fury:
+  - rscadd: Added Void Infusion support for the Kinetic Crusher.
 2026-10-28:
   fenfen:
   - bugfix: Fixed crew monitor faction and z-level tracking, quantum keycard GAGS
       configs, and character preview UI layout.
+  nights-fury:
+  - tweak: Switched the Void-infused Kinetic Crusher cleave effect to a proc chance
+      and refined animation timing.
 2026-10-29:
   fenfen:
   - bugfix: Fixed alternative job title assignments and medical console tracking.
+  nights-fury:
+  - refactor: Reworked Void Healer, Melee, and Ranged dungeon mob AI onto behavior
+      trees.
 2026-10-30:
   fenfen:
   - bugfix: Fixed operating computer patient laydown detection.
 2026-10-31:
   fenfen:
   - bugfix: Fixed open floor context menu item pickup handling.
+  nights-fury:
+  - bugfix: Fixed Syndicate crew monitor tracking, Void AI pathfinding, and Character
+      Preview UI issues.

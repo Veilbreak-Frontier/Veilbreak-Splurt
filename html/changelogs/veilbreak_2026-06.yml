@@ -1,6 +1,29 @@
+2026-06-09:
+  nights-fury:
+  - bugfix: Fixed Veilbreak surgery operations, tattoo removal, and upstream merge
+      compatibility issues.
+2026-06-10:
+  nights-fury:
+  - bugfix: Fixed research design spritesheet asset generation and blooper subsystem
+      issues.
 2026-06-20:
   fenfen:
   - bugfix: Updated robotic customization styles and fixed Nightclub condo map issues.
+2026-06-21:
+  nights-fury:
+  - bugfix: Fixed material container and UI icon rendering across Autolathe, Exosuit
+      Fabricator, Component Printer, Flatpacker, and Ore Silo.
+2026-06-24:
+  nights-fury:
+  - bugfix: Fixed widescreen aspect ratio preference handling.
+2026-06-25:
+  nights-fury:
+  - tweak: Refined lathe material icon rendering.
+2026-06-26:
+  nights-fury:
+  - tweak: Updated blooper voice customization preferences and subsystem handling.
 2026-06-30:
   fenfen:
   - bugfix: Fixed blooper voice preferences and species type helper checks.
+  nights-fury:
+  - tweak: Refined PDA Guest Access Pass UI and fabrication material icon fallbacks.

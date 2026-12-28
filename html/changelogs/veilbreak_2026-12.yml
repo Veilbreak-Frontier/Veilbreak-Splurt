@@ -4,6 +4,22 @@
   - qol: Custom vendors now tell you to link your ID before loading items instead
       of failing silently.
   - bugfix: Custom vendor UI now refreshes after a canister restock.
+2026-12-02:
+  Guidance:
+  - map: Updated SSFrontier station layout.
+  fenfen:
+  - bugfix: Fixed alternative job title overrides from Splurt.
+2026-12-05:
+  Guidance:
+  - map: Reworked the SSFrontier bar and permabrig areas.
+2026-12-06:
+  nights-fury:
+  - bugfix: Fixed map-mode tally SQL schema queries and player ready-up handling.
+2026-12-07:
+  Guidance:
+  - map: Updated SSFrontier station layout.
+  nights-fury:
+  - tweak: Configured Freeform Storyteller mode.
 2026-12-08:
   fenfen:
   - bugfix: Fixed ashwalker slave caskets assigning mismatched lungs and tongues.
@@ -14,7 +30,21 @@
   - qol: Allowed picking up, throwing, and catching featherweight and micro characters.
   - bugfix: Prevented closets from spawning packing peanuts and fixed cybernetic ears
       overriding existing character ears.
+  nights-fury:
+  - rscadd: Expanded Character Powers with new Theologist, Thaumaturge, Psyker, Imbued,
+      Cultivator, Aberrant, and Warfighter abilities, organs, and sound effects.
+  - rscadd: Expanded Xenobiology with prismatic, regenerative, reproductive, and stabilized
+      slime crossbreeds, Redgrubs, and warped rooms.
+  - qol: Added preview play buttons for character laugh and scream voice preferences.
+2026-12-09:
+  Guidance:
+  - map: Updated SSFrontier station layout.
+2026-12-10:
+  Guidance:
+  - map: Updated SSFrontier station layout.
 2026-12-11:
+  Guidance:
+  - map: Updated the Blackmarket space ruin map.
   fenfen:
   - qol: Expanded tailbags to 6 slots and allowed them to hold small items.
   - bugfix: Stopped ore vent node drones from scurrying toward twin nodes and fixed
@@ -24,6 +54,9 @@
       security jobs appropriate language knowledge.
   - tweak: Reworked monophobia interactions around plushies and comfort items.
   - bugfix: Fixed limb and body marking conflicts across species.
+  nights-fury:
+  - rscadd: Added the Mentor Mouse of the Bountiful Harvest verb and fixed medical
+      storage item issues.
 2026-12-12:
   fenfen:
   - rscadd: Added holo-chassis slot support for pAIs.
@@ -37,6 +70,8 @@
       UI.
   - rscadd: Added temporary tattoos and refactored the tattoo kit interface and removal
       tools.
+  nights-fury:
+  - tweak: Reworked Voidshard behavior.
 2026-12-13:
   fenfen:
   - qol: Added a mute toggle for the interaction menu ping sound.
@@ -47,12 +82,22 @@
   - bugfix: Fixed multi-egg pregnancy handling, locked portal fleshlights, and shuttle
       lighting.
 2026-12-14:
+  Guidance:
+  - map: Updated SSFrontier station layout.
   fenfen:
   - bugfix: Fixed ore silo overwrite conflicts and granted paramedics access to Cargo
       and the Lavaland base.
   - rscadd: Added allergen indicators to medical HUDs.
   - bugfix: Resolved body marking and horn layering conflicts.
   - bugfix: Finalized camera capture pipeline rescaling and shadow rendering fixes.
+2026-12-15:
+  Guidance:
+  - map: Updated CentCom station maps.
+2026-12-16:
+  nights-fury:
+  - rscadd: Added the TGUI Veilbreak Ban Panel with ban creation, editing, and role-picker
+      tabs.
+  - bugfix: Fixed camera capture pipeline and compositor issues.
 2026-12-17:
   fenfen:
   - rscadd: Added the Lisp and Multi-Arm quirks with HUD slot support.
@@ -74,6 +119,9 @@
   fenfen:
   - rscadd: Added the AI Uplink Brain to the advanced research techweb node.
   - tweak: Improved multi-arm sprites for moths.
+  nights-fury:
+  - rscadd: Added the Theologist Soothing Hymn power and adjusted Cultivator energy
+      handling.
 2026-12-21:
   fenfen:
   - bugfix: Fixed tattoo kit persistence, Love Dice storage, and simple mob color
@@ -111,6 +159,8 @@
   - balance: Adjusted Lavaland ash storm durations and ore vent behavior.
   - bugfix: Fixed airlock cycling, sensor device alarm runtimes, and asset JSON loading.
   - soundadd: Added expanded voice bark and instrument sound effects.
+  nights-fury:
+  - bugfix: Fixed sensor device alarm and organ movement runtime errors.
 2026-12-28:
   fenfen:
   - bugfix: Fixed ClothesMate vendor caching, mail delivery issues, and loadout category/preset
@@ -121,3 +171,16 @@
       guide for flavor text, OOC notes, and character ads.
   - rscadd: Added Cum Color and Cum Glow character customization preferences across
       containers, splatters, puddles, and dripping.
+  - rscadd: Restored the Bluespace Tray and its Protolathe design under Applied Bluespace
+      Research.
+  - qol: Added a prominent red rules and expectations banner when spawning as a Stowaway.
+  - bugfix: Fixed the Ashwalker home tendril failing to passively heal nearby or resting
+      Ashwalkers and restored full mutant bodypart and appearance restoration on interact
+      or egg revival.
+  nights-fury:
+  - tweak: Adjusted lizard and zombie species customization definitions.
+2026-12-29:
+  fenfen:
+  - bugfix: Fixed the Gargoyle quirk failing to heal brute, burn, toxin, oxygen, and
+      blood loss while solidified in statue form, and added a completion notice when
+      fully healed.

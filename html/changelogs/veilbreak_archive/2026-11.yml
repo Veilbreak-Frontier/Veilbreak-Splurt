@@ -1,6 +1,14 @@
 2026-11-01:
+  Guidance:
+  - map: Updated the Lavaland surface crashsite ruin map.
   fenfen:
   - bugfix: Fixed mob examine handling.
+  nights-fury:
+  - tweak: Adjusted mob examine layout ordering.
+2026-11-03:
+  nights-fury:
+  - bugfix: Fixed Ignite quirk incantation preferences and hardened void tiles against
+      cyborg damage.
 2026-11-04:
   fenfen:
   - bugfix: Fixed portal fluid routing, portal leakage spam, and lewd interaction/knotting
@@ -35,6 +43,8 @@
       via service protolathe.
   - qol: Tattoo kit is now able to be bought in the LustWish.
 2026-11-24:
+  Guidance:
+  - map: Updated SSFrontier station layout.
   MysteryMan21333:
   - rscadd: Faction/codename tagging (misc one-liners)
   - rscadd: Syndicate access-management program (software only)
@@ -55,10 +65,15 @@
 2026-11-26:
   Vhariik:
   - qol: removed flaps from genetics
+2026-11-27:
+  nights-fury:
+  - rscadd: Added new Void Infusion options and updated the Void Infuser UI.
 2026-11-28:
   MysteryMan21333:
   - rscadd: Chem, soda, and booze dispensers can now be hacked via their wiring to
       dispense the secret reagents normally locked behind an emag.
+  nights-fury:
+  - balance: Rebalanced Void Infusions, fusion reactions, and quark matter behavior.
 2026-11-30:
   MysteryMan21333:
   - bugfix: Fixed roundstart double-spawns and "phantom" job occupations locking roles
