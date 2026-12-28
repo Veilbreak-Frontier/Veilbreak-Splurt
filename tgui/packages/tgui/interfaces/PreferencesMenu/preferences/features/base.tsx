@@ -25,6 +25,14 @@ import {
   type PreferencesMenuData,
 } from '../../types';
 import { useServerPrefs } from '../../useServerPrefs';
+// VEILBREAK EDIT START - Flavor text markdown editor hook
+import {
+  FeatureFormattedTextInput,
+  FORMATTED_TEXT_FEATURE_IDS,
+} from 'tgui/interfaces/Veilbreak/FlavorMarkdown/FeatureFormattedTextInput';
+export { FeatureFormattedTextInput };
+// VEILBREAK EDIT END
+
 
 export function sortChoices(array: [string, ReactNode][]) {
   return sortBy(array, [([name]) => name]);
@@ -271,6 +279,11 @@ export function FeatureShortTextInput(
 export const FeatureTextInput = (
   props: FeatureValueProps<string, string, FeatureShortTextData>,
 ) => {
+  // VEILBREAK EDIT START - Delegate formatted text features to Veilbreak editor
+  if (FORMATTED_TEXT_FEATURE_IDS.has(props.featureId)) {
+    return <FeatureFormattedTextInput {...props} />;
+  }
+  // VEILBREAK EDIT END
   if (!props.serverData) {
     return <Box>Loading...</Box>;
   }

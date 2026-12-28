@@ -12,6 +12,9 @@ import {
 import { resolveAsset } from '../assets';
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
+// VEILBREAK EDIT START - Flavor text markdown renderer
+import { renderFlavorMarkdown } from './Veilbreak/FlavorMarkdown/flavorMarkdown';
+// VEILBREAK EDIT END
 
 const formatURLs = (text) => {
   if (!text) return;
@@ -203,7 +206,9 @@ export const ExaminePanel = () => {
                       lineHeight="1.7"
                       textIndent="3em"
                     >
-                      {formatURLs(flavor_text)}
+                      {/* VEILBREAK EDIT START - Flavor text markdown */}
+                      {renderFlavorMarkdown(flavor_text)}
+                      {/* VEILBREAK EDIT END */}
                     </Section>
                   )}
                   {tabIndex === 2 && (
@@ -217,7 +222,9 @@ export const ExaminePanel = () => {
                       lineHeight="1.7"
                       textIndent="3em"
                     >
-                      {formatURLs(flavor_text_nsfw)}
+                      {/* VEILBREAK EDIT START - Flavor text markdown */}
+                      {renderFlavorMarkdown(flavor_text_nsfw)}
+                      {/* VEILBREAK EDIT END */}
                     </Section>
                   )}
                   {tabIndex === 3 && (
@@ -232,7 +239,7 @@ export const ExaminePanel = () => {
                       textIndent="3em"
                     >
                       {custom_species
-                        ? formatURLs(custom_species_lore)
+                        ? /* VEILBREAK EDIT - Flavor text markdown */ renderFlavorMarkdown(custom_species_lore)
                         : 'Just a normal space dweller.'}
                     </Section>
                   )}
@@ -268,7 +275,9 @@ export const ExaminePanel = () => {
                       fontSize="14px"
                       lineHeight="1.5"
                     >
-                      <Stack.Item>{formatURLs(ooc_notes)}</Stack.Item>
+                      {/* VEILBREAK EDIT START - Flavor text markdown */}
+                      <Stack.Item>{renderFlavorMarkdown(ooc_notes)}</Stack.Item>
+                      {/* VEILBREAK EDIT END */}
                     </Section>
                   )}
                   {lowerTabIndex === 2 && (
@@ -281,7 +290,9 @@ export const ExaminePanel = () => {
                       fontSize="14px"
                       lineHeight="1.5"
                     >
-                      <Stack.Item>{formatURLs(character_ad)}</Stack.Item>
+                      {/* VEILBREAK EDIT START - Flavor text markdown */}
+                      <Stack.Item>{renderFlavorMarkdown(character_ad)}</Stack.Item>
+                      {/* VEILBREAK EDIT END */}
                     </Section>
                   )}
                 </Box>

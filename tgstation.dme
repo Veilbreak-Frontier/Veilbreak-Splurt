@@ -12223,4 +12223,5 @@
 #include "modular_zzveilbreak\modules\taur_mechanics\taur_leg_surgery.dm"
 #include "modular_zzveilbreak\code\modules\clothing\knitting.dm"
 #include "modular_zzveilbreak\code\modules\vending\clothesmate_cache.dm"
+#include "modular_zzveilbreak\code\modules\mob\flavor_markdown_examine.dm"
 // END_INCLUDE
