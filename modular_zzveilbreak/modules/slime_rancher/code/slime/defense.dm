@@ -18,7 +18,7 @@
 	if(!isliving(buckled)) // a slime on a chair has nobody to be wrestled off
 		return
 
-	if(!(attacker.istate & ISTATE_HARM) && (attacker in ai_controller?.blackboard[BB_FRIENDS_LIST]))
+	if(!attacker.combat_mode && (attacker in ai_controller?.blackboard[BB_FRIENDS_LIST]))
 		apologize_to(buckled, attacker)
 		return COMPONENT_CANCEL_ATTACK_CHAIN // otherwise we'll like... either pet or shove the slime right after.
 
@@ -95,7 +95,7 @@
 	var/has_output = FALSE
 	var/has_found = FALSE
 	for(var/obj/item/slime_extract/extract in xeno_bag.contents)
-		if(extract.effectmod == crossbreed_modification)
+		if(extract.crossbreed_modification == crossbreed_modification)
 			xeno_bag.atom_storage.attempt_remove(extract, get_turf(src), silent = TRUE)
 			qdel(extract)
 			applied_crossbreed_amount++

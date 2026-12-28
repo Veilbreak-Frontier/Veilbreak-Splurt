@@ -103,7 +103,7 @@
 	SIGNAL_HANDLER
 	if(ismob(over) || istype(over, /atom/movable/screen))
 		return
-	if(!user.can_perform_action(src, FORBID_TELEKINESIS_REACH) || !user.CanReach(over))
+	if(!user.can_perform_action(src, FORBID_TELEKINESIS_REACH) || !user.Adjacent(over))
 		return
 	INVOKE_ASYNC(src, PROC_REF(dump_extracts), over, user)
 

@@ -30,6 +30,7 @@ GLOBAL_ALIST_INIT(slime_colors_to_types, init_slime_colors_to_types())
 
 /datum/slime_type/grey
 	color = SLIME_TYPE_GREY
+	colour = SLIME_TYPE_GREY
 	transparent = TRUE
 	core_type = /obj/item/slime_extract/grey
 	rgb_code = COLOR_SLIME_GREY
@@ -44,6 +45,7 @@ GLOBAL_ALIST_INIT(slime_colors_to_types, init_slime_colors_to_types())
 
 /datum/slime_type/blue
 	color = SLIME_TYPE_BLUE
+	colour = SLIME_TYPE_BLUE
 	transparent = TRUE
 	core_type = /obj/item/slime_extract/blue
 	rgb_code = COLOR_SLIME_BLUE
@@ -55,6 +57,7 @@ GLOBAL_ALIST_INIT(slime_colors_to_types, init_slime_colors_to_types())
 
 /datum/slime_type/metal
 	color = SLIME_TYPE_METAL
+	colour = SLIME_TYPE_METAL
 	core_type = /obj/item/slime_extract/metal
 	rgb_code = COLOR_SLIME_METAL
 	possible_mutations = list(
@@ -65,6 +68,7 @@ GLOBAL_ALIST_INIT(slime_colors_to_types, init_slime_colors_to_types())
 
 /datum/slime_type/purple
 	color = SLIME_TYPE_PURPLE
+	colour = SLIME_TYPE_PURPLE
 	transparent = TRUE
 	core_type = /obj/item/slime_extract/purple
 	rgb_code = COLOR_SLIME_PURPLE
@@ -76,6 +80,7 @@ GLOBAL_ALIST_INIT(slime_colors_to_types, init_slime_colors_to_types())
 
 /datum/slime_type/orange
 	color = SLIME_TYPE_ORANGE
+	colour = SLIME_TYPE_ORANGE
 	transparent = TRUE
 	core_type = /obj/item/slime_extract/orange
 	rgb_code = COLOR_SLIME_ORANGE
@@ -89,6 +94,7 @@ GLOBAL_ALIST_INIT(slime_colors_to_types, init_slime_colors_to_types())
 
 /datum/slime_type/darkblue
 	color = SLIME_TYPE_DARK_BLUE
+	colour = SLIME_TYPE_DARK_BLUE
 	transparent = TRUE
 	core_type = /obj/item/slime_extract/darkblue
 	rgb_code = COLOR_SLIME_DARK_BLUE
@@ -100,6 +106,7 @@ GLOBAL_ALIST_INIT(slime_colors_to_types, init_slime_colors_to_types())
 
 /datum/slime_type/darkpurple
 	color = SLIME_TYPE_DARK_PURPLE
+	colour = SLIME_TYPE_DARK_PURPLE
 	core_type = /obj/item/slime_extract/darkpurple
 	rgb_code = COLOR_SLIME_DARK_PURPLE
 	possible_mutations = list(
@@ -110,6 +117,7 @@ GLOBAL_ALIST_INIT(slime_colors_to_types, init_slime_colors_to_types())
 
 /datum/slime_type/silver
 	color = SLIME_TYPE_SILVER
+	colour = SLIME_TYPE_SILVER
 	core_type = /obj/item/slime_extract/silver
 	rgb_code = COLOR_SLIME_SILVER
 	possible_mutations = list(
@@ -120,6 +128,7 @@ GLOBAL_ALIST_INIT(slime_colors_to_types, init_slime_colors_to_types())
 
 /datum/slime_type/yellow
 	color = SLIME_TYPE_YELLOW
+	colour = SLIME_TYPE_YELLOW
 	transparent = TRUE
 	core_type = /obj/item/slime_extract/yellow
 	rgb_code = COLOR_SLIME_YELLOW
@@ -133,23 +142,27 @@ GLOBAL_ALIST_INIT(slime_colors_to_types, init_slime_colors_to_types())
 
 /datum/slime_type/bluespace
 	color = SLIME_TYPE_BLUESPACE
+	colour = SLIME_TYPE_BLUESPACE
 	core_type = /obj/item/slime_extract/bluespace
 	rgb_code = COLOR_SLIME_BLUESPACE
 	visual_effect = /obj/effect/abstract/visual_effect/bluespace
 
 /datum/slime_type/cerulean
 	color = SLIME_TYPE_CERULEAN
+	colour = SLIME_TYPE_CERULEAN
 	transparent = TRUE
 	core_type = /obj/item/slime_extract/cerulean
 	rgb_code = COLOR_SLIME_CERULEAN
 
 /datum/slime_type/pyrite
 	color = SLIME_TYPE_PYRITE
+	colour = SLIME_TYPE_PYRITE
 	core_type = /obj/item/slime_extract/pyrite
 	rgb_code = COLOR_SLIME_PYRITE
 
 /datum/slime_type/sepia
 	color = SLIME_TYPE_SEPIA
+	colour = SLIME_TYPE_SEPIA
 	transparent = TRUE
 	core_type = /obj/item/slime_extract/sepia
 	rgb_code = COLOR_SLIME_SEPIA
@@ -158,6 +171,7 @@ GLOBAL_ALIST_INIT(slime_colors_to_types, init_slime_colors_to_types())
 
 /datum/slime_type/gold
 	color = SLIME_TYPE_GOLD
+	colour = SLIME_TYPE_GOLD
 	core_type = /obj/item/slime_extract/gold
 	rgb_code = COLOR_SLIME_GOLD
 	visual_effect = /obj/effect/abstract/visual_effect/gold
@@ -167,6 +181,7 @@ GLOBAL_ALIST_INIT(slime_colors_to_types, init_slime_colors_to_types())
 
 /datum/slime_type/green
 	color = SLIME_TYPE_GREEN
+	colour = SLIME_TYPE_GREEN
 	transparent = TRUE
 	core_type = /obj/item/slime_extract/green
 	rgb_code = COLOR_SLIME_GREEN
@@ -176,6 +191,7 @@ GLOBAL_ALIST_INIT(slime_colors_to_types, init_slime_colors_to_types())
 
 /datum/slime_type/pink
 	color = SLIME_TYPE_PINK
+	colour = SLIME_TYPE_PINK
 	transparent = TRUE
 	core_type = /obj/item/slime_extract/pink
 	rgb_code = COLOR_SLIME_PINK
@@ -185,6 +201,7 @@ GLOBAL_ALIST_INIT(slime_colors_to_types, init_slime_colors_to_types())
 
 /datum/slime_type/red
 	color = SLIME_TYPE_RED
+	colour = SLIME_TYPE_RED
 	transparent = TRUE
 	core_type = /obj/item/slime_extract/red
 	rgb_code = COLOR_SLIME_RED
@@ -196,11 +213,13 @@ GLOBAL_ALIST_INIT(slime_colors_to_types, init_slime_colors_to_types())
 
 /datum/slime_type/adamantine
 	color = SLIME_TYPE_ADAMANTINE
+	colour = SLIME_TYPE_ADAMANTINE
 	core_type = /obj/item/slime_extract/adamantine
 	rgb_code = COLOR_SLIME_ADAMANTINE
 
 /datum/slime_type/black
 	color = SLIME_TYPE_BLACK
+	colour = SLIME_TYPE_BLACK
 	transparent = TRUE
 	core_type = /obj/item/slime_extract/black
 	rgb_code = COLOR_SLIME_BLACK
@@ -208,12 +227,14 @@ GLOBAL_ALIST_INIT(slime_colors_to_types, init_slime_colors_to_types())
 
 /datum/slime_type/lightpink
 	color = SLIME_TYPE_LIGHT_PINK
+	colour = SLIME_TYPE_LIGHT_PINK
 	transparent = TRUE
 	core_type = /obj/item/slime_extract/lightpink
 	rgb_code = COLOR_SLIME_LIGHT_PINK
 
 /datum/slime_type/oil
 	color = SLIME_TYPE_OIL
+	colour = SLIME_TYPE_OIL
 	core_type = /obj/item/slime_extract/oil
 	rgb_code = COLOR_SLIME_OIL
 	visual_effect = /obj/effect/abstract/visual_effect/oil
@@ -222,6 +243,7 @@ GLOBAL_ALIST_INIT(slime_colors_to_types, init_slime_colors_to_types())
 
 /datum/slime_type/rainbow
 	color = SLIME_TYPE_RAINBOW
+	colour = SLIME_TYPE_RAINBOW
 	transparent = TRUE
 	core_type = /obj/item/slime_extract/rainbow
 	rgb_code = COLOR_SLIME_RAINBOW

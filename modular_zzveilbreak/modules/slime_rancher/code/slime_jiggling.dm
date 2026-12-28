@@ -73,7 +73,7 @@
 /// a shove interrupts, unless it's a monkey flailing at us
 /datum/status_effect/slime_reproducing/proc/on_attack_hand(datum/source, mob/living/user, list/modifiers)
 	SIGNAL_HANDLER
-	if(ismonkeybasic(user) || !(user.istate & ISTATE_SECONDARY))
+	if(ismonkeybasic(user) || !LAZYACCESS(modifiers, RIGHT_CLICK))
 		return
 	interrupt()
 

@@ -35,11 +35,11 @@
 	. = ..()
 	var/total_part_tier = 0
 	var/part_count = 0
-	for(var/datum/stock_part/manipulator/manipulator in component_parts)
-		total_part_tier += manipulator.tier
+	for(var/obj/item/stock_parts/servo/manipulator in component_parts)
+		total_part_tier += manipulator.rating
 		part_count++
-	for(var/datum/stock_part/matter_bin/matter_bin in component_parts)
-		total_part_tier += matter_bin.tier
+	for(var/obj/item/stock_parts/matter_bin/matter_bin in component_parts)
+		total_part_tier += matter_bin.rating
 		part_count++
 	if(!part_count)
 		recycling_efficiency = 1
@@ -237,8 +237,8 @@
 	greyscale_colors = CIRCUIT_COLOR_SCIENCE
 	build_path = /obj/machinery/biomass_recycler
 	req_components = list(
-		/datum/stock_part/matter_bin = 1,
-		/datum/stock_part/manipulator = 1,
+		/obj/item/stock_parts/matter_bin = 1,
+		/obj/item/stock_parts/servo = 1,
 	)
 	needs_anchored = FALSE
 

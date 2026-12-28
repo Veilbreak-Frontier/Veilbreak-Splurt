@@ -104,11 +104,6 @@
 /datum/status_effect/slimed/proc/get_washing_wetness()
 	var/seconds_between_ticks = tick_interval / (1 SECONDS)
 	for(var/datum/status_effect/fire_handler/wet_stacks/wetness in owner.status_effects)
-		// a membrane only refills by 1 every heart tick, so it can't wait on a full tick's worth like a shower can
-		if(istype(wetness, /datum/status_effect/fire_handler/wet_stacks/oozeling))
-			if(wetness.stacks >= OOZE_STACKS_PER_SLIME_STACK)
-				return wetness
-			continue
 		if(wetness.stacks > (MIN_WATER_STACKS * seconds_between_ticks))
 			return wetness
 	return null
@@ -133,7 +128,7 @@
 	// handle washing slime off
 	var/datum/status_effect/fire_handler/wet_stacks/wetness = get_washing_wetness()
 	if(wetness)
-		var/stacks_per_slime_stack = istype(wetness, /datum/status_effect/fire_handler/wet_stacks/oozeling) ? OOZE_STACKS_PER_SLIME_STACK : MIN_WATER_STACKS
+		var/stacks_per_slime_stack = MIN_WATER_STACKS
 		var/washed = min(seconds_between_ticks, wetness.stacks / stacks_per_slime_stack) // 1 per second
 		wetness.adjust_stacks(-washed * stacks_per_slime_stack)
 		remove_stacks(washed)

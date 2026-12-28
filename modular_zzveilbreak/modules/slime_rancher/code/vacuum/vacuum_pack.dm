@@ -136,7 +136,7 @@
 	if(!istype(user) || !is_worn_by(user))
 		balloon_alert(user, "wear the pack first!")
 		return FALSE
-	if(user.incapacitated() || busy)
+	if(user.incapacitated || busy)
 		return FALSE
 	if(QDELETED(nozzle))
 		nozzle = new(src)

@@ -37,10 +37,10 @@ GLOBAL_LIST_EMPTY(slime_pens)
 	width = max(xs) - min(xs) + 1
 	height = max(ys) - min(ys) + 1
 	build_barriers()
-	START_PROCESSING(SSxenobio, src)
+	START_PROCESSING(SSobj, src)
 
 /datum/slime_pen/Destroy(force)
-	STOP_PROCESSING(SSxenobio, src)
+	STOP_PROCESSING(SSobj, src)
 	GLOB.slime_pens -= src
 	for(var/atom/movable/piece as anything in barriers + posts)
 		UnregisterSignal(piece, list(COMSIG_MOVABLE_MOVED, COMSIG_QDELETING))
@@ -119,7 +119,6 @@ GLOBAL_LIST_EMPTY(slime_pens)
 	var/mob/living/penned_monkey = arrived
 	if(!ismonkeybasic(penned_monkey) || !istype(penned_monkey.ai_controller, /datum/ai_controller/monkey) || penned_monkey.ai_controller.blackboard[BB_MONKEY_PENNED])
 		return
-	penned_monkey.ai_controller.idle_behavior = new /datum/idle_behavior/idle_monkey/penned
 	penned_monkey.ai_controller.set_blackboard_key(BB_MONKEY_PENNED, TRUE)
 
 /// actually sets up the fence piece and such

@@ -72,7 +72,7 @@
 
 /datum/slime_mutation/purple
 	mutates_into = /datum/slime_type/purple
-	needed_items = list(/obj/item/stack/medical/gauze)
+	needed_items = list(/obj/item/stack/medical/mesh)
 
 /datum/slime_mutation/blue
 	mutates_into = /datum/slime_type/blue

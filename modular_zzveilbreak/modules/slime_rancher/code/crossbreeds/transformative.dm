@@ -338,9 +338,8 @@
 	luminescent.underwear = "Nude"
 	luminescent.undershirt = "Nude"
 	luminescent.socks = "Nude"
-	var/datum/color_palette/generic_colors/palette = luminescent.dna.color_palettes[/datum/color_palette/generic_colors]
-	palette.mutant_color = slime.slime_type.rgb_code
-	luminescent.set_species(/datum/species/oozeling/luminescent)
+	luminescent.dna.features["mcolor"] = slime.slime_type.rgb_code
+	luminescent.set_species(/datum/species/jelly/luminescent)
 	luminescent.updateappearance(mutcolor_update = TRUE)
 
 	luminescent.put_in_active_hand(new slime.slime_type.core_type(luminescent))
@@ -467,7 +466,8 @@
 	var/brute_multiplier = 0.5
 
 /datum/slime_transformation/adamantine/on_apply(mob/living/user)
-	our_slime.damage_coeff[BRUTE] *= brute_multiplier
+	var/current_brute = (BRUTE in our_slime.physiology) ? our_slime.physiology[BRUTE] : 1
+	our_slime.physiology[BRUTE] = current_brute * brute_multiplier
 
 /obj/item/slimecross/transformative/rainbow
 	colour = SLIME_TYPE_RAINBOW

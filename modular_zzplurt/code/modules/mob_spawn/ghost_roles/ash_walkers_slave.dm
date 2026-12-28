@@ -34,8 +34,12 @@
 	new_spawn.grant_language(/datum/language/ashtongue, source = LANGUAGE_SPAWNER)
 	new_spawn.remove_language(/datum/language/common)
 
-	new_spawn.mind.add_antag_datum(/datum/antagonist/ashwalker, team)
-	team.players_spawned += (new_spawn.ckey)
+	//VEILBREAK EDIT
+	var/datum/antagonist/ashwalker/ash_antag = new_spawn.mind.add_antag_datum(/datum/antagonist/ashwalker, team)
+	var/datum/team/ashwalkers/active_team = team || ash_antag?.ashie_team
+	if(active_team)
+		active_team.players_spawned |= new_spawn.ckey
+	//VEILBREAK EDIT
 
 	to_chat(new_spawn, "<b>Drag the corpses of men and beasts to your nest. It will absorb them to create more of your kind. Invade the strange structure of the outsiders if you must. Do not cause unnecessary destruction, as littering the wastes with ugly wreckage is certain to not gain you favor. Glory to the Necropolis!</b>")
 

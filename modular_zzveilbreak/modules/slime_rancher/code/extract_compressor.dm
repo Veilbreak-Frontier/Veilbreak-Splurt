@@ -116,10 +116,10 @@
 	. = ..()
 	var/servo_tier = 1
 	var/bin_tier = 1
-	for(var/datum/stock_part/manipulator/manipulator in component_parts)
-		servo_tier = max(servo_tier, manipulator.tier)
-	for(var/datum/stock_part/matter_bin/matter_bin in component_parts)
-		bin_tier = max(bin_tier, matter_bin.tier)
+	for(var/obj/item/stock_parts/servo/manipulator in component_parts)
+		servo_tier = max(servo_tier, manipulator.rating)
+	for(var/obj/item/stock_parts/matter_bin/matter_bin in component_parts)
+		bin_tier = max(bin_tier, matter_bin.rating)
 	cycle_length = COMPRESSOR_BASE_CYCLE_TIME / 2 ** (servo_tier - 1)
 	cycle_biomass_cost = max(COMPRESSOR_BASE_BIOMASS_COST - (bin_tier - 1) * COMPRESSOR_BIOMASS_PER_BIN_TIER, COMPRESSOR_BIOMASS_PER_BIN_TIER)
 
@@ -294,7 +294,7 @@
 /obj/machinery/extract_compressor/proc/insert_extract(obj/item/slime_extract/extract, list/obj/item/slime_extract/tank)
 	if(length(tank) >= tank_capacity(tank))
 		return FALSE
-	if(tank == effect_extracts && !extract.effectmod)
+	if(tank == effect_extracts && !extract.crossbreed_modification)
 		return FALSE
 	if(tank == color_extracts && !extract_color_lookup[extract.type])
 		return FALSE
@@ -397,7 +397,7 @@
 /obj/machinery/extract_compressor/proc/get_resulting_crossbreed()
 	if(!length(effect_extracts) || !length(color_extracts))
 		return null
-	var/effect = effect_extracts[1].effectmod
+	var/effect = effect_extracts[1].crossbreed_modification
 	var/list/color_info = extract_color_lookup[color_extracts[1].type]
 	if(!effect || !color_info)
 		return null
@@ -445,7 +445,7 @@
 	build_path = /obj/machinery/extract_compressor
 	req_components = list(
 		/datum/stock_part/matter_bin = 1,
-		/datum/stock_part/manipulator = 1,
+		/obj/item/stock_parts/servo = 1,
 	)
 	needs_anchored = FALSE
 

@@ -60,7 +60,9 @@
 
 	if(isbasicmob(meal))
 		var/mob/living/basic/basic_meal = meal
-		if(basic_meal.damage_coeff[BRUTE] <= 0 && basic_meal.damage_coeff[TOX] <= 0) //The creature wouldn't take any damage, it must be too weird even for us.
+		var/brute_coeff = (BRUTE in basic_meal.physiology) ? basic_meal.physiology[BRUTE] : 1
+		var/tox_coeff = (TOX in basic_meal.physiology) ? basic_meal.physiology[TOX] : 1
+		if(brute_coeff <= 0 && tox_coeff <= 0) //The creature wouldn't take any damage, it must be too weird even for us.
 			if(!silent)
 				balloon_alert(src, "not food!")
 			return FALSE
