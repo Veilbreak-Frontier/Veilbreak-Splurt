@@ -66,6 +66,8 @@
 	name = "chamomile seed pack"
 	desc = "These seeds grow into delicate daisy-like chamomile blossoms prized for calming herbal infusions."
 	icon_state = "seed-teaaspera"
+	icon_grow = "teaaspera-grow"
+	icon_harvest = "teaaspera-harvest"
 	species = "chamomile"
 	plantname = "Chamomile Patch"
 	product = /obj/item/food/grown/tea/chamomile
@@ -90,6 +92,8 @@
 	name = "rooibos seed pack"
 	desc = "These seeds grow into needle-leafed redbush shrubs that steep into a naturally sweet, copper-red tea."
 	icon_state = "seed-teaastra"
+	icon_grow = "teaastra-grow"
+	icon_harvest = "teaastra-harvest"
 	species = "rooibos"
 	plantname = "Redbush Shrub"
 	product = /obj/item/food/grown/tea/rooibos
@@ -115,6 +119,8 @@
 	name = "silver needle seed pack"
 	desc = "Rare, prized tea buds covered in fine silvery down that brew into a silky, honey-sweet infusion."
 	icon_state = "seed-teaastra"
+	icon_grow = "teaastra-grow"
+	icon_harvest = "teaastra-harvest"
 	species = "whitetea"
 	plantname = "Silver Needle Bush"
 	product = /obj/item/food/grown/tea/white_tea
@@ -140,6 +146,8 @@
 	name = "lapsang souchong seed pack"
 	desc = "Hearty mountain tea bushes whose broad leaves carry a rich, resinous pine-smoke aroma when dried."
 	icon_state = "seed-teaaspera"
+	icon_grow = "teaaspera-grow"
+	icon_harvest = "teaaspera-harvest"
 	species = "lapsang"
 	plantname = "Lapsang Tea Bush"
 	product = /obj/item/food/grown/tea/lapsang
@@ -165,6 +173,8 @@
 	name = "peppermint seed pack"
 	desc = "These seeds grow into vigorous, cooling peppermint leaves."
 	icon_state = "seed-herbs"
+	icon_grow = "herbs-grow"
+	icon_dead = "herbs-dead"
 	species = "peppermint"
 	plantname = "Peppermint Bush"
 	product = /obj/item/food/grown/herbs/mint
@@ -186,6 +196,8 @@
 	name = "lemongrass seed pack"
 	desc = "Tall, fragrant citrus-scented grass stalks prized for bright, uplifting herbal infusions."
 	icon_state = "seed-herbs"
+	icon_grow = "herbs-grow"
+	icon_dead = "herbs-dead"
 	species = "lemongrass"
 	plantname = "Lemongrass Clump"
 	product = /obj/item/food/grown/herbs/lemongrass
@@ -207,6 +219,8 @@
 	name = "holy tulsi seed pack"
 	desc = "Sacred purple-stemmed basil prized for its warm clove-and-pepper aroma and restorative properties."
 	icon_state = "seed-herbs"
+	icon_grow = "herbs-grow"
+	icon_dead = "herbs-dead"
 	species = "tulsi"
 	plantname = "Holy Tulsi Bush"
 	product = /obj/item/food/grown/herbs/tulsi
@@ -229,6 +243,8 @@
 	name = "lavender seed pack"
 	desc = "These seeds grow into fragrant purple lavender spikes."
 	icon_state = "seed-poppy"
+	icon_grow = "poppy-grow"
+	icon_harvest = "poppy-harvest"
 	species = "lavender"
 	plantname = "Lavender Bush"
 	product = /obj/item/food/grown/flower/poppy/lavender
@@ -249,6 +265,8 @@
 	name = "hibiscus seed pack"
 	desc = "These seeds grow into vibrant crimson hibiscus blossoms."
 	icon_state = "seed-geranium"
+	icon_grow = "geranium-grow"
+	icon_harvest = "geranium-harvest"
 	species = "hibiscus"
 	plantname = "Hibiscus Shrub"
 	product = /obj/item/food/grown/flower/poppy/hibiscus
@@ -269,6 +287,8 @@
 	name = "osmanthus seed pack"
 	desc = "These seeds grow into clusters of tiny golden-apricot osmanthus blossoms."
 	icon_state = "seed-poppy"
+	icon_grow = "poppy-grow"
+	icon_harvest = "poppy-harvest"
 	species = "osmanthus"
 	plantname = "Osmanthus Tree"
 	product = /obj/item/food/grown/flower/poppy/osmanthus
@@ -289,6 +309,8 @@
 	name = "jasmine seed pack"
 	desc = "These seeds grow into sweet, intoxicatingly fragrant jasmine blossoms."
 	icon_state = "seed-lily"
+	icon_grow = "lily-grow"
+	icon_harvest = "lily-harvest"
 	species = "jasmine"
 	plantname = "Jasmine Vine"
 	product = /obj/item/food/grown/flower/poppy/lily/jasmine
@@ -309,6 +331,8 @@
 	name = "blue lotus seed pack"
 	desc = "Tranquil sapphire water-lily blossoms prized by dreamers and mystics."
 	icon_state = "seed-lily"
+	icon_grow = "lily-grow"
+	icon_harvest = "lily-harvest"
 	species = "bluelotus"
 	plantname = "Blue Lotus"
 	product = /obj/item/food/grown/flower/poppy/lily/blue_lotus
@@ -330,6 +354,8 @@
 	name = "ginkgo seed pack"
 	desc = "Ancient fan-leafed ginkgo saplings prized for restoring memory, focus, and recovering from head trauma."
 	icon_state = "seed-teaastra"
+	icon_grow = "teaastra-grow"
+	icon_harvest = "teaastra-harvest"
 	species = "ginkgo"
 	plantname = "Ginkgo Sapling"
 	product = /obj/item/food/grown/tea/ginkgo
@@ -355,6 +381,8 @@
 	name = "elderflower seed pack"
 	desc = "Clusters of creamy-white elderberry blossoms prized for soothing fevers and purging toxins."
 	icon_state = "seed-lily"
+	icon_grow = "lily-grow"
+	icon_harvest = "lily-harvest"
 	species = "elderflower"
 	plantname = "Elderflower Bush"
 	product = /obj/item/food/grown/flower/poppy/elderflower
@@ -375,6 +403,8 @@
 	name = "echinacea seed pack"
 	desc = "Vibrant magenta coneflowers prized by herbalists for mending bruises and deep fatigue."
 	icon_state = "seed-geranium"
+	icon_grow = "geranium-grow"
+	icon_harvest = "geranium-harvest"
 	species = "echinacea"
 	plantname = "Echinacea Patch"
 	product = /obj/item/food/grown/flower/poppy/echinacea
@@ -395,6 +425,8 @@
 	name = "oolong seed pack"
 	desc = "Twisted mountain tea leaves prized for their toasted caramel and honey-orchid fragrance."
 	icon_state = "seed-teaaspera"
+	icon_grow = "teaaspera-grow"
+	icon_harvest = "teaaspera-harvest"
 	species = "oolong"
 	plantname = "Oolong Tea Bush"
 	product = /obj/item/food/grown/tea/oolong
@@ -419,6 +451,8 @@
 	name = "shade-grown matcha seed pack"
 	desc = "Vibrant emerald shade-grown tea bushes that steep into a rich, velvety jade infusion."
 	icon_state = "seed-teaastra"
+	icon_grow = "teaastra-grow"
+	icon_harvest = "teaastra-harvest"
 	species = "matcha"
 	plantname = "Shade-Grown Matcha Bush"
 	product = /obj/item/food/grown/tea/matcha
@@ -444,6 +478,8 @@
 	name = "pu-erh seed pack"
 	desc = "Broad-leafed ancient tea trees whose dark leaves develop a deep woodland-earth and sweet fig character."
 	icon_state = "seed-teaaspera"
+	icon_grow = "teaaspera-grow"
+	icon_harvest = "teaaspera-harvest"
 	species = "puerh"
 	plantname = "Ancient Pu-erh Tree"
 	product = /obj/item/food/grown/tea/puerh
@@ -470,6 +506,8 @@
 	name = "honeybush seed pack"
 	desc = "Golden-flowered mountain shrubs related to rooibos, bursting with sweet wildflower honey and apricot aroma."
 	icon_state = "seed-teaastra"
+	icon_grow = "teaastra-grow"
+	icon_harvest = "teaastra-harvest"
 	species = "honeybush"
 	plantname = "Honeybush Shrub"
 	product = /obj/item/food/grown/tea/honeybush
@@ -494,6 +532,8 @@
 	name = "chrysanthemum seed pack"
 	desc = "Sunlit golden flower heads prized for cooling heat, soothing burns, and easing eye strain."
 	icon_state = "seed-poppy"
+	icon_grow = "poppy-grow"
+	icon_harvest = "poppy-harvest"
 	species = "chrysanthemum"
 	plantname = "Chrysanthemum Patch"
 	product = /obj/item/food/grown/flower/poppy/chrysanthemum
@@ -514,6 +554,8 @@
 	name = "butterfly pea seed pack"
 	desc = "Deep indigo blossoms that brew cobalt blue and shift toward luminous violet when paired with citrus."
 	icon_state = "seed-lily"
+	icon_grow = "lily-grow"
+	icon_harvest = "lily-harvest"
 	species = "butterflypea"
 	plantname = "Butterfly Pea Vine"
 	product = /obj/item/food/grown/flower/poppy/lily/butterfly_pea
@@ -535,6 +577,8 @@
 	name = "yerba mate seed pack"
 	desc = "South American holly saplings whose toasted leaves brew a brisk, woodsy, energizing infusion."
 	icon_state = "seed-teaaspera"
+	icon_grow = "teaaspera-grow"
+	icon_harvest = "teaaspera-harvest"
 	species = "yerbamate"
 	plantname = "Yerba Mate Tree"
 	product = /obj/item/food/grown/tea/yerba_mate
@@ -559,6 +603,8 @@
 	name = "genmaicha seed pack"
 	desc = "Fragrant green tea bushes cultivated alongside sweet toasted grain kernels for a nutty, popcorn-scented brew."
 	icon_state = "seed-teaastra"
+	icon_grow = "teaastra-grow"
+	icon_harvest = "teaastra-harvest"
 	species = "genmaicha"
 	plantname = "Genmaicha Tea Bush"
 	product = /obj/item/food/grown/tea/genmaicha
@@ -583,6 +629,8 @@
 	name = "bergamot tea seed pack"
 	desc = "Aromatic citrus-scented tea bushes whose leaves carry the classic bright perfume of Earl Grey."
 	icon_state = "seed-teaastra"
+	icon_grow = "teaastra-grow"
+	icon_harvest = "teaastra-harvest"
 	species = "bergamot"
 	plantname = "Bergamot Tea Bush"
 	product = /obj/item/food/grown/tea/bergamot
@@ -607,6 +655,8 @@
 	name = "sencha seed pack"
 	desc = "Sun-drenched spring tea bushes prized for their crisp, sweet, grassy-fresh liquor."
 	icon_state = "seed-teaastra"
+	icon_grow = "teaastra-grow"
+	icon_harvest = "teaastra-harvest"
 	species = "sencha"
 	plantname = "Sencha Tea Bush"
 	product = /obj/item/food/grown/tea/sencha
@@ -631,6 +681,8 @@
 	name = "cardamom seed pack"
 	desc = "Aromatic spice shrubs producing fragrant green pods essential for authentic masala chai."
 	icon_state = "seed-herbs"
+	icon_grow = "herbs-grow"
+	icon_dead = "herbs-dead"
 	species = "cardamom"
 	plantname = "Cardamom Shrub"
 	product = /obj/item/food/grown/herbs/cardamom
@@ -652,6 +704,8 @@
 	name = "void-kissed silverleaf seed pack"
 	desc = "Rare, starlight-veined tea leaves mutated from Tea Astra that steep into an abyssal violet elixir."
 	icon_state = "seed-teaastra"
+	icon_grow = "teaastra-grow"
+	icon_harvest = "teaastra-harvest"
 	species = "voidtea"
 	plantname = "Void-Kissed Silverleaf Bush"
 	product = /obj/item/food/grown/tea/void_tea
@@ -677,6 +731,8 @@
 	name = "darjeeling seed pack"
 	desc = "High-altitude mountain tea bushes prized for their bright floral muscatel and white-grape aroma."
 	icon_state = "seed-teaastra"
+	icon_grow = "teaastra-grow"
+	icon_harvest = "teaastra-harvest"
 	species = "darjeeling"
 	plantname = "Darjeeling Tea Bush"
 	product = /obj/item/food/grown/tea/darjeeling
@@ -701,6 +757,8 @@
 	name = "hojicha seed pack"
 	desc = "Roasted green tea twigs and stems prized for their warm toasted hazelnut and caramel aroma."
 	icon_state = "seed-teaaspera"
+	icon_grow = "teaaspera-grow"
+	icon_harvest = "teaaspera-harvest"
 	species = "hojicha"
 	plantname = "Hojicha Tea Bush"
 	product = /obj/item/food/grown/tea/hojicha
@@ -725,6 +783,8 @@
 	name = "ashen cinderleaf seed pack"
 	desc = "Heat-forged crimson-ash tea bushes adapted to volcanic vents, brewing a smoky ember-cinnamon liquor."
 	icon_state = "seed-teaaspera"
+	icon_grow = "teaaspera-grow"
+	icon_harvest = "teaaspera-harvest"
 	species = "cinderleaf"
 	plantname = "Ashen Cinderleaf Bush"
 	product = /obj/item/food/grown/tea/cinderleaf
@@ -751,6 +811,8 @@
 	name = "ginger root seed pack"
 	desc = "Aromatic golden rhizomes prized for warming, purifying, and stomach-settling herbal infusions."
 	icon_state = "seed-herbs"
+	icon_grow = "herbs-grow"
+	icon_dead = "herbs-dead"
 	species = "ginger"
 	plantname = "Ginger Plant"
 	product = /obj/item/food/grown/herbs/ginger
@@ -772,6 +834,8 @@
 	name = "cinnamon cassia seed pack"
 	desc = "Fragrant spice shrubs whose curled inner bark quills bring sweet bakery warmth to any tea blend."
 	icon_state = "seed-herbs"
+	icon_grow = "herbs-grow"
+	icon_dead = "herbs-dead"
 	species = "cinnamon"
 	plantname = "Cinnamon Shrub"
 	product = /obj/item/food/grown/herbs/cinnamon
@@ -793,6 +857,8 @@
 	name = "passionflower seed pack"
 	desc = "Intricate violet-and-white climbing blossoms prized by herbalists for deep tranquility."
 	icon_state = "seed-poppy"
+	icon_grow = "poppy-grow"
+	icon_harvest = "poppy-harvest"
 	species = "passionflower"
 	plantname = "Passionflower Vine"
 	product = /obj/item/food/grown/flower/poppy/passionflower
