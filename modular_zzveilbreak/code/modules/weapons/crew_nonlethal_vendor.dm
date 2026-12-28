@@ -108,3 +108,9 @@ GLOBAL_LIST_EMPTY(crew_nonlethal_free_claimed)
 /obj/item/circuitboard/machine/vending/crew_nonlethal
 	name = "Less-Than-Lethal Defense Vendor (Machine Board)"
 	build_path = /obj/machinery/vending/crew_nonlethal
+
+// Automatically spawn against a wall in Arrivals on every station map
+/datum/area_spawn/crew_nonlethal_arrivals
+	target_areas = list(/area/station/hallway/secondary/entry, /area/station/terminal/interlink)
+	desired_atom = /obj/machinery/vending/crew_nonlethal
+	mode = AREA_SPAWN_MODE_HUG_WALL
