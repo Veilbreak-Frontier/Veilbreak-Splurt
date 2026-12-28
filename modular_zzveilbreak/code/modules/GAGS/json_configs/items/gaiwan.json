@@ -1,0 +1,43 @@
+{
+  "gaiwan": [
+    {
+      "type": "icon_state",
+      "icon_state": "gaiwan_saucer",
+      "color_ids": [
+        1
+      ],
+      "blend_mode": "multiply"
+    },
+    {
+      "type": "icon_state",
+      "icon_state": "gaiwan_bowl",
+      "color_ids": [
+        2
+      ],
+      "blend_mode": "multiply"
+    }
+  ],
+  "gaiwan_steaming": [
+    {
+      "type": "icon_state",
+      "icon_state": "gaiwan_saucer",
+      "color_ids": [
+        1
+      ],
+      "blend_mode": "multiply"
+    },
+    {
+      "type": "icon_state",
+      "icon_state": "gaiwan_bowl",
+      "color_ids": [
+        2
+      ],
+      "blend_mode": "multiply"
+    },
+    {
+      "type": "icon_state",
+      "icon_state": "gaiwan_steam",
+      "blend_mode": "overlay"
+    }
+  ]
+}

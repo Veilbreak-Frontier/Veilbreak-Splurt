@@ -12276,4 +12276,10 @@
 #include "modular_zzveilbreak\code\modules\ashwalkers\ash_tendril_restore.dm"
 #include "modular_zzveilbreak\code\game\objects\items\persistent_notebook.dm"
 #include "modular_zzveilbreak\code\modules\client\silicon_art_ref.dm"
+#include "modular_zzveilbreak\code\modules\tea_blending\tea_skill.dm"
+#include "modular_zzveilbreak\code\modules\tea_blending\tea_plants.dm"
+#include "modular_zzveilbreak\code\modules\tea_blending\tea_ingredients.dm"
+#include "modular_zzveilbreak\code\modules\tea_blending\tea_ingredients_exotic.dm"
+#include "modular_zzveilbreak\code\modules\tea_blending\tea_tin_and_gaiwan.dm"
+#include "modular_zzveilbreak\code\modules\tea_blending\tea_guidebook.dm"
 // END_INCLUDE

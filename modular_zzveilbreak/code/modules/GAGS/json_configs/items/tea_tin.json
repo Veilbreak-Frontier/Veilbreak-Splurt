@@ -1,0 +1,28 @@
+{
+  "tea_tin": [
+    {
+      "type": "icon_state",
+      "icon_state": "tea_tin_base",
+      "color_ids": [
+        1
+      ],
+      "blend_mode": "multiply"
+    },
+    {
+      "type": "icon_state",
+      "icon_state": "tea_tin_lid",
+      "color_ids": [
+        2
+      ],
+      "blend_mode": "multiply"
+    },
+    {
+      "type": "icon_state",
+      "icon_state": "tea_tin_label",
+      "color_ids": [
+        3
+      ],
+      "blend_mode": "multiply"
+    }
+  ]
+}

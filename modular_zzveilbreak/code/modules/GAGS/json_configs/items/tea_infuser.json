@@ -1,0 +1,20 @@
+{
+  "tea_infuser": [
+    {
+      "type": "icon_state",
+      "icon_state": "tea_infuser_mesh",
+      "color_ids": [
+        1
+      ],
+      "blend_mode": "multiply"
+    },
+    {
+      "type": "icon_state",
+      "icon_state": "tea_infuser_chain",
+      "color_ids": [
+        2
+      ],
+      "blend_mode": "multiply"
+    }
+  ]
+}
