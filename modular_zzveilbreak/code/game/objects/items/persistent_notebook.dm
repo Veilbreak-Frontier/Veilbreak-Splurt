@@ -1,14 +1,7 @@
-// Cross-round persistent personal notebook loadout item backed by data/personal_notebooks.json.
+// Cross-round persistent personal notebook loadout item saved per character at:
+// data/personal_notebooks/<ckey>/<char>.json
 
 #define MAX_NOTEBOOK_PAGE_LEN 8000
-
-/datum/controller/subsystem/persistence
-	var/datum/json_database/personal_notebooks_database
-
-/datum/controller/subsystem/persistence/proc/get_personal_notebooks_db()
-	if(!personal_notebooks_database)
-		personal_notebooks_database = new("data/personal_notebooks.json")
-	return personal_notebooks_database
 
 /datum/loadout_item/pocket/persistent_notebook
 	name = "Personal Notebook"
@@ -35,7 +28,7 @@
 	resistance_flags = FLAMMABLE
 	var/owner_ckey
 	var/owner_name
-	var/persistence_id
+	var/save_path
 	var/cover_style = "album"
 	var/allow_guest_notes = FALSE
 	var/current_page = 1
@@ -57,6 +50,14 @@
 		)
 	current_page = clamp(current_page, 1, length(pages))
 
+/obj/item/persistent_notebook/proc/sanitize_char_filename(raw_name, fallback_slot)
+	var/cleaned = LOWER_TEXT(trim("[raw_name || ""]"))
+	cleaned = replacetext(cleaned, regex(@"[^a-z0-9_-]+", "g"), "_")
+	cleaned = trim(cleaned, "_")
+	if(!length(cleaned))
+		cleaned = isnum(fallback_slot) && fallback_slot > 0 ? "slot_[fallback_slot]" : "character"
+	return copytext(cleaned, 1, 64)
+
 /obj/item/persistent_notebook/proc/bind_to_owner(mob/living/carbon/human/owner, custom_title)
 	var/ckey_val = owner.ckey || owner.last_mind?.key
 	if(!ckey_val)
@@ -64,22 +65,28 @@
 	owner_ckey = ckey(ckey_val)
 	owner_name = owner.real_name || "Unknown"
 	var/slot_num = owner.client?.prefs?.default_slot
-	if(isnum(slot_num) && slot_num > 0)
-		persistence_id = "notebook_[owner_ckey]_slot[slot_num]"
-	else
-		persistence_id = "notebook_[owner_ckey]_[ckey(owner_name)]"
+	var/char_key = sanitize_char_filename(owner_name, slot_num)
+	save_path = "data/personal_notebooks/[owner_ckey]/[char_key].json"
 
 	name = custom_title ? custom_title : "[owner_name]'s notebook"
 	load_from_persistence(custom_title)
 
 /obj/item/persistent_notebook/proc/load_from_persistence(custom_title)
-	if(!persistence_id)
+	if(!save_path)
 		return
-	var/datum/json_database/db = SSpersistence.get_personal_notebooks_db()
-	var/list/saved = db?.get_key(persistence_id)
-	if(!islist(saved))
+	if(!fexists(save_path))
 		ensure_default_page()
 		save_to_persistence()
+		return
+
+	var/raw_json = file2text(save_path)
+	if(!length(raw_json))
+		ensure_default_page()
+		return
+
+	var/list/saved = json_decode(raw_json)
+	if(!islist(saved))
+		ensure_default_page()
 		return
 
 	if(!custom_title && istext(saved["title"]) && length(saved["title"]))
@@ -106,10 +113,7 @@
 	ensure_default_page()
 
 /obj/item/persistent_notebook/proc/save_to_persistence()
-	if(!persistence_id || !owner_ckey)
-		return
-	var/datum/json_database/db = SSpersistence.get_personal_notebooks_db()
-	if(!db)
+	if(!save_path || !owner_ckey)
 		return
 	var/list/payload = list(
 		"owner_ckey" = owner_ckey,
@@ -119,7 +123,11 @@
 		"allow_guest_notes" = allow_guest_notes,
 		"pages" = pages,
 	)
-	db.set_key(persistence_id, payload)
+	var/encoded = json_encode(payload)
+	if(fexists(save_path))
+		fdel(save_path)
+	var/out_file = file(save_path)
+	WRITE_FILE(out_file, encoded)
 
 /obj/item/persistent_notebook/attack_self(mob/user)
 	. = ..()
