@@ -591,3 +591,10 @@
 		changed = TRUE
 	return changed ? CONTEXTUAL_SCREENTIP_SET : NONE
 
+
+// Loadout entry under Pocket / Miscellaneous (empty pouch so players still source/dry leaves in-round)
+/datum/loadout_item/pocket/tea_pouch
+	name = "Tea Leaf Pouch"
+	group = "Miscellaneous"
+	item_path = /obj/item/storage/bag/tea
+	loadout_flags = LOADOUT_FLAG_ALLOW_NAMING
