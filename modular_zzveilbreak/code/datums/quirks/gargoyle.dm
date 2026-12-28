@@ -9,7 +9,7 @@
 	name = "Gargoyle"
 	desc = "You can solidify your body into a heavy stone statue at will, slowly mending your wounds while petrified. Others can unanchor and move your statue around."
 	value = 0
-	quirk_flags = QUIRK_PROCESSES
+	quirk_flags = QUIRK_HUMAN_ONLY | QUIRK_PROCESSES
 	gain_text = span_notice("You feel a strange longing to perch atop buildings and turn to stone.")
 	lose_text = span_notice("The stone curse leaves your body.")
 	medical_record_text = "Patient has a tendency to solidify into stone."
@@ -22,6 +22,7 @@
 	var/is_channeling = FALSE
 	var/next_transform_time = 0
 	var/last_combat_time = 0
+	var/was_healing = FALSE
 
 /datum/quirk/gargoyle/add(client/client_source)
 	var/mob/living/carbon/human/human_holder = quirk_holder
@@ -55,16 +56,39 @@
 	. = ..()
 	var/mob/living/carbon/human/human_holder = quirk_holder
 	if(!istype(human_holder) || !statue_form)
+		was_healing = FALSE
 		return
 
+	var/needs_heal = FALSE
 	if(human_holder.get_brute_loss() > 0 || human_holder.get_fire_loss() > 0)
-		human_holder.adjust_brute_loss(-0.25 * seconds_per_tick, forced = TRUE)
-		human_holder.adjust_fire_loss(-0.25 * seconds_per_tick, forced = TRUE)
-	else if(human_holder.get_oxy_loss() > 0 || human_holder.get_tox_loss() > 0)
-		human_holder.adjust_tox_loss(-0.15 * seconds_per_tick, forced = TRUE)
-		human_holder.adjust_oxy_loss(-0.25 * seconds_per_tick, forced = TRUE)
-	else if(statue_form.atom_integrity < statue_form.max_integrity)
-		statue_form.repair_damage(0.5 * seconds_per_tick)
+		human_holder.heal_overall_damage(
+			brute = 1.5 * seconds_per_tick,
+			burn = 1.5 * seconds_per_tick,
+			required_bodytype = ALL,
+			forced = TRUE,
+		)
+		needs_heal = TRUE
+
+	if(human_holder.get_tox_loss() > 0)
+		human_holder.adjust_tox_loss(-1.0 * seconds_per_tick, forced = TRUE)
+		needs_heal = TRUE
+
+	if(human_holder.get_oxy_loss() > 0)
+		human_holder.adjust_oxy_loss(-1.5 * seconds_per_tick, forced = TRUE)
+		needs_heal = TRUE
+
+	if(human_holder.blood_volume < BLOOD_VOLUME_NORMAL)
+		human_holder.blood_volume = min(human_holder.blood_volume + (3 * seconds_per_tick), BLOOD_VOLUME_NORMAL)
+		needs_heal = TRUE
+
+	if(needs_heal)
+		was_healing = TRUE
+	else
+		if(was_healing)
+			was_healing = FALSE
+			to_chat(human_holder, span_notice("Your stone form finishes knitting your wounds."))
+		if(statue_form.atom_integrity < statue_form.max_integrity)
+			statue_form.repair_damage(2 * seconds_per_tick)
 
 /datum/action/gargoyle_transform
 	name = "Petrify / Unpetrify"
