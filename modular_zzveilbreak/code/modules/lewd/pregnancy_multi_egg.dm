@@ -1,5 +1,6 @@
 // Scales oviposition clutch size (1 to 4 eggs) using the recipient's pregnancy fertility chance and total deposited fluid volume.
 // Also allows additional fertile climaxes during an active pregnancy to increase clutch size up to the cap.
+// Ensures player-laid eggs inherit the player's selected egg shape/skin and never hatch into playable offspring.
 
 /datum/status_effect/pregnancy
 	var/egg_count = 1
@@ -14,6 +15,14 @@
 	var/client/preference_source = GET_CLIENT(new_owner)
 	if(preference_source)
 		fertility_rate = preference_source.prefs.read_preference(/datum/preference/numeric/pregnancy/chance)
+		var/chosen_skin = preference_source.prefs.read_preference(/datum/preference/choiced/pregnancy/egg_skin)
+		if(chosen_skin)
+			egg_skin = chosen_skin
+	if((!egg_skin || egg_skin == "Chicken" || egg_skin == "chicken") && father)
+		var/client/father_client = GET_CLIENT(father)
+		var/father_skin = father_client?.prefs?.read_preference(/datum/preference/choiced/pregnancy/egg_skin)
+		if(father_skin && father_skin != "Chicken" && father_skin != "chicken")
+			egg_skin = father_skin
 	calculate_initial_clutch(new_owner, father)
 
 /datum/status_effect/pregnancy/proc/calculate_initial_clutch(mob/living/gestator, mob/living/father)
@@ -87,11 +96,6 @@
 
 	return ..()
 
-/datum/component/pregnant/Initialize(mob/living/baby_boy, mother_name, father_name, baby_name, datum/dna/mother_dna, datum/dna/father_dna, genetic_distribution)
-	. = ..()
-	if(mother_dna && src.mother_dna)
-		mother_dna.copy_dna(src.mother_dna)
-
 /datum/status_effect/pregnancy/lay_egg(atom/location, egg_species, egg_skin = src.egg_skin, clutch_index = 1)
 	var/atom/movable/egg = new egg_type(location)
 	if(clutch_index > 1)
@@ -100,16 +104,25 @@
 	if(istype(egg, /obj/item/food/egg/oviposition))
 		var/obj/item/food/egg/oviposition/actually_an_egg = egg
 		actually_an_egg.name = "[egg_species || "nondescript"] egg"
-		if(egg_skin)
-			var/egg_icon_state = GLOB.pregnancy_egg_skins[egg_skin]
+		var/resolved_skin = egg_skin
+		if(!resolved_skin && owner)
+			var/client/owner_client = GET_CLIENT(owner)
+			resolved_skin = owner_client?.prefs?.read_preference(/datum/preference/choiced/pregnancy/egg_skin)
+		if(resolved_skin)
+			var/egg_icon_state = GLOB.pregnancy_egg_skins[resolved_skin]
+			if(!egg_icon_state)
+				for(var/skin_key in GLOB.pregnancy_egg_skins)
+					if(GLOB.pregnancy_egg_skins[skin_key] == resolved_skin)
+						egg_icon_state = resolved_skin
+						break
 			if(egg_icon_state)
 				actually_an_egg.icon_state = egg_icon_state
 				actually_an_egg.base_icon_state = egg_icon_state
 				actually_an_egg.update_appearance(UPDATE_ICON)
-	if(ispath(baby_type, /mob/living))
-		var/mob/living/offspring = new baby_type(egg)
-		var/child_name = baby_name ? (clutch_index > 1 ? "[baby_name] #[clutch_index]" : baby_name) : null
-		egg.AddComponent(/datum/component/pregnant, offspring, mother_name, father_name, child_name, mother_dna, father_dna, pregnancy_genetic_distribution)
+
+	// Player-laid oviposition eggs never hatch into playable offspring.
+	if(baby_name && istype(egg, /obj/item/food/egg/oviposition))
+		egg.name = clutch_index > 1 ? "[baby_name] #[clutch_index]" : baby_name
 
 /datum/interaction/lewd/post_climax(mob/living/cumming, mob/living/came_in, position)
 	. = ..()
