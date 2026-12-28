@@ -42,4 +42,9 @@
 	stowaway_id.update_label()
 	spawned.equip_to_slot_or_del(stowaway_id, ITEM_SLOT_ID)
 
-	to_chat(spawned, span_boldwarning("You are a Stowaway! You are not part of the crew, have no station records, and will not be announced on arrival. Stay hidden in maintenance or blend in carefully—you are not an antagonist unless rolled as one."))
+	flash_color(spawned, flash_color = "#AA0000", flash_time = 20)
+	to_chat(spawned, span_userdanger("<font size='4'>YOU ARE A STOWAWAY!</font>"))
+	to_chat(spawned, span_boldannounce("You are NOT part of the crew, have no station records, and were NOT announced on arrival."))
+	to_chat(spawned, span_userdanger("• AVOID DETECTION: Stay hidden in maintenance or blend in carefully without drawing attention to yourself."))
+	to_chat(spawned, span_userdanger("• YOU ARE NOT AN ANTAGONIST: Do not self-antag, grief, or instigate unprovoked violence unless rolled as an antagonist."))
+	to_chat(spawned, span_userdanger("• NO METAGAMING OR LOOT-GOBLINING: Do not use metaknowledge to break into high-security areas or steal every high-value item on the station."))

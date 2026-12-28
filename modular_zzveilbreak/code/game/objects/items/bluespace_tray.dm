@@ -13,7 +13,7 @@
 	storage_type = /datum/storage/bag/tray/bluespace
 	custom_materials = list(
 		/datum/material/iron = SHEET_MATERIAL_AMOUNT,
-		/datum/material/bluespace = QUARTER_SHEET_MATERIAL_AMOUNT,
+		/datum/material/bluespace = (SHEET_MATERIAL_AMOUNT * 0.25),
 	)
 
 /datum/design/bluespace_tray
@@ -22,7 +22,7 @@
 	build_type = PROTOLATHE
 	materials = list(
 		/datum/material/iron = SHEET_MATERIAL_AMOUNT,
-		/datum/material/bluespace = QUARTER_SHEET_MATERIAL_AMOUNT,
+		/datum/material/bluespace = (SHEET_MATERIAL_AMOUNT * 0.25),
 	)
 	build_path = /obj/item/storage/bag/tray/bluespace
 	category = list(
