@@ -205,3 +205,69 @@
 			if(detected_glow)
 				add_location.liquids.custom_fluid_glow = TRUE
 				add_location.liquids.update_appearance()
+
+// Re-stamp custom fluid color & glow continuously as internal reagent holders regenerate.
+/obj/item/organ/genital/on_life(seconds_per_tick, times_fired)
+	. = ..()
+	apply_owner_custom_fluid_traits()
+
+// Pooled liquid groups: preserve custom color and emissive glow when puddles merge or spread.
+/datum/liquid_group
+	var/custom_fluid_color = null
+	var/custom_fluid_glow = FALSE
+
+/datum/liquid_group/proc/apply_custom_fluid_visuals()
+	if(!custom_fluid_color && !custom_fluid_glow)
+		return
+	if(custom_fluid_color)
+		color = custom_fluid_color
+		cached_color = custom_fluid_color
+	for(var/turf/liquid_turf as anything in members)
+		var/obj/effect/abstract/liquid_turf/liq = liquid_turf.liquids
+		if(!liq)
+			continue
+		if(custom_fluid_color)
+			liq.custom_fluid_color = custom_fluid_color
+			liq.color = custom_fluid_color
+		if(custom_fluid_glow && !liq.custom_fluid_glow)
+			liq.custom_fluid_glow = TRUE
+			liq.update_appearance()
+
+/datum/liquid_group/add_to_group(turf/T)
+	. = ..()
+	if(T?.liquids)
+		if(T.liquids.custom_fluid_color && !custom_fluid_color)
+			custom_fluid_color = T.liquids.custom_fluid_color
+		if(T.liquids.custom_fluid_glow)
+			custom_fluid_glow = TRUE
+		apply_custom_fluid_visuals()
+
+/datum/liquid_group/merge_group(datum/liquid_group/otherg)
+	if(otherg)
+		if(otherg.custom_fluid_color && !custom_fluid_color)
+			custom_fluid_color = otherg.custom_fluid_color
+		if(otherg.custom_fluid_glow)
+			custom_fluid_glow = TRUE
+	. = ..()
+	apply_custom_fluid_visuals()
+
+/datum/liquid_group/share(use_liquids_color = FALSE)
+	. = ..()
+	apply_custom_fluid_visuals()
+
+/datum/liquid_group/break_group()
+	var/saved_col = custom_fluid_color
+	var/saved_glow = custom_fluid_glow
+	var/list/saved_members = members?.Copy()
+	. = ..()
+	if((saved_col || saved_glow) && islist(saved_members))
+		for(var/turf/liquid_turf as anything in saved_members)
+			var/obj/effect/abstract/liquid_turf/liq = liquid_turf.liquids
+			if(!liq)
+				continue
+			if(saved_col)
+				liq.custom_fluid_color = saved_col
+				liq.color = saved_col
+			if(saved_glow)
+				liq.custom_fluid_glow = TRUE
+				liq.update_appearance()
