@@ -1,0 +1,274 @@
+// Cross-round persistent personal notebook loadout item backed by data/personal_notebooks.json.
+
+#define MAX_NOTEBOOK_PAGE_LEN 8000
+
+/datum/controller/subsystem/persistence
+	var/datum/json_database/personal_notebooks_database
+
+/datum/controller/subsystem/persistence/proc/get_personal_notebooks_db()
+	if(!personal_notebooks_database)
+		personal_notebooks_database = new("data/personal_notebooks.json")
+	return personal_notebooks_database
+
+/datum/loadout_item/pocket/persistent_notebook
+	name = "Personal Notebook"
+	group = "Miscellaneous"
+	item_path = /obj/item/persistent_notebook
+	loadout_flags = LOADOUT_FLAG_ALLOW_NAMING
+
+/datum/loadout_item/pocket/persistent_notebook/on_equip_item(obj/item/equipped_item, list/item_details, mob/living/carbon/human/equipper, datum/outfit/outfit, visuals_only = FALSE)
+	. = ..()
+	if(visuals_only || !istype(equipped_item, /obj/item/persistent_notebook) || !istype(equipper))
+		return
+	var/obj/item/persistent_notebook/notebook = equipped_item
+	notebook.bind_to_owner(equipper, custom_title = item_details?[INFO_NAMED])
+
+/obj/item/persistent_notebook
+	name = "personal notebook"
+	desc = "A sturdy bound journal whose pages stay with you from shift to shift."
+	icon = 'icons/obj/art/camera.dmi'
+	icon_state = "album"
+	inhand_icon_state = "album"
+	lefthand_file = 'icons/mob/inhands/items/books_lefthand.dmi'
+	righthand_file = 'icons/mob/inhands/items/books_righthand.dmi'
+	w_class = WEIGHT_CLASS_SMALL
+	resistance_flags = FLAMMABLE
+	var/owner_ckey
+	var/owner_name
+	var/persistence_id
+	var/cover_style = "album"
+	var/allow_guest_notes = FALSE
+	var/current_page = 1
+	var/list/pages = list()
+
+/obj/item/persistent_notebook/Initialize(mapload)
+	. = ..()
+	ensure_default_page()
+
+/obj/item/persistent_notebook/proc/ensure_default_page()
+	if(!length(pages))
+		pages = list(
+			list(
+				"title" = "Notes",
+				"content" = "",
+				"author" = owner_name || "Owner",
+				"guest" = FALSE,
+			),
+		)
+	current_page = clamp(current_page, 1, length(pages))
+
+/obj/item/persistent_notebook/proc/bind_to_owner(mob/living/carbon/human/owner, custom_title)
+	var/ckey_val = owner.ckey || owner.last_mind?.key
+	if(!ckey_val)
+		return
+	owner_ckey = ckey(ckey_val)
+	owner_name = owner.real_name || "Unknown"
+	var/slot_num = owner.client?.prefs?.default_slot
+	if(isnum(slot_num) && slot_num > 0)
+		persistence_id = "notebook_[owner_ckey]_slot[slot_num]"
+	else
+		persistence_id = "notebook_[owner_ckey]_[ckey(owner_name)]"
+
+	name = custom_title ? custom_title : "[owner_name]'s notebook"
+	load_from_persistence(custom_title)
+
+/obj/item/persistent_notebook/proc/load_from_persistence(custom_title)
+	if(!persistence_id)
+		return
+	var/datum/json_database/db = SSpersistence.get_personal_notebooks_db()
+	var/list/saved = db?.get_key(persistence_id)
+	if(!islist(saved))
+		ensure_default_page()
+		save_to_persistence()
+		return
+
+	if(!custom_title && istext(saved["title"]) && length(saved["title"]))
+		name = saved["title"]
+	if(istext(saved["cover_style"]) && (saved["cover_style"] in list("album", "album_blue", "album_red", "album_green")))
+		cover_style = saved["cover_style"]
+		icon_state = cover_style
+	allow_guest_notes = !!saved["allow_guest_notes"]
+
+	var/list/loaded_pages = list()
+	if(islist(saved["pages"]))
+		for(var/list/entry in saved["pages"])
+			if(!islist(entry))
+				continue
+			loaded_pages += list(list(
+				"title" = copytext(html_decode("[entry["title"] || "Untitled"]"), 1, 64),
+				"content" = copytext("[entry["content"] || ""]", 1, MAX_NOTEBOOK_PAGE_LEN + 1),
+				"author" = copytext("[entry["author"] || owner_name || "Unknown"]", 1, 64),
+				"guest" = !!entry["guest"],
+			))
+
+	if(length(loaded_pages))
+		pages = loaded_pages
+	ensure_default_page()
+
+/obj/item/persistent_notebook/proc/save_to_persistence()
+	if(!persistence_id || !owner_ckey)
+		return
+	var/datum/json_database/db = SSpersistence.get_personal_notebooks_db()
+	if(!db)
+		return
+	var/list/payload = list(
+		"owner_ckey" = owner_ckey,
+		"owner_name" = owner_name,
+		"title" = name,
+		"cover_style" = cover_style,
+		"allow_guest_notes" = allow_guest_notes,
+		"pages" = pages,
+	)
+	db.set_key(persistence_id, payload)
+
+/obj/item/persistent_notebook/attack_self(mob/user)
+	. = ..()
+	if(!owner_ckey && ishuman(user) && user.ckey)
+		bind_to_owner(user)
+	ui_interact(user)
+
+/obj/item/persistent_notebook/ui_state(mob/user)
+	return GLOB.hands_state
+
+/obj/item/persistent_notebook/ui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "Veilbreak/PersonalNotebook", name)
+		ui.open()
+
+/obj/item/persistent_notebook/ui_data(mob/user)
+	ensure_default_page()
+	var/is_owner = (!owner_ckey || (user?.ckey && ckey(user.ckey) == owner_ckey))
+	return list(
+		"title" = name,
+		"owner_name" = owner_name || "Unbound",
+		"is_owner" = is_owner,
+		"cover_style" = cover_style,
+		"allow_guest_notes" = allow_guest_notes,
+		"current_page" = current_page,
+		"max_page_length" = MAX_NOTEBOOK_PAGE_LEN,
+		"pages" = pages,
+	)
+
+/obj/item/persistent_notebook/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	. = ..()
+	if(.)
+		return
+
+	var/mob/user = ui.user
+	if(!user)
+		return FALSE
+
+	ensure_default_page()
+	var/is_owner = (!owner_ckey || (user.ckey && ckey(user.ckey) == owner_ckey))
+
+	switch(action)
+		if("select_page")
+			var/idx = text2num(params["index"])
+			if(isnum(idx) && idx >= 1 && idx <= length(pages))
+				current_page = idx
+				return TRUE
+
+		if("add_page")
+			if(!is_owner && !allow_guest_notes)
+				return FALSE
+			var/new_title = trim(copytext("[params["title"] || ""]", 1, 64))
+			if(!length(new_title))
+				new_title = is_owner ? "Page [length(pages) + 1]" : "Note from [user.real_name]"
+			pages += list(list(
+				"title" = new_title,
+				"content" = "",
+				"author" = user.real_name || "Unknown",
+				"guest" = !is_owner,
+			))
+			current_page = length(pages)
+			if(is_owner)
+				save_to_persistence()
+			playsound(src, 'sound/items/handling/paper_pickup.ogg', 30, TRUE)
+			return TRUE
+
+		if("save_page")
+			var/idx = clamp(text2num(params["index"]) || current_page, 1, length(pages))
+			var/list/page = pages[idx]
+			var/can_edit_page = is_owner || (allow_guest_notes && page["guest"] && page["author"] == user.real_name)
+			if(!can_edit_page)
+				return FALSE
+			var/updated_title = trim(copytext("[params["title"] || ""]", 1, 64))
+			if(length(updated_title))
+				page["title"] = updated_title
+			page["content"] = copytext("[params["content"] || ""]", 1, MAX_NOTEBOOK_PAGE_LEN + 1)
+			if(is_owner)
+				save_to_persistence()
+			playsound(src, 'sound/items/handling/paper_pickup.ogg', 25, TRUE)
+			return TRUE
+
+		if("delete_page")
+			if(!is_owner)
+				return FALSE
+			var/idx = clamp(text2num(params["index"]) || current_page, 1, length(pages))
+			if(length(pages) <= 1)
+				pages[1]["title"] = "Notes"
+				pages[1]["content"] = ""
+			else
+				pages.Cut(idx, idx + 1)
+			current_page = clamp(current_page, 1, length(pages))
+			save_to_persistence()
+			return TRUE
+
+		if("move_page")
+			if(!is_owner)
+				return FALSE
+			var/idx = clamp(text2num(params["index"]) || current_page, 1, length(pages))
+			var/dir = text2num(params["dir"])
+			var/target_idx = idx + dir
+			if(target_idx < 1 || target_idx > length(pages))
+				return FALSE
+			var/list/temp = pages[idx]
+			pages[idx] = pages[target_idx]
+			pages[target_idx] = temp
+			current_page = target_idx
+			save_to_persistence()
+			return TRUE
+
+		if("rename_notebook")
+			if(!is_owner)
+				return FALSE
+			var/new_name = trim(copytext("[params["title"] || ""]", 1, MAX_NAME_LEN))
+			if(!length(new_name))
+				return FALSE
+			name = new_name
+			save_to_persistence()
+			return TRUE
+
+		if("set_cover")
+			if(!is_owner)
+				return FALSE
+			var/style = params["style"]
+			if(!(style in list("album", "album_blue", "album_red", "album_green")))
+				return FALSE
+			cover_style = style
+			icon_state = cover_style
+			save_to_persistence()
+			return TRUE
+
+		if("toggle_guest_notes")
+			if(!is_owner)
+				return FALSE
+			allow_guest_notes = !allow_guest_notes
+			save_to_persistence()
+			return TRUE
+
+		if("tear_out_page")
+			var/idx = clamp(text2num(params["index"]) || current_page, 1, length(pages))
+			var/list/page = pages[idx]
+			var/obj/item/paper/copy_sheet = new(user.drop_location())
+			copy_sheet.name = page["title"] ? "note - [page["title"]]" : "notebook page"
+			var/body_text = replacetext("[page["content"] || ""]", "\n", "<br>")
+			copy_sheet.add_raw_text("<b>[html_encode(page["title"] || "Notes")]</b><br><br>[body_text]")
+			copy_sheet.update_appearance()
+			user.put_in_hands(copy_sheet)
+			playsound(src, 'sound/items/handling/paper_pickup.ogg', 40, TRUE)
+			balloon_alert(user, "copied page to paper!")
+			return TRUE
+
+#undef MAX_NOTEBOOK_PAGE_LEN

@@ -188,6 +188,23 @@ export const art_ref_nsfw: FeatureToggle = {
   component: CheckboxInput,
 };
 
+// VEILBREAK EDIT START - Silicon Art Reference preferences
+export const art_ref_silicon: Feature<string> = {
+  name: 'Silicon Art Reference',
+  description:
+    'Art Reference that others can see for your silicon character \
+    Requires a link ending with .png, .jpeg, or .jpg, starting with \
+    https://, and hosted on Catbox, Imgbox, Gyazo, Lensdump, or F-List.',
+  component: FeatureShortTextInput,
+};
+
+export const art_ref_silicon_nsfw: FeatureToggle = {
+  name: 'Silicon Art Reference (NSFW)',
+  description: 'Is your silicon reference picture NSFW?',
+  component: CheckboxInput,
+};
+// VEILBREAK EDIT END
+
 export const mutant_colors_color: Feature<string[]> = {
   name: 'Body Colors',
   component: FeatureTriColorInput,

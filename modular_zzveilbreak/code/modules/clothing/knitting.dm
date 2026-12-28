@@ -47,6 +47,12 @@
 	if(!preview && !visuals_only && istype(character) && character.mind && knitting_skill_exp > 0)
 		character.mind.set_experience(/datum/skill/knitting, knitting_skill_exp, silent = TRUE)
 
+/mob/living/carbon/human/mind_initialize()
+	. = ..()
+	var/datum/preferences/prefs = client?.prefs
+	if(mind && prefs && prefs.knitting_skill_exp > 0)
+		mind.set_experience(/datum/skill/knitting, prefs.knitting_skill_exp, silent = TRUE)
+
 /proc/grant_knitting_xp(mob/living/user, amount)
 	if(!istype(user) || !user.mind || amount <= 0)
 		return
@@ -56,6 +62,7 @@
 		var/new_exp = user.mind.get_skill_exp(/datum/skill/knitting)
 		prefs.knitting_skill_exp = new_exp
 		prefs.savefile?.set_entry("character[prefs.knitting_loaded_slot]/knitting_skill_exp", new_exp)
+		prefs.savefile?.save()
 
 /datum/greyscale_config/yarn_ball
 	name = "Ball of Yarn"
