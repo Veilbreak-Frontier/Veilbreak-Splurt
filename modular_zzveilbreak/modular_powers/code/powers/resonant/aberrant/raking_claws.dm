@@ -343,7 +343,7 @@
 /datum/status_effect/raking_claw_bloodlust/refresh(effect, stacks_to_add = 1)
 	. = ..()
 	adjust_stacks(stacks_to_add)
-	tick_interval = world.time + initial(tick_interval)
+	time_until_next_tick = tick_interval
 
 /// Removes one stack after five uninterrupted seconds without gaining one.
 /datum/status_effect/raking_claw_bloodlust/tick(seconds_between_ticks)
