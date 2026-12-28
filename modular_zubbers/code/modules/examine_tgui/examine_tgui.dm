@@ -129,6 +129,14 @@
 			custom_species_lore = preferences.read_preference(/datum/preference/text/custom_species_lore/silicon)
 			ooc_notes += preferences.read_preference(/datum/preference/text/ooc_notes/silicon)
 			headshot += preferences.read_preference(/datum/preference/text/headshot/silicon)
+			// VEILBREAK EDIT START - Silicon Art Reference support
+			var/silicon_art = preferences.read_preference(/datum/preference/text/headshot/art_ref/silicon)
+			if(silicon_art)
+				art_ref = silicon_art
+				art_ref_nsfw = preferences.read_preference(/datum/preference/toggle/art_ref_nsfw/silicon)
+			else
+				art_ref = preferences.read_preference(/datum/preference/text/headshot/art_ref)
+			// VEILBREAK EDIT END
 			name = holder.name
 			if(show_nsfw_flavor_text != "Never")
 				flavor_text_nsfw = preferences.read_preference(/datum/preference/text/flavor_text_nsfw/silicon)
