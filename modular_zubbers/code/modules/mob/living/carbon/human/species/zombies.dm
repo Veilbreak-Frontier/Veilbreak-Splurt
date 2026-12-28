@@ -16,4 +16,6 @@
 	var/should_husk_victim = TRUE
 
 /datum/status_effect/zombie/uninfected
-	should_husk_victim = FALSE
+//VEILBREAK EDIT
+	should_husk_victim = TRUE
+//VEILBREAK EDIT

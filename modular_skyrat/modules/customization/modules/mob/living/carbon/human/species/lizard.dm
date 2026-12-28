@@ -71,6 +71,11 @@
 
 /datum/species/lizard/ashwalker
 	always_customizable = TRUE
+	//VEILBREAK EDIT
+	mutant_organs = list(
+		/obj/item/organ/fangs/lizard/ash,
+	)
+	//VEILBREAK EDIT
 	inherent_traits = list(
 		TRAIT_NO_UNDERWEAR,
 		TRAIT_MUTANT_COLORS,
