@@ -118,6 +118,7 @@
 		/obj/item/storage/box/tea_set/celadon,
 		/obj/item/tea_tin/earl_grey,
 	)
+	crate_type = /obj/structure/closet/crate
 	crate_name = "porcelain tea set crate"
 
 /datum/greyscale_config/wooden_tea_tray
