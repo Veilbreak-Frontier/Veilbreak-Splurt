@@ -12281,6 +12281,7 @@
 #include "modular_zzveilbreak\code\modules\tea_blending\tea_ingredients.dm"
 #include "modular_zzveilbreak\code\modules\tea_blending\tea_ingredients_exotic.dm"
 #include "modular_zzveilbreak\code\modules\tea_blending\tea_tin_and_gaiwan.dm"
+#include "modular_zzveilbreak\code\modules\tea_blending\tea_set.dm"
 #include "modular_zzveilbreak\code\modules\tea_blending\tea_guidebook.dm"
 #include "modular_zzveilbreak\code\modules\weapons\expedition_firing_pin.dm"
 #include "modular_zzveilbreak\code\modules\weapons\crew_armory_vendor.dm"

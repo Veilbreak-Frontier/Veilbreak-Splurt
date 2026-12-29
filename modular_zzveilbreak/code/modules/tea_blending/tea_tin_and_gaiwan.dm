@@ -10,6 +10,11 @@
 	icon_file = 'modular_zzveilbreak/icons/obj/tea_blending.dmi'
 	json_config = 'modular_zzveilbreak/code/modules/GAGS/json_configs/items/gaiwan.json'
 
+/datum/greyscale_config/tea_pouch
+	name = "Tea Leaf Pouch"
+	icon_file = 'modular_zzveilbreak/icons/obj/tea_blending.dmi'
+	json_config = 'modular_zzveilbreak/code/modules/GAGS/json_configs/items/tea_pouch.json'
+
 /datum/greyscale_config/tea_infuser
 	name = "Mesh Tea Infuser"
 	icon_file = 'modular_zzveilbreak/icons/obj/tea_blending.dmi'
@@ -406,6 +411,7 @@
 		loaded = FALSE
 		loaded_blend_data = null
 		grant_tea_blending_xp(user, 10)
+		cup.update_appearance()
 		playsound(cup, 'sound/effects/slosh.ogg', 25, TRUE)
 		balloon_alert(user, "steeped!")
 		return ITEM_INTERACT_SUCCESS
@@ -436,13 +442,16 @@
 // Craftable drawstring tea pouch + pre-stocked starter variant
 /obj/item/storage/bag/tea
 	name = "tea leaf pouch"
-	desc = "A woven drawstring pouch for gathering dried tea leaves, flowers, tins, infusers, and seed packs."
-	icon = 'modular_zzveilbreak/icons/obj/knitting.dmi'
-	icon_state = "yarn_bag"
-	post_init_icon_state = "yarn_bag"
+	desc = "A woven drawstring pouch stamped with a botanical leaf emblem for gathering dried tea leaves, flowers, tins, infusers, and seed packs."
+	icon = 'modular_zzveilbreak/icons/obj/tea_blending.dmi'
+	icon_state = "tea_pouch"
+	post_init_icon_state = "tea_pouch"
+	inhand_icon_state = "tea_pouch"
+	lefthand_file = 'modular_zzveilbreak/icons/mob/inhands/tea_blending_lefthand.dmi'
+	righthand_file = 'modular_zzveilbreak/icons/mob/inhands/tea_blending_righthand.dmi'
 	w_class = WEIGHT_CLASS_SMALL
-	greyscale_config = /datum/greyscale_config/yarn_bag
-	greyscale_colors = "#4E8B63#D4A838"
+	greyscale_config = /datum/greyscale_config/tea_pouch
+	greyscale_colors = "#D6C4A2#407E54#3E8452"
 
 /obj/item/storage/bag/tea/Initialize(mapload)
 	. = ..()

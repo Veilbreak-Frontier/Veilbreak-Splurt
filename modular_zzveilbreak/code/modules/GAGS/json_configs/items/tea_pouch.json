@@ -1,0 +1,28 @@
+{
+  "tea_pouch": [
+    {
+      "type": "icon_state",
+      "icon_state": "tea_pouch_body",
+      "color_ids": [
+        1
+      ],
+      "blend_mode": "multiply"
+    },
+    {
+      "type": "icon_state",
+      "icon_state": "tea_pouch_cord",
+      "color_ids": [
+        2
+      ],
+      "blend_mode": "multiply"
+    },
+    {
+      "type": "icon_state",
+      "icon_state": "tea_pouch_emblem",
+      "color_ids": [
+        3
+      ],
+      "blend_mode": "multiply"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "teacup": [
+    {
+      "type": "icon_state",
+      "icon_state": "teacup_body",
+      "color_ids": [
+        1
+      ],
+      "blend_mode": "multiply"
+    },
+    {
+      "type": "icon_state",
+      "icon_state": "teacup_trim",
+      "color_ids": [
+        2
+      ],
+      "blend_mode": "multiply"
+    }
+  ]
+}
