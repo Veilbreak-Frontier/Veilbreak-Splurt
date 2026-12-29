@@ -70,6 +70,9 @@
 	var/headshot_nsfw = ""
 	var/art_ref = ""
 	var/art_ref_nsfw = preferences?.read_preference(/datum/preference/toggle/art_ref_nsfw)
+	// VEILBREAK EDIT START - Silicon NSFW Art Reference URL
+	var/art_ref_nsfw_url = ""
+	// VEILBREAK EDIT END
 	var/character_ad = ""
 
 	var/attraction = preferences?.read_preference(/datum/preference/choiced/attraction)
@@ -133,9 +136,10 @@
 			var/silicon_art = preferences.read_preference(/datum/preference/text/headshot/art_ref/silicon)
 			if(silicon_art)
 				art_ref = silicon_art
-				art_ref_nsfw = preferences.read_preference(/datum/preference/toggle/art_ref_nsfw/silicon)
 			else
 				art_ref = preferences.read_preference(/datum/preference/text/headshot/art_ref)
+			if(show_nsfw_flavor_text != "Never")
+				art_ref_nsfw_url = preferences.read_preference(/datum/preference/text/headshot/art_ref/silicon/nsfw)
 			// VEILBREAK EDIT END
 			name = holder.name
 			if(show_nsfw_flavor_text != "Never")
@@ -198,5 +202,8 @@
 	data["headshot_nsfw"] = headshot_nsfw
 	data["art_ref"] = art_ref
 	data["art_ref_nsfw"] = art_ref_nsfw
+	// VEILBREAK EDIT START - Silicon NSFW Art Reference URL
+	data["art_ref_nsfw_url"] = art_ref_nsfw_url
+	// VEILBREAK EDIT END
 	data["character_ad"] = character_ad
 	return data

@@ -3,13 +3,12 @@
 
 #define MAX_NOTEBOOK_PAGE_LEN 8000
 
-/datum/loadout_item/pocket/persistent_notebook
+/datum/loadout_item/pocket_items/persistent_notebook
 	name = "Personal Notebook"
-	group = "Miscellaneous"
 	item_path = /obj/item/persistent_notebook
 	loadout_flags = LOADOUT_FLAG_ALLOW_NAMING
 
-/datum/loadout_item/pocket/persistent_notebook/on_equip_item(obj/item/equipped_item, list/item_details, mob/living/carbon/human/equipper, datum/outfit/outfit, visuals_only = FALSE)
+/datum/loadout_item/pocket_items/persistent_notebook/on_equip_item(obj/item/equipped_item, list/item_details, mob/living/carbon/human/equipper, datum/outfit/outfit, visuals_only = FALSE)
 	. = ..()
 	if(visuals_only || !istype(equipped_item, /obj/item/persistent_notebook) || !istype(equipper))
 		return
