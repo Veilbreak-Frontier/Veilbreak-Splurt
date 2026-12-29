@@ -66,7 +66,7 @@
 	. = ..()
 	if(reagents?.total_volume > 0)
 		var/mutable_appearance/liquid_overlay = mutable_appearance('modular_zzveilbreak/icons/obj/tea_blending.dmi', "teacup_liquid")
-		liquid_overlay.color = reagents.get_color()
+		liquid_overlay.color = mix_color_from_reagents(reagents.reagent_list)
 		. += liquid_overlay
 
 // Boxed Porcelain Tea Set (1 Teapot + 4 Matching Teacups + 1 Mesh Tea Infuser)
@@ -118,7 +118,7 @@
 		/obj/item/storage/box/tea_set/celadon,
 		/obj/item/tea_tin/earl_grey,
 	)
-	cratename = "porcelain tea set crate"
+	crate_name = "porcelain tea set crate"
 
 /datum/greyscale_config/wooden_tea_tray
 	name = "Wooden Tea Serving Tray"
