@@ -6,7 +6,7 @@
       "color_ids": [
         1
       ],
-      "blend_mode": "multiply"
+      "blend_mode": "overlay"
     },
     {
       "type": "icon_state",
@@ -14,7 +14,7 @@
       "color_ids": [
         2
       ],
-      "blend_mode": "multiply"
+      "blend_mode": "overlay"
     },
     {
       "type": "icon_state",
@@ -22,7 +22,7 @@
       "color_ids": [
         3
       ],
-      "blend_mode": "multiply"
+      "blend_mode": "overlay"
     }
   ]
 }
