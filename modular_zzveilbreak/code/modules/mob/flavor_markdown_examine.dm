@@ -1,4 +1,33 @@
 // Parses RogueTown/CC flavor text markdown into safe BYOND chat HTML for examine previews.
+// Supports composable line wrappers (#..#### headers, |centering|, -=RRGGBB...=- colors) in any nesting order,
+// even when pressed directly against each other with no spaces.
+
+/proc/parse_flavor_inline_chat(text)
+	if(!length(text))
+		return ""
+	var/t = text
+
+	// Hex color blocks: -=RRGGBBtext=- (closed safely even if truncated in chat previews)
+	var/regex/hex_start = regex(@"-=([0-9a-fA-F]{6})")
+	while(hex_start.Find(t))
+		var/match_pos = hex_start.index
+		var/hex_code = hex_start.group[1]
+		var/end_pos = findtext(t, "=-", match_pos + 8)
+		if(end_pos)
+			t = copytext(t, 1, match_pos) + "<font color='#[hex_code]'>" + copytext(t, match_pos + 8, end_pos) + "</font>" + copytext(t, end_pos + 2)
+		else
+			t = copytext(t, 1, match_pos) + "<font color='#[hex_code]'>" + copytext(t, match_pos + 8) + "</font>"
+
+	// Inline formatting (supports adjacent/pressed-together tokens)
+	t = replacetext(t, regex(@"\*\*([^*]+?)\*\*", "g"), "<b>$1</b>")
+	t = replacetext(t, regex(@"__([^_]+?)__", "g"), "<u>$1</u>")
+	t = replacetext(t, regex(@"\*([^*]+?)\*", "g"), "<i>$1</i>")
+	t = replacetext(t, regex(@"_([^_]+?)_", "g"), "<i>$1</i>")
+	t = replacetext(t, regex(@"\^([^^]+?)\^", "g"), "<font size='4'>$1</font>")
+	t = replacetext(t, regex(@"\(\((.+?)\)\)", "g"), "<font size='1'>$1</font>")
+	t = replacetext(t, regex(@"\|([^|]+?)\|", "g"), "<center>$1</center>")
+	return t
+
 /proc/parse_flavor_markdown_chat(raw_text)
 	if(!length(raw_text))
 		return ""
@@ -20,50 +49,78 @@
 	t = replacetext(t, "\\=-", "\x0c")
 	t = replacetext(t, "\\---", "\x0d")
 
-	// Hex color blocks: -=RRGGBBtext=- (closed safely even if truncated)
-	var/regex/hex_start = regex(@"-=([0-9a-fA-F]{6})")
-	while(hex_start.Find(t))
-		var/match_pos = hex_start.index
-		var/hex_code = hex_start.group[1]
-		var/end_pos = findtext(t, "=-", match_pos + 8)
-		if(end_pos)
-			t = copytext(t, 1, match_pos) + "<font color='#[hex_code]'>" + copytext(t, match_pos + 8, end_pos) + "</font>" + copytext(t, end_pos + 2)
-		else
-			t = copytext(t, 1, match_pos) + "<font color='#[hex_code]'>" + copytext(t, match_pos + 8) + "</font>"
-
-	// Line-level structures (headers, centered lines, bullet items, horizontal rules)
+	// Line-level composable peeling (headers, centered lines, outer colors, bullet items, horizontal rules)
 	var/list/lines = splittext(t, "\n")
 	for(var/i in 1 to lines.len)
-		var/line = trim(lines[i])
-		if(findtext(line, regex("^-{3,}$")))
-			lines[i] = "<hr>"
+		var/content = lines[i]
+		var/centered = FALSE
+		var/header_level = 0
+		var/is_bullet = FALSE
+		var/is_divider = FALSE
+		var/outer_color = null
+
+		var/changed = TRUE
+		while(changed)
+			changed = FALSE
+			var/trimmed = trim(content)
+			if(!length(trimmed))
+				break
+
+			if(findtext(trimmed, regex("^-{3,}$")))
+				is_divider = TRUE
+				break
+
+			// Peel outer -=RRGGBB...=- wrapper if it wraps the entire remaining line
+			var/regex/outer_hex = regex(@"^-=([0-9a-fA-F]{6})(.*)=-$")
+			if(outer_hex.Find(trimmed))
+				if(!outer_color)
+					outer_color = outer_hex.group[1]
+				content = outer_hex.group[2]
+				changed = TRUE
+				continue
+
+			// Peel outer centering pipes |...|
+			if(length(trimmed) >= 3 && copytext(trimmed, 1, 2) == "|" && copytext(trimmed, length(trimmed)) == "|")
+				centered = TRUE
+				content = copytext(trimmed, 2, length(trimmed))
+				changed = TRUE
+				continue
+
+			// Peel header hashes (# to ####), with or without space
+			if(header_level == 0)
+				var/regex/hdr = regex(@"^(#{1,4})\s*(.+)$")
+				if(hdr.Find(trimmed))
+					header_level = length(hdr.group[1])
+					content = hdr.group[2]
+					changed = TRUE
+					continue
+
+			// Peel leading bullet (* item)
+			if(!is_bullet && header_level == 0)
+				var/regex/bul = regex(@"^\s*\*\s+(.+)$")
+				if(bul.Find(content))
+					is_bullet = TRUE
+					content = bul.group[1]
+					changed = TRUE
+					continue
+
+		if(is_divider)
+			lines[i] = outer_color ? "<font color='#[outer_color]'><hr></font>" : "<hr>"
 			continue
 
-		var/regex/hdr = regex("^(#{1,4})\\s+(.+)$")
-		if(hdr.Find(line))
-			var/lvl = length(hdr.group[1])
-			var/sz = lvl == 1 ? 4 : (lvl == 2 ? 3 : 2)
-			lines[i] = "<font size='[sz]'><b>[hdr.group[2]]</b></font>"
-			continue
-
-		var/regex/ctr = regex("^\\|(.+)\\|$")
-		if(ctr.Find(line))
-			lines[i] = "<center>[ctr.group[1]]</center>"
-			continue
-
-		var/regex/bul = regex("^\\*\\s+(.+)$")
-		if(bul.Find(line))
-			lines[i] = "&nbsp;&nbsp;&bull; [bul.group[1]]"
-			continue
+		var/rendered = parse_flavor_inline_chat(content)
+		if(is_bullet)
+			rendered = "&nbsp;&nbsp;&bull; [rendered]"
+		if(header_level > 0)
+			var/sz = header_level == 1 ? 4 : (header_level == 2 ? 3 : 2)
+			rendered = "<font size='[sz]'><b>[rendered]</b></font>"
+		if(outer_color)
+			rendered = "<font color='#[outer_color]'>[rendered]</font>"
+		if(centered)
+			rendered = "<center>[rendered]</center>"
+		lines[i] = rendered
 
 	t = jointext(lines, "<br>")
-
-	// Inline formatting
-	t = replacetext(t, regex(@"\*\*([^*]+)\*\*", "g"), "<b>$1</b>")
-	t = replacetext(t, regex(@"\*([^*]+)\*", "g"), "<i>$1</i>")
-	t = replacetext(t, regex(@"_([^_]+)_", "g"), "<i>$1</i>")
-	t = replacetext(t, regex(@"\^([^^]+)\^", "g"), "<font size='4'>$1</font>")
-	t = replacetext(t, regex(@"\(\((.+?)\)\)", "g"), "<font size='1'>$1</font>")
 
 	// Restore escaped characters
 	t = replacetext(t, "\x01", "\\")
