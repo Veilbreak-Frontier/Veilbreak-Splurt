@@ -48,6 +48,9 @@ export const ExaminePanel = () => {
   const [tabIndex, setTabIndex] = useState(1);
   const [lowerTabIndex, setLowerTabIndex] = useState(1);
   const [page, setPage] = useState('main');
+  {/* VEILBREAK EDIT START - NSFW Art Reference tab state */}
+  const [artRefTab, setArtRefTab] = useState('sfw');
+  {/* VEILBREAK EDIT END */}
   const { act, data } = useBackend();
 
   const {
@@ -64,6 +67,7 @@ export const ExaminePanel = () => {
     headshot_nsfw,
     art_ref,
     art_ref_nsfw,
+    art_ref_nsfw_url,
   } = data;
 
   const handlePageChange = (page, newPage) => {
@@ -87,11 +91,20 @@ export const ExaminePanel = () => {
       <Window.Content>
         {page === 'main' ? (
           <>
-            {art_ref && (
+            {/* VEILBREAK EDIT START - Support SFW + NSFW Art Reference URLs */}
+            {(art_ref || art_ref_nsfw_url) && (
               <Button
-                color={data.art_ref_nsfw ? 'pink' : 'green'}
+                color={
+                  data.art_ref_nsfw || (!art_ref && art_ref_nsfw_url)
+                    ? 'pink'
+                    : 'green'
+                }
                 tooltip={
-                  data.art_ref_nsfw ? 'NSFW Reference Image' : 'Reference Image'
+                  data.art_ref_nsfw || (!art_ref && art_ref_nsfw_url)
+                    ? 'NSFW Reference Image'
+                    : art_ref_nsfw_url
+                      ? 'Reference Images (SFW & NSFW)'
+                      : 'Reference Image'
                 }
                 icon="image"
                 style={{
@@ -100,9 +113,15 @@ export const ExaminePanel = () => {
                   right: '10px',
                   zIndex: 1,
                 }}
-                onClick={() => handlePageChange(setPage, 'image')}
+                onClick={() => {
+                  setArtRefTab(
+                    !art_ref && art_ref_nsfw_url ? 'nsfw' : 'sfw'
+                  );
+                  handlePageChange(setPage, 'image');
+                }}
               />
             )}
+            {/* VEILBREAK EDIT END */}
             <Stack>
               <Stack.Item style={{ width: '30%' }}>
                 {!headshot ? (
@@ -312,10 +331,31 @@ export const ExaminePanel = () => {
               }}
               onClick={() => handlePageChange(setPage, 'main')}
             />
+            {/* VEILBREAK EDIT START - SFW & NSFW Art Reference tabs */}
             <Section>
+              {art_ref && art_ref_nsfw_url && (
+                <Tabs fluid mb={1}>
+                  <Tabs.Tab
+                    selected={artRefTab === 'sfw'}
+                    onClick={() => setArtRefTab('sfw')}
+                  >
+                    Standard Reference
+                  </Tabs.Tab>
+                  <Tabs.Tab
+                    selected={artRefTab === 'nsfw'}
+                    onClick={() => setArtRefTab('nsfw')}
+                  >
+                    NSFW Reference
+                  </Tabs.Tab>
+                </Tabs>
+              )}
               <Box>
                 <img
-                  src={data.art_ref}
+                  src={
+                    artRefTab === 'nsfw' && art_ref_nsfw_url
+                      ? art_ref_nsfw_url
+                      : data.art_ref
+                  }
                   style={{
                     height: 'auto',
                     maxHeight: '600px',
@@ -325,6 +365,7 @@ export const ExaminePanel = () => {
                 />
               </Box>
             </Section>
+            {/* VEILBREAK EDIT END */}
           </div>
         )}
       </Window.Content>

@@ -198,10 +198,13 @@ export const art_ref_silicon: Feature<string> = {
   component: FeatureShortTextInput,
 };
 
-export const art_ref_silicon_nsfw: FeatureToggle = {
+export const art_ref_silicon_nsfw: Feature<string> = {
   name: 'Silicon Art Reference (NSFW)',
-  description: 'Is your silicon reference picture NSFW?',
-  component: CheckboxInput,
+  description:
+    'NSFW Art Reference that others can see for your silicon character \
+    Requires a link ending with .png, .jpeg, or .jpg, starting with \
+    https://, and hosted on Catbox, Imgbox, Gyazo, Lensdump, or F-List.',
+  component: FeatureShortTextInput,
 };
 // VEILBREAK EDIT END
 
