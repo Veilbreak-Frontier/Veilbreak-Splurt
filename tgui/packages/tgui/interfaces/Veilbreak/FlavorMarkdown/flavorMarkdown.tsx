@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from 'react';
+import { type CSSProperties, Fragment, type ReactNode } from 'react';
 import { Box, Divider } from 'tgui-core/components';
 
 const HEX_COLOR_RE = /^[0-9a-fA-F]{6}$/;
@@ -86,140 +86,386 @@ function linkifyPlainText(text: string, keyPrefix: string): ReactNode {
   return parts.length === 1 ? parts[0] : parts;
 }
 
-const INLINE_TOKEN_RE =
-  /(-=([0-9a-fA-F]{6})([\s\S]*?)=-)|(\*\*([^*]+?)\*\*)|(\*([^*]+?)\*)|(_([^_]+?)_)|(\^([^^]+?)\^)|(\(\(([\s\S]*?)\)\))/;
+/**
+ * Finds the matching closing token index for a delimiter starting at `searchFrom`.
+ * Supports nested pairs of the same delimiter (e.g. `((outer ((inner))))` or `-=AA0000...-=00AA00...=-=-`).
+ */
+function findClosingDelimiter(
+  text: string,
+  searchFrom: number,
+  openDelim: string | RegExp,
+  closeDelim: string,
+): number {
+  let depth = 1;
+  let pos = searchFrom;
 
-function parseInline(text: string, keyPrefix: string): ReactNode {
+  while (pos < text.length) {
+    const closeIdx = text.indexOf(closeDelim, pos);
+    if (closeIdx === -1) {
+      return -1;
+    }
+
+    let nextOpenIdx = -1;
+    let nextOpenLen = 0;
+    if (typeof openDelim === 'string') {
+      nextOpenIdx = text.indexOf(openDelim, pos);
+      nextOpenLen = openDelim.length;
+    } else {
+      const slice = text.slice(pos);
+      const m = openDelim.exec(slice);
+      if (m && m.index !== undefined) {
+        nextOpenIdx = pos + m.index;
+        nextOpenLen = m[0].length;
+      }
+    }
+
+    if (nextOpenIdx !== -1 && nextOpenIdx < closeIdx) {
+      depth++;
+      pos = nextOpenIdx + Math.max(1, nextOpenLen);
+    } else {
+      depth--;
+      if (depth === 0) {
+        return closeIdx;
+      }
+      pos = closeIdx + closeDelim.length;
+    }
+  }
+
+  return -1;
+}
+
+/**
+ * Character-by-character tokenizer that supports adjacent/pressed-together tokens
+ * (e.g. `**bold***italic*^big^((small))-=FF0000red=-`) and arbitrary nesting.
+ */
+function tokenizeInline(text: string, keyPrefix: string): ReactNode {
   if (!text) {
     return null;
   }
 
   const nodes: ReactNode[] = [];
-  let remaining = text;
-  let idx = 0;
+  let plainBuf = '';
+  let i = 0;
+  let nodeIdx = 0;
 
-  while (remaining.length > 0) {
-    const match = INLINE_TOKEN_RE.exec(remaining);
-    if (!match) {
-      nodes.push(linkifyPlainText(remaining, `${keyPrefix}-t-${idx++}`));
-      break;
+  const flushPlain = () => {
+    if (plainBuf.length > 0) {
+      nodes.push(linkifyPlainText(plainBuf, `${keyPrefix}-t-${nodeIdx++}`));
+      plainBuf = '';
+    }
+  };
+
+  while (i < text.length) {
+    // 1. Hex color span: -=RRGGBB...=-
+    if (text[i] === '-' && text[i + 1] === '=') {
+      const hexCandidate = text.slice(i + 2, i + 8);
+      if (HEX_COLOR_RE.test(hexCandidate)) {
+        const closeIdx = findClosingDelimiter(
+          text,
+          i + 8,
+          /-=[0-9a-fA-F]{6}/,
+          '=-',
+        );
+        if (closeIdx !== -1) {
+          flushPlain();
+          const tokenKey = `${keyPrefix}-c-${nodeIdx++}`;
+          const inner = text.slice(i + 8, closeIdx);
+          nodes.push(
+            <span key={tokenKey} style={{ color: `#${hexCandidate}` }}>
+              {tokenizeInline(inner, tokenKey)}
+            </span>,
+          );
+          i = closeIdx + 2;
+          continue;
+        }
+      }
     }
 
-    if (match.index > 0) {
-      nodes.push(
-        linkifyPlainText(
-          remaining.slice(0, match.index),
-          `${keyPrefix}-p-${idx++}`,
-        ),
-      );
+    // 2. Small text: ((...))
+    if (text[i] === '(' && text[i + 1] === '(') {
+      const closeIdx = findClosingDelimiter(text, i + 2, '((', '))');
+      if (closeIdx !== -1) {
+        flushPlain();
+        const tokenKey = `${keyPrefix}-sm-${nodeIdx++}`;
+        const inner = text.slice(i + 2, closeIdx);
+        nodes.push(
+          <span key={tokenKey} style={{ fontSize: '0.82em' }}>
+            {tokenizeInline(inner, tokenKey)}
+          </span>,
+        );
+        i = closeIdx + 2;
+        continue;
+      }
     }
 
-    const tokenKey = `${keyPrefix}-m-${idx++}`;
-
-    if (match[1] !== undefined) {
-      const hex = match[2];
-      const inner = match[3];
-      const color = HEX_COLOR_RE.test(hex) ? `#${hex}` : undefined;
-      nodes.push(
-        <span key={tokenKey} style={color ? { color } : undefined}>
-          {parseInline(inner, tokenKey)}
-        </span>,
-      );
-    } else if (match[4] !== undefined) {
-      nodes.push(
-        <strong key={tokenKey}>{parseInline(match[5], tokenKey)}</strong>,
-      );
-    } else if (match[6] !== undefined) {
-      nodes.push(<em key={tokenKey}>{parseInline(match[7], tokenKey)}</em>);
-    } else if (match[8] !== undefined) {
-      nodes.push(<em key={tokenKey}>{parseInline(match[9], tokenKey)}</em>);
-    } else if (match[10] !== undefined) {
-      nodes.push(
-        <span key={tokenKey} style={{ fontSize: '1.2em' }}>
-          {parseInline(match[11], tokenKey)}
-        </span>,
-      );
-    } else if (match[12] !== undefined) {
-      nodes.push(
-        <span key={tokenKey} style={{ fontSize: '0.82em' }}>
-          {parseInline(match[13], tokenKey)}
-        </span>,
-      );
+    // 3. Bold: **...**
+    if (text[i] === '*' && text[i + 1] === '*') {
+      const closeIdx = text.indexOf('**', i + 2);
+      if (closeIdx !== -1 && closeIdx > i + 2) {
+        flushPlain();
+        const tokenKey = `${keyPrefix}-b-${nodeIdx++}`;
+        const inner = text.slice(i + 2, closeIdx);
+        nodes.push(
+          <strong key={tokenKey}>{tokenizeInline(inner, tokenKey)}</strong>,
+        );
+        i = closeIdx + 2;
+        continue;
+      }
     }
 
-    remaining = remaining.slice(match.index + match[0].length);
+    // 4. Underline / Italic: __...__
+    if (text[i] === '_' && text[i + 1] === '_') {
+      const closeIdx = text.indexOf('__', i + 2);
+      if (closeIdx !== -1 && closeIdx > i + 2) {
+        flushPlain();
+        const tokenKey = `${keyPrefix}-u-${nodeIdx++}`;
+        const inner = text.slice(i + 2, closeIdx);
+        nodes.push(<u key={tokenKey}>{tokenizeInline(inner, tokenKey)}</u>);
+        i = closeIdx + 2;
+        continue;
+      }
+    }
+
+    // 5. Italic: *...*
+    if (text[i] === '*') {
+      const closeIdx = text.indexOf('*', i + 1);
+      if (closeIdx !== -1 && closeIdx > i + 1) {
+        flushPlain();
+        const tokenKey = `${keyPrefix}-i-${nodeIdx++}`;
+        const inner = text.slice(i + 1, closeIdx);
+        nodes.push(<em key={tokenKey}>{tokenizeInline(inner, tokenKey)}</em>);
+        i = closeIdx + 1;
+        continue;
+      }
+    }
+
+    // 6. Italic: _..._
+    if (text[i] === '_') {
+      const closeIdx = text.indexOf('_', i + 1);
+      if (closeIdx !== -1 && closeIdx > i + 1) {
+        flushPlain();
+        const tokenKey = `${keyPrefix}-ui-${nodeIdx++}`;
+        const inner = text.slice(i + 1, closeIdx);
+        nodes.push(<em key={tokenKey}>{tokenizeInline(inner, tokenKey)}</em>);
+        i = closeIdx + 1;
+        continue;
+      }
+    }
+
+    // 7. Large text: ^...^
+    if (text[i] === '^') {
+      const closeIdx = text.indexOf('^', i + 1);
+      if (closeIdx !== -1 && closeIdx > i + 1) {
+        flushPlain();
+        const tokenKey = `${keyPrefix}-lg-${nodeIdx++}`;
+        const inner = text.slice(i + 1, closeIdx);
+        nodes.push(
+          <span key={tokenKey} style={{ fontSize: '1.2em' }}>
+            {tokenizeInline(inner, tokenKey)}
+          </span>,
+        );
+        i = closeIdx + 1;
+        continue;
+      }
+    }
+
+    // 8. Inline centering block: |...| (when placed mid-line or pressed against other tokens)
+    if (text[i] === '|') {
+      const closeIdx = text.indexOf('|', i + 1);
+      if (closeIdx !== -1 && closeIdx > i + 1) {
+        flushPlain();
+        const tokenKey = `${keyPrefix}-ctr-${nodeIdx++}`;
+        const inner = text.slice(i + 1, closeIdx);
+        nodes.push(
+          <Box
+            key={tokenKey}
+            style={{
+              display: 'block',
+              width: '100%',
+              textAlign: 'center',
+              textIndent: 0,
+            }}
+          >
+            {tokenizeInline(inner, tokenKey)}
+          </Box>,
+        );
+        i = closeIdx + 1;
+        continue;
+      }
+    }
+
+    plainBuf += text[i];
+    i++;
   }
 
+  flushPlain();
   return nodes.length === 1 ? nodes[0] : nodes;
 }
 
+interface LineDirectives {
+  content: string;
+  centered: boolean;
+  headerLevel: number;
+  isBullet: boolean;
+  bulletIndent: number;
+  isDivider: boolean;
+  outerColor?: string;
+}
+
+/**
+ * Peels outer line-level wrappers (`-=RRGGBB...=-`, `|...|`, `#`..`####`, `* `, `---`)
+ * in ANY order and even when pressed directly against each other with no spaces.
+ */
+function parseLineDirectives(rawLine: string): LineDirectives {
+  let content = rawLine;
+  let centered = false;
+  let headerLevel = 0;
+  let isBullet = false;
+  let bulletIndent = 0;
+  let outerColor: string | undefined;
+
+  let changed = true;
+  while (changed) {
+    changed = false;
+    const trimmed = content.trim();
+
+    if (/^-{3,}$/.test(trimmed)) {
+      return {
+        content: '',
+        centered,
+        headerLevel,
+        isBullet,
+        bulletIndent,
+        isDivider: true,
+        outerColor,
+      };
+    }
+
+    // Peel outer hex color wrapper when it wraps the entire remaining line: -=RRGGBB...=-
+    if (trimmed.startsWith('-=') && trimmed.length >= 10) {
+      const hexCandidate = trimmed.slice(2, 8);
+      if (HEX_COLOR_RE.test(hexCandidate)) {
+        const closeIdx = findClosingDelimiter(
+          trimmed,
+          8,
+          /-=[0-9a-fA-F]{6}/,
+          '=-',
+        );
+        if (closeIdx === trimmed.length - 2) {
+          if (!outerColor) {
+            outerColor = `#${hexCandidate}`;
+          }
+          content = trimmed.slice(8, closeIdx);
+          changed = true;
+          continue;
+        }
+      }
+    }
+
+    // Peel outer centering pipes: |...|
+    if (
+      trimmed.length >= 3 &&
+      trimmed.startsWith('|') &&
+      trimmed.endsWith('|')
+    ) {
+      centered = true;
+      content = trimmed.slice(1, -1);
+      changed = true;
+      continue;
+    }
+
+    // Peel leading header hashes (# to ####), with or without a space after #
+    if (headerLevel === 0) {
+      const headerMatch = /^(#{1,4})(?:\s*(.+))?$/.exec(trimmed);
+      if (headerMatch && headerMatch[2] !== undefined && headerMatch[2].length > 0) {
+        headerLevel = headerMatch[1].length;
+        content = headerMatch[2];
+        changed = true;
+        continue;
+      }
+    }
+
+    // Peel leading bullet item (* item)
+    if (!isBullet && headerLevel === 0) {
+      const listMatch = /^( *)\*\s+(.+)$/.exec(content);
+      if (listMatch) {
+        isBullet = true;
+        bulletIndent = Math.min(4, Math.floor(listMatch[1].length / 2));
+        content = listMatch[2];
+        changed = true;
+        continue;
+      }
+    }
+  }
+
+  return {
+    content,
+    centered,
+    headerLevel,
+    isBullet,
+    bulletIndent,
+    isDivider: false,
+    outerColor,
+  };
+}
+
+const HEADER_FONT_SIZES: Record<number, string> = {
+  1: '1.45em',
+  2: '1.3em',
+  3: '1.15em',
+  4: '1.05em',
+};
+
 function renderLineContent(line: string, keyPrefix: string): ReactNode {
-  const trimmed = line.trim();
-
-  if (/^-{3,}$/.test(trimmed)) {
-    return <Divider key={keyPrefix} />;
-  }
-
-  const headerMatch = /^(#{1,4})\s+(.+)$/.exec(line);
-  if (headerMatch) {
-    const level = headerMatch[1].length;
-    const fontSizeMap: Record<number, string> = {
-      1: '1.45em',
-      2: '1.3em',
-      3: '1.15em',
-      4: '1.05em',
-    };
-    return (
-      <Box
-        key={keyPrefix}
-        bold
-        style={{
-          fontSize: fontSizeMap[level],
-          lineHeight: 1.35,
-          textIndent: 0,
-        }}
-      >
-        {parseInline(headerMatch[2], keyPrefix)}
-      </Box>
-    );
-  }
-
-  const centerMatch = /^\s*\|(.+?)\|\s*$/.exec(line);
-  if (centerMatch) {
-    return (
-      <Box key={keyPrefix} style={{ textAlign: 'center', textIndent: 0 }}>
-        {parseInline(centerMatch[1], keyPrefix)}
-      </Box>
-    );
-  }
-
-  const listMatch = /^( *)\*\s+(.+)$/.exec(line);
-  if (listMatch) {
-    const indentLevel = Math.min(4, Math.floor(listMatch[1].length / 2));
-    return (
-      <Box
-        key={keyPrefix}
-        style={{
-          paddingLeft: `${1.25 + indentLevel * 1.1}em`,
-          textIndent: '-0.85em',
-        }}
-      >
-        {'• '}
-        {parseInline(listMatch[2], keyPrefix)}
-      </Box>
-    );
-  }
-
   if (line.length === 0) {
     return <br key={keyPrefix} />;
   }
 
-  return <Box key={keyPrefix}>{parseInline(line, keyPrefix)}</Box>;
+  const dir = parseLineDirectives(line);
+
+  if (dir.isDivider) {
+    return (
+      <Box
+        key={keyPrefix}
+        style={dir.outerColor ? { color: dir.outerColor } : undefined}
+      >
+        <Divider />
+      </Box>
+    );
+  }
+
+  const boxStyle: CSSProperties = {};
+  if (dir.outerColor) {
+    boxStyle.color = dir.outerColor;
+  }
+  if (dir.centered) {
+    boxStyle.textAlign = 'center';
+    boxStyle.textIndent = 0;
+  }
+  if (dir.headerLevel > 0) {
+    boxStyle.fontSize = HEADER_FONT_SIZES[dir.headerLevel];
+    boxStyle.fontWeight = 'bold';
+    boxStyle.lineHeight = 1.35;
+    boxStyle.textIndent = 0;
+  }
+  if (dir.isBullet) {
+    if (!dir.centered) {
+      boxStyle.paddingLeft = `${1.25 + dir.bulletIndent * 1.1}em`;
+      boxStyle.textIndent = '-0.85em';
+    } else {
+      boxStyle.textIndent = 0;
+    }
+  }
+
+  return (
+    <Box key={keyPrefix} style={boxStyle}>
+      {dir.isBullet ? '• ' : null}
+      {tokenizeInline(dir.content, keyPrefix)}
+    </Box>
+  );
 }
 
-export function renderFlavorMarkdown(
-  text: unknown,
-): ReactNode {
+export function renderFlavorMarkdown(text: unknown): ReactNode {
   if (typeof text !== 'string' || !text) {
     return null;
   }
