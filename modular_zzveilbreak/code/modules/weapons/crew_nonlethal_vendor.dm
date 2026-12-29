@@ -4,7 +4,7 @@
 
 /obj/item/storage/toolbox/guncase/crew_nonlethal
 	name = "less-than-lethal energy defense case"
-	desc = "A foam-lined Nanotrasen civil defense case containing a non-lethal energy firearm fitted with a tamper-proof expedition alert-level firing pin."
+	desc = "A foam-lined Nanotrasen civil defense case containing a non-lethal energy firearm for personal self-defense."
 	icon = 'modular_skyrat/modules/modular_weapons/icons/obj/gunsets.dmi'
 	icon_state = "guncase_s"
 	worn_icon = 'modular_skyrat/modules/modular_weapons/icons/mob/worn/cases.dmi'
@@ -27,8 +27,6 @@
 		return
 	name = "[spawned_gun.name] case"
 	spawned_gun.forceMove(src)
-	QDEL_NULL(spawned_gun.pin)
-	spawned_gun.pin = new /obj/item/firing_pin/alert_level/expedition(spawned_gun)
 
 GLOBAL_LIST_EMPTY(crew_nonlethal_free_claimed)
 
@@ -100,19 +98,35 @@ GLOBAL_LIST_EMPTY(crew_nonlethal_free_claimed)
 	if(drop_turf)
 		for(var/obj/item/gun/energy/G in drop_turf)
 			existing_guns[G] = TRUE
+	if(isliving(user))
+		var/mob/living/living_user = user
+		for(var/obj/item/gun/energy/G in living_user.held_items)
+			existing_guns[G] = TRUE
 
 	. = ..()
 
 	if(drop_turf && istype(item_record) && ispath(item_record.product_path, /obj/item/gun/energy))
 		var/gun_path = item_record.product_path
-		for(var/obj/item/gun/energy/new_gun in drop_turf)
-			if(existing_guns[new_gun] || !istype(new_gun, gun_path))
-				continue
+		var/obj/item/gun/energy/spawned_gun
+		if(isliving(user))
+			var/mob/living/living_user = user
+			for(var/obj/item/gun/energy/held_gun in living_user.held_items)
+				if(!existing_guns[held_gun] && istype(held_gun, gun_path))
+					spawned_gun = held_gun
+					break
+		if(!spawned_gun)
+			for(var/obj/item/gun/energy/turf_gun in drop_turf)
+				if(!existing_guns[turf_gun] && istype(turf_gun, gun_path))
+					spawned_gun = turf_gun
+					break
+		if(spawned_gun)
 			var/obj/item/storage/toolbox/guncase/crew_nonlethal/guncase = (gun_path == /obj/item/gun/energy/disabler/smg) \
 				? new /obj/item/storage/toolbox/guncase/crew_nonlethal/large(drop_turf) \
 				: new /obj/item/storage/toolbox/guncase/crew_nonlethal(drop_turf)
-			guncase.pack_energy_gun(new_gun)
-			break
+			guncase.pack_energy_gun(spawned_gun)
+			if(isliving(user) && IsReachableBy(user))
+				var/mob/living/living_user = user
+				living_user.put_in_hands(guncase)
 
 /obj/item/circuitboard/machine/vending/crew_nonlethal
 	name = "Less-Than-Lethal Defense Vendor (Machine Board)"

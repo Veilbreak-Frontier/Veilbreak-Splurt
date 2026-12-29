@@ -35,8 +35,11 @@
 		return
 	name = "[spawned_gun.name] case"
 	spawned_gun.forceMove(src)
-	QDEL_NULL(spawned_gun.pin)
-	spawned_gun.pin = new /obj/item/firing_pin/alert_level/expedition(spawned_gun)
+	if(!istype(spawned_gun.pin, /obj/item/firing_pin/alert_level/expedition))
+		if(isobj(spawned_gun.pin))
+			QDEL_NULL(spawned_gun.pin)
+		var/obj/item/firing_pin/alert_level/expedition/new_pin = new
+		new_pin.gun_insert(new_gun = spawned_gun, starting = TRUE)
 	spawned_gun.instant_reload()
 
 	var/mag_path = override_ammo_type
@@ -146,6 +149,16 @@ GLOBAL_LIST_EMPTY(crew_armory_free_primary_claimed)
 			GLOB.crew_armory_free_primary_claimed[claim_key] = TRUE
 			to_chat(mob_paying, span_notice("Your free primary weapon allowance has been redeemed. Additional primary weapons from this vendor will now cost credits."))
 
+/obj/machinery/vending/crew_armory/on_dispense(obj/item/vended_item, dispense_returned)
+	. = ..()
+	if(isgun(vended_item) && !dispense_returned)
+		var/obj/item/gun/target_gun = vended_item
+		if(!target_gun.pinless && !istype(target_gun.pin, /obj/item/firing_pin/alert_level/expedition))
+			if(isobj(target_gun.pin))
+				QDEL_NULL(target_gun.pin)
+			var/obj/item/firing_pin/alert_level/expedition/new_pin = new
+			new_pin.gun_insert(new_gun = target_gun, starting = TRUE)
+
 /obj/machinery/vending/crew_armory/vend(list/params, mob/user, list/greyscale_colors)
 	var/datum/data/vending_product/item_record = locate(params["ref"])
 	var/turf/drop_turf = get_turf(src)
@@ -153,19 +166,35 @@ GLOBAL_LIST_EMPTY(crew_armory_free_primary_claimed)
 	if(drop_turf)
 		for(var/obj/item/gun/ballistic/G in drop_turf)
 			existing_guns[G] = TRUE
+	if(isliving(user))
+		var/mob/living/living_user = user
+		for(var/obj/item/gun/ballistic/G in living_user.held_items)
+			existing_guns[G] = TRUE
 
 	. = ..()
 
 	if(drop_turf && istype(item_record) && ispath(item_record.product_path, /obj/item/gun/ballistic))
 		var/gun_path = item_record.product_path
-		for(var/obj/item/gun/ballistic/new_gun in drop_turf)
-			if(existing_guns[new_gun] || !istype(new_gun, gun_path))
-				continue
+		var/obj/item/gun/ballistic/spawned_gun
+		if(isliving(user))
+			var/mob/living/living_user = user
+			for(var/obj/item/gun/ballistic/held_gun in living_user.held_items)
+				if(!existing_guns[held_gun] && istype(held_gun, gun_path))
+					spawned_gun = held_gun
+					break
+		if(!spawned_gun)
+			for(var/obj/item/gun/ballistic/turf_gun in drop_turf)
+				if(!existing_guns[turf_gun] && istype(turf_gun, gun_path))
+					spawned_gun = turf_gun
+					break
+		if(spawned_gun)
 			var/obj/item/storage/toolbox/guncase/crew_armory/guncase = (gun_path in sidearm_types) \
 				? new /obj/item/storage/toolbox/guncase/crew_armory/sidearm(drop_turf) \
 				: new /obj/item/storage/toolbox/guncase/crew_armory(drop_turf)
-			guncase.pack_firearm(new_gun, sidearm_types[gun_path])
-			break
+			guncase.pack_firearm(spawned_gun, sidearm_types[gun_path])
+			if(isliving(user) && IsReachableBy(user))
+				var/mob/living/living_user = user
+				living_user.put_in_hands(guncase)
 
 /obj/item/circuitboard/machine/vending/crew_armory
 	name = "Crew Defense & Expedition Vendor (Machine Board)"
