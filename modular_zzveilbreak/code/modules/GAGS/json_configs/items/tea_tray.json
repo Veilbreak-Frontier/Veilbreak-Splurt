@@ -1,0 +1,20 @@
+{
+  "tea_tray": [
+    {
+      "type": "icon_state",
+      "icon_state": "tea_tray_wood",
+      "color_ids": [
+        1
+      ],
+      "blend_mode": "multiply"
+    },
+    {
+      "type": "icon_state",
+      "icon_state": "tea_tray_trim",
+      "color_ids": [
+        2
+      ],
+      "blend_mode": "multiply"
+    }
+  ]
+}
