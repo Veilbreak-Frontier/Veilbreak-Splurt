@@ -586,10 +586,6 @@
 		return CONTEXTUAL_SCREENTIP_SET
 	return NONE
 
-/obj/item/reagent_containers/cup/gaiwan/Initialize(mapload)
-	. = ..()
-	register_context()
-
 /obj/item/reagent_containers/cup/gaiwan/add_context(atom/source, list/context, obj/item/held_item, mob/user)
 	var/changed = FALSE
 	if(istype(held_item, /obj/item/tea_tin))
