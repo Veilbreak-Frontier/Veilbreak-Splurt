@@ -1,4 +1,4 @@
-// Tamper-proof firing pin that functions freely off-station, or on-station at Yellow/Violet alert or higher.
+// Expedition alert-level firing pin: works freely off-station, or on-station during Yellow (Violet/Orange/Amber) alert or higher.
 
 /obj/item/firing_pin/alert_level/expedition
 	name = "expedition alert-level firing pin"
@@ -15,9 +15,11 @@
 	return FALSE
 
 /obj/item/firing_pin/alert_level/expedition/pin_auth(mob/living/user)
-	var/turf/user_turf = get_turf(user)
-	if(user_turf && !is_station_level(user_turf.z))
+	var/turf/check_turf = get_turf(user) || get_turf(src)
+	if(!check_turf)
+		return FALSE
+	if(!is_station_level(check_turf.z))
 		return TRUE
-	if(SSsecurity_level.current_security_level.number_level >= desired_minimium_alert)
+	if(SSsecurity_level.get_current_level_as_number() >= desired_minimium_alert)
 		return TRUE
 	return FALSE
