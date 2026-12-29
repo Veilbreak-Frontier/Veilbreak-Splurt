@@ -1,6 +1,0 @@
-author: "fenfen"
-delete-after: True
-changes:
-  - rscadd: "Added Artisanal Tea Blending with a persistent per-character Tea Blending skill, custom Loose-Leaf Tea Tins, Porcelain Gaiwans, Mesh Tea Infusers, and The Art of Loose-Leaf Tea guidebook."
-  - rscadd: "Added 24 new tea, herb, and flower varieties alongside 42 existing station and xenoarchaeological botanicals, 16 mood and herbal effects (including skill-scaled burn, bruise, concussion, and Slime-safe detox remedies), and 20 harmonic blend synergies."
-  - rscadd: "Added the personal Tea Blending Starter Kit to Cargo Goodies (with a pre-dried tea leaf pouch) and the bulk Artisanal Tea Blending Crate to Cargo Food & Drink."

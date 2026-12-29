@@ -1,4 +1,0 @@
-author: "nights_fury"
-delete-after: True
-changes:
-  - bugfix: "rake claws bloodlust now fades away properly.\n:cl:"

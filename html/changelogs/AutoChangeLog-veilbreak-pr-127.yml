@@ -1,5 +1,0 @@
-author: "fenfen"
-delete-after: True
-changes:
-  - bugfix: "Fixed custom fluid colors and glow reverting to white when puddles pooled together or when internal fluids regenerated."
-  - bugfix: "Restored player-selected egg shapes when laying oviposition eggs and prevented player-laid eggs from hatching or polling ghosts."

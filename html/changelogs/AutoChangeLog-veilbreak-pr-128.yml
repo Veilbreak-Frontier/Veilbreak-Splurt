@@ -1,6 +1,0 @@
-author: "fenfen"
-delete-after: True
-changes:
-  - rscadd: "Added the tamper-proof Expedition Alert-Level Firing Pin, which unlocks freely off-station or on-station during Yellow Alert and higher."
-  - rscadd: "Added the Nanotrasen Crew Defense & Expedition Vendor, providing every crewmember with one free cased lethal sidearm and one free cased primary weapon (with two spare magazines each) before switching to credit purchases."
-  - rscadd: "Added the Nanotrasen Less-Than-Lethal Defense Vendor, providing every crewmember with one free cased energy taser or disabler before switching to credit purchases."
