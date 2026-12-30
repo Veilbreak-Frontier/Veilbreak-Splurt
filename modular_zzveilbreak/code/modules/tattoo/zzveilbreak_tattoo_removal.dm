@@ -1,28 +1,32 @@
 #define VEILBREAK_OPERATION_TATTOO "veilbreak_tattoo_target"
+#define TRAIT_SOURCE_DRAPLESS_TATTOO "drapeless_tattoo_removal"
 
 /// Shared helpers for custom tattoo removal operations.
 /proc/get_accessible_custom_tattoos(mob/living/carbon/human/human, body_zone)
 	if(!ishuman(human))
 		return list()
 
-	var/list/tattoos = list()
+	var/list/exact_matches = list()
+	var/list/limb_matches = list()
+	var/target_limb_zone = body_zone ? deprecise_zone(body_zone) : null
+
 	for(var/datum/custom_tattoo/tattoo as anything in human.custom_body_tattoos)
 		if(!istype(tattoo) || QDELETED(tattoo))
-			continue
-		if(body_zone && tattoo.body_part != body_zone)
 			continue
 		if(!is_custom_tattoo_bodypart_existing(human, tattoo.body_part))
 			continue
 		if(!get_custom_tattoo_location_accessible(human, tattoo.body_part))
 			continue
-		tattoos += tattoo
-	return tattoos
+		if(!body_zone || tattoo.body_part == body_zone)
+			exact_matches += tattoo
+		else if(target_limb_zone && deprecise_zone(tattoo.body_part) == target_limb_zone)
+			limb_matches += tattoo
+
+	return length(exact_matches) ? exact_matches : limb_matches
 
 /proc/pick_custom_tattoo_for_removal(mob/living/surgeon, mob/living/carbon/human/patient, body_zone, list/tattoos)
 	if(!length(tattoos))
 		return null
-	if(length(tattoos) == 1)
-		return tattoos[1]
 
 	var/list/tattoo_choices = list()
 	for(var/datum/custom_tattoo/tattoo as anything in tattoos)
@@ -31,6 +35,51 @@
 
 	var/choice = input(surgeon, "Which tattoo would you like to remove?", "Custom Tattoo Removal") as null|anything in tattoo_choices
 	return choice ? tattoo_choices[choice] : null
+
+/// Allows drapeless custom tattoo removal when targeting a tattooed body zone in non-combat mode.
+/mob/living/carbon/human/Initialize(mapload)
+	. = ..()
+	RegisterSignal(src, COMSIG_ATOM_ITEM_INTERACTION, PROC_REF(_tattoo_drapeless_item_interaction))
+
+/mob/living/carbon/human/proc/_tattoo_drapeless_item_interaction(datum/source, mob/living/user, obj/item/tool, list/modifiers)
+	SIGNAL_HANDLER
+	if(!istype(user) || user.combat_mode || !isitem(tool))
+		return NONE
+	if(HAS_TRAIT(src, TRAIT_READY_TO_OPERATE))
+		return NONE
+	if(!length(custom_body_tattoos))
+		return NONE
+
+	var/target_zone = user.zone_selected
+	var/obj/item/bodypart/target_limb = get_bodypart(deprecise_zone(target_zone))
+	if(!target_limb)
+		return NONE
+
+	var/list/accessible = get_accessible_custom_tattoos(src, target_zone)
+	if(!length(accessible))
+		return NONE
+
+	// Only intercept when holding a valid tattoo removal tool for this bodytype.
+	var/datum/surgery_operation/limb/remove_custom_tattoo/op_to_check
+	if(isprotean(src))
+		op_to_check = GLOB.operations.operations_by_typepath[/datum/surgery_operation/limb/protean_tattoo_flush]
+	else if(IS_ROBOTIC_LIMB(target_limb))
+		op_to_check = GLOB.operations.operations_by_typepath[/datum/surgery_operation/limb/remove_custom_tattoo/mechanic]
+	else
+		op_to_check = GLOB.operations.operations_by_typepath[/datum/surgery_operation/limb/remove_custom_tattoo]
+
+	if(!op_to_check || op_to_check.get_tool_quality(tool) <= 0 || !op_to_check.tool_check(tool))
+		return NONE
+
+	ADD_TRAIT(src, TRAIT_READY_TO_OPERATE, TRAIT_SOURCE_DRAPLESS_TATTOO)
+	ADD_TRAIT(target_limb, TRAIT_READY_TO_OPERATE, TRAIT_SOURCE_DRAPLESS_TATTOO)
+	var/surgery_ret = user.perform_surgery(src, tool, LAZYACCESS(modifiers, RIGHT_CLICK), target_zone)
+	REMOVE_TRAIT(target_limb, TRAIT_READY_TO_OPERATE, TRAIT_SOURCE_DRAPLESS_TATTOO)
+	REMOVE_TRAIT(src, TRAIT_READY_TO_OPERATE, TRAIT_SOURCE_DRAPLESS_TATTOO)
+
+	if(surgery_ret)
+		return surgery_ret
+	return NONE
 
 /datum/surgery_operation/limb/remove_custom_tattoo
 	name = "remove custom tattoo"
@@ -43,7 +92,7 @@
 		/obj/item/weldingtool = 2.5,
 	)
 	time = 4 SECONDS
-	operation_flags = OPERATION_SELF_OPERABLE | OPERATION_AFFECTS_MOOD
+	operation_flags = OPERATION_SELF_OPERABLE | OPERATION_STANDING_ALLOWED | OPERATION_AFFECTS_MOOD
 	required_bodytype = BODYTYPE_ORGANIC
 
 /datum/surgery_operation/limb/remove_custom_tattoo/snowflake_check_availability(atom/movable/operating_on, mob/living/surgeon, tool, operated_zone)
@@ -187,9 +236,9 @@
 /datum/surgery_operation/limb/remove_custom_tattoo/mechanic
 	name = "erase custom tattoo"
 	desc = "Scrape away a custom tattoo on a mechanical patient."
-	operation_flags = OPERATION_SELF_OPERABLE | OPERATION_AFFECTS_MOOD | OPERATION_MECHANIC
+	operation_flags = OPERATION_SELF_OPERABLE | OPERATION_STANDING_ALLOWED | OPERATION_AFFECTS_MOOD | OPERATION_MECHANIC
 	required_bodytype = BODYTYPE_ROBOTIC
-	all_surgery_states_required = SURGERY_SKIN_OPEN
+	all_surgery_states_required = NONE
 
 /datum/surgery_operation/limb/remove_custom_tattoo/mechanic/snowflake_check_availability(atom/movable/operating_on, mob/living/surgeon, tool, operated_zone)
 	var/mob/living/carbon/human/patient = get_patient(operating_on)
@@ -205,9 +254,9 @@
 		/obj/item/weldingtool = 1.4,
 	)
 	time = 4 SECONDS
-	operation_flags = OPERATION_SELF_OPERABLE | OPERATION_AFFECTS_MOOD | OPERATION_MECHANIC
+	operation_flags = OPERATION_SELF_OPERABLE | OPERATION_STANDING_ALLOWED | OPERATION_AFFECTS_MOOD | OPERATION_MECHANIC
 	required_bodytype = BODYTYPE_NANO
-	all_surgery_states_required = SURGERY_SKIN_OPEN
+	all_surgery_states_required = NONE
 
 /datum/surgery_operation/limb/protean_tattoo_flush/snowflake_check_availability(atom/movable/operating_on, mob/living/surgeon, tool, operated_zone)
 	var/mob/living/carbon/human/patient = get_patient(operating_on)
@@ -252,3 +301,4 @@
 	patient.remove_custom_tattoo(target_tattoo)
 
 #undef VEILBREAK_OPERATION_TATTOO
+#undef TRAIT_SOURCE_DRAPLESS_TATTOO
