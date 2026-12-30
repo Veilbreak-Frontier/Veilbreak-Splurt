@@ -148,7 +148,7 @@
 		update_appearance()
 
 /obj/item/gun/microfusion/can_shoot()
-	return !QDELETED(cell) ? (cell.charge >= microfusion_lens.e_cost) : FALSE
+	return (!QDELETED(cell) && microfusion_lens) ? (cell.charge >= (microfusion_lens.e_cost + extra_power_usage)) : FALSE
 
 /obj/item/gun/microfusion/recharge_newshot()
 	if (!microfusion_lens || !cell || !phase_emitter)
@@ -342,7 +342,7 @@
 
 	add_fingerprint(user)
 
-	if(fire_cd)
+	if(fire_cd || firing_burst)
 		return
 
 	//Vary by at least this much
@@ -351,16 +351,17 @@
 	var/total_random_spread = max(0, randomized_bonus_spread + randomized_gun_spread)
 	var/burst_spread_mult = rand()
 
-	var/modified_delay = fire_delay
-	if(phase_emitter)
-		modified_delay = phase_emitter.fire_delay
+	var/fire_delay_to_add = phase_emitter ? phase_emitter.fire_delay : 0
+	var/modified_delay = max(2, round((fire_delay + fire_delay_to_add) * 0.35, 0.5))
 	if(user && HAS_TRAIT(user, TRAIT_DOUBLE_TAP))
-		modified_delay = ROUND_UP(fire_delay * 0.5)
+		modified_delay = max(1, ROUND_UP(modified_delay * 0.5))
 
 	if(burst_size > 1)
 		firing_burst = TRUE
+		fire_cd = TRUE
 		for(var/i = 1 to burst_size)
 			addtimer(CALLBACK(src, PROC_REF(process_burst), user, target, message, params, zone_override, total_random_spread, burst_spread_mult, i), modified_delay * (i - 1))
+		addtimer(CALLBACK(src, PROC_REF(reset_fire_cd)), (modified_delay * (burst_size - 1)) + fire_delay + fire_delay_to_add)
 	else
 		if(chambered)
 			if(HAS_TRAIT(user, TRAIT_PACIFISM)) // If the user has the pacifist trait, then they won't be able to fire [src] if the round chambered inside of [src] is lethal.
@@ -384,9 +385,6 @@
 		process_chamber()
 		update_appearance()
 		fire_cd = TRUE
-		var/fire_delay_to_add = 0
-		if(phase_emitter)
-			fire_delay_to_add = phase_emitter.fire_delay
 		addtimer(CALLBACK(src, PROC_REF(reset_fire_cd)), fire_delay + fire_delay_to_add)
 
 	if(user)

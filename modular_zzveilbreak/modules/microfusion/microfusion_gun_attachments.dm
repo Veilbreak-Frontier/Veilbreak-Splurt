@@ -226,7 +226,6 @@ The gun can fire volleys of shots that penetrate armor.
 	desc = "A focused variant of the repeating phase controller. It allows the lasers to penetrate armor however this results in higher power usage."
 	icon_state = "attachment_penetrator"
 	attachment_overlay_icon_state = "attachment_penetrator"
-	power_usage = 20
 	slot = GUN_SLOT_BARREL
 	projectile_override = /obj/projectile/beam/laser/microfusion/penetrator
 	power_usage = 80 // A price to pay to penetrate through armor
