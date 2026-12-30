@@ -45,10 +45,35 @@
 
 /obj/item/tea_tin/Initialize(mapload)
 	. = ..()
+	register_context()
 	refresh_tin_gags()
+
+/obj/item/tea_tin/add_context(atom/source, list/context, obj/item/held_item, mob/user)
+	. = ..()
+	if(scoops > 0 || length(ingredient_ids))
+		context[SCREENTIP_CONTEXT_ALT_LMB] = "Empty tea tin"
+		return CONTEXTUAL_SCREENTIP_SET
 
 /obj/item/tea_tin/proc/refresh_tin_gags()
 	set_greyscale(colors = list(body_color, lid_color, label_color))
+
+/obj/item/tea_tin/proc/reset_blend()
+	scoops = 0
+	ingredient_ids.Cut()
+	name = initial(name)
+	blend_name = initial(blend_name)
+	custom_notes = null
+	crafter_name = null
+	label_color = initial(label_color)
+	refresh_tin_gags()
+
+/obj/item/tea_tin/click_alt(mob/user)
+	if(scoops <= 0 && !length(ingredient_ids))
+		return CLICK_ACTION_BLOCKING
+	reset_blend()
+	playsound(src, 'sound/items/handling/paper_pickup.ogg', 25, TRUE)
+	balloon_alert(user, "emptied tea tin")
+	return CLICK_ACTION_SUCCESS
 
 /obj/item/tea_tin/proc/get_blend_color()
 	if(!length(ingredient_ids))
@@ -117,6 +142,8 @@
 		. += span_notice("A gift tag on the lid reads: [gift_note]")
 	if(crafter_name)
 		. += span_notice("Blended by [crafter_name].")
+	if(scoops > 0 || length(ingredient_ids))
+		. += span_info("<b>Alt-click</b> to empty the tin for a new blend.")
 
 /obj/item/tea_tin/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
 	if(istype(tool, /obj/item/food/grown))
@@ -131,6 +158,8 @@
 		if(scoops >= max_scoops)
 			balloon_alert(user, "tin is full!")
 			return ITEM_INTERACT_SUCCESS
+		if(scoops <= 0 && length(ingredient_ids))
+			reset_blend()
 
 		var/max_types = get_tea_max_ingredients(user)
 		if(!(ing.id in ingredient_ids) && length(ingredient_ids) >= max_types)
@@ -290,11 +319,14 @@
 		if(tin.scoops <= 0)
 			balloon_alert(user, "tea tin is empty!")
 			return ITEM_INTERACT_SUCCESS
-		tin.scoops--
-		steeps_remaining = 3
+		var/loaded_name = tin.blend_name
 		loaded_blend_data = tin.build_reagent_data(user)
+		tin.scoops--
+		if(tin.scoops <= 0)
+			tin.reset_blend()
+		steeps_remaining = 3
 		playsound(src, 'sound/items/handling/paper_pickup.ogg', 30, TRUE)
-		balloon_alert(user, "loaded [tin.blend_name] (3 steeps)")
+		balloon_alert(user, "loaded [loaded_name] (3 steeps)")
 		update_appearance()
 		return ITEM_INTERACT_SUCCESS
 	return ..()
@@ -384,10 +416,13 @@
 		if(tin.scoops <= 0)
 			balloon_alert(user, "tea tin is empty!")
 			return ITEM_INTERACT_SUCCESS
-		tin.scoops--
-		loaded = TRUE
+		var/packed_name = tin.blend_name
 		loaded_blend_data = tin.build_reagent_data(user)
-		balloon_alert(user, "packed [tin.blend_name]")
+		tin.scoops--
+		if(tin.scoops <= 0)
+			tin.reset_blend()
+		loaded = TRUE
+		balloon_alert(user, "packed [packed_name]")
 		return ITEM_INTERACT_SUCCESS
 	return ..()
 
