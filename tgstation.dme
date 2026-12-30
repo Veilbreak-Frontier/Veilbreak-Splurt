@@ -12277,6 +12277,7 @@
 #include "modular_zzveilbreak\code\game\objects\items\persistent_notebook.dm"
 #include "modular_zzveilbreak\code\modules\client\silicon_art_ref.dm"
 #include "modular_zzveilbreak\code\modules\mob\living\carbon\human\species\tajaran.dm"
+#include "modular_zzveilbreak\code\modules\mining\offstation_orm_fix.dm"
 #include "modular_zzveilbreak\code\modules\tea_blending\tea_skill.dm"
 #include "modular_zzveilbreak\code\modules\tea_blending\tea_plants.dm"
 #include "modular_zzveilbreak\code\modules\tea_blending\tea_ingredients.dm"
