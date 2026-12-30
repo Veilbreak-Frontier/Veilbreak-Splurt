@@ -32,12 +32,13 @@ GLOBAL_DATUM(persistence_ore_silo, /obj/machinery/ore_silo)
 	. = ..()
 	if(istype(get_area(src), /area/ruin/space/has_grav/bubbers/persistance))
 		GLOB.persistence_ore_silo = src
-		for(var/obj/machinery/machine as anything in GLOB.machines)
-			if(machine.z != z || !istype(get_area(machine), /area/ruin/space/has_grav/bubbers/persistance))
-				continue
-			var/datum/remote_materials/remote_mats = machine.vars["materials"]
-			if(istype(remote_mats) && !remote_mats.silo)
-				remote_mats.link_to_silo(src)
+		for(var/area/ruin/space/has_grav/bubbers/persistance/persist_area as anything in GLOB.areas)
+			for(var/obj/machinery/machine in persist_area)
+				if(machine.z != z)
+					continue
+				var/datum/remote_materials/remote_mats = machine.vars["materials"]
+				if(istype(remote_mats) && !remote_mats.silo)
+					remote_mats.link_to_silo(src)
 
 /obj/machinery/ore_silo/Destroy()
 	if(GLOB.persistence_ore_silo == src)
