@@ -385,9 +385,6 @@
 		process_chamber()
 		update_appearance()
 		fire_cd = TRUE
-		var/fire_delay_to_add = 0
-		if(phase_emitter)
-			fire_delay_to_add = phase_emitter.fire_delay
 		addtimer(CALLBACK(src, PROC_REF(reset_fire_cd)), fire_delay + fire_delay_to_add)
 
 	if(user)
