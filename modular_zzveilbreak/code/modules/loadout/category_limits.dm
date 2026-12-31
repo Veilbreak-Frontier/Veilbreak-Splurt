@@ -1,9 +1,9 @@
-// Sets loadout category limits: 3 for clothing categories, 3 for inhand, and 4 for Other/Toys,
+// Sets loadout category limits: 5 for clothing and wearable categories, and 10 for everything else,
 // while ensuring extra loadout items in the same slot go into the backpack instead of overwriting.
 
 /datum/loadout_category
 	/// Maximum number of loadout items selectable in this category.
-	var/category_max_allowed = 1
+	var/category_max_allowed = 10
 
 /datum/loadout_category/New()
 	. = ..()
@@ -29,18 +29,18 @@
 		manager.deselect_item(same_category[1])
 	return TRUE
 
-// Clothing-related categories: 3 allowed
+// Clothing & wearable categories: 5 allowed
 /datum/loadout_category/head
-	category_max_allowed = 3
+	category_max_allowed = 5
 
 /datum/loadout_category/glasses
-	category_max_allowed = 3
+	category_max_allowed = 5
 
 /datum/loadout_category/neck
-	category_max_allowed = 3
+	category_max_allowed = 5
 
 /datum/loadout_category/accessories
-	category_max_allowed = 3
+	category_max_allowed = 5
 
 /datum/loadout_category/accessories/handle_duplicate_entires(
 	datum/preference_middleware/loadout/manager,
@@ -57,33 +57,32 @@
 	return TRUE
 
 /datum/loadout_category/suits
-	category_max_allowed = 3
+	category_max_allowed = 5
 
 /datum/loadout_category/shoes
-	category_max_allowed = 3
+	category_max_allowed = 5
 
 /datum/loadout_category/belts
-	category_max_allowed = 3
+	category_max_allowed = 5
 
 /datum/loadout_category/ears
-	category_max_allowed = 3
+	category_max_allowed = 5
 
 /datum/loadout_category/gloves
-	category_max_allowed = 3
+	category_max_allowed = 5
 
 /datum/loadout_category/mask
-	category_max_allowed = 3
+	category_max_allowed = 5
 
 /datum/loadout_category/uniform
-	category_max_allowed = 3
+	category_max_allowed = 5
 
-// Inhand category: 3 allowed
+// Non-clothing / non-wearable categories: 10 allowed
 /datum/loadout_category/inhands
-	category_max_allowed = 3
+	category_max_allowed = 10
 
-// Misc & Toys categories: 4 allowed
 /datum/loadout_category/pocket
-	category_max_allowed = 4
+	category_max_allowed = 10
 
 /datum/loadout_category/pocket/handle_duplicate_entires(
 	datum/preference_middleware/loadout/manager,
@@ -100,7 +99,7 @@
 	return TRUE
 
 /datum/loadout_category/toys
-	category_max_allowed = 4
+	category_max_allowed = 10
 
 /datum/loadout_category/toys/handle_duplicate_entires(
 	datum/preference_middleware/loadout/manager,
