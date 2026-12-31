@@ -1,5 +1,7 @@
 // Grants the original Split Body and Swap Body abilities to roundstart-selectable
 // Jellypeople (/datum/species/jelly) without duplicating TGUI or body-spawning code.
+// Also overrides the slimperson on_life handler so a full blood volume no longer spams
+// "You feel very bloated!" - the split threshold is still enforced by Split Body itself.
 
 #define JELLY_BLOOD_VOLUME_LOSE_NUTRITION 550
 
@@ -75,10 +77,7 @@
 /datum/species/jelly/proc/jelly_on_life(mob/living/carbon/human/source, seconds_per_tick)
 	SIGNAL_HANDLER
 
-	if(source.get_blood_volume() >= BLOOD_VOLUME_SLIME_SPLIT)
-		if(SPT_PROB(2.5, seconds_per_tick))
-			to_chat(source, span_notice("You feel very bloated!"))
-	else if(source.nutrition >= NUTRITION_LEVEL_WELL_FED)
+	if(source.nutrition >= NUTRITION_LEVEL_WELL_FED)
 		source.adjust_blood_volume(1.5 * seconds_per_tick)
 		if(source.get_blood_volume() <= JELLY_BLOOD_VOLUME_LOSE_NUTRITION)
 			source.adjust_nutrition(-1.25 * seconds_per_tick)
@@ -125,8 +124,8 @@
 	var/datum/component/nanites/owner_nanites = H.GetComponent(/datum/component/nanites)
 	if(owner_nanites)
 		owner_nanites.nanite_volume *= 0.5
-		spare.AddComponent(/datum/component/nanites, owner_nanites.nanite_volume)
-		SEND_SIGNAL(spare, COMSIG_NANITE_SYNC, owner_nanites, TRUE, TRUE)
+		var/datum/component/nanites/spare_nanites = spare.AddComponent(/datum/component/nanites, owner_nanites.nanite_volume)
+		spare_nanites.sync(spare, owner_nanites, TRUE, TRUE)
 
 	H.set_blood_volume(H.get_blood_volume() * 0.45)
 	REMOVE_TRAIT(H, TRAIT_NO_TRANSFORM, REF(src))
@@ -154,50 +153,50 @@
 		ui_interact(owner)
 
 /datum/action/innate/swap_body/ui_data(mob/user)
+	var/list/data = list()
 	if(isslimeperson(owner))
-		return ..()
+		data = ..()
+		return data
 	var/mob/living/carbon/human/H = owner
-	if(!isjellyperson(H))
-		return
+	if(isjellyperson(H))
+		var/datum/species/jelly/JS = H.dna.species
+		var/list/shared_bodies = JS.get_split_bodies()
+		data["bodies"] = list()
 
-	var/datum/species/jelly/JS = H.dna.species
-	var/list/shared_bodies = JS.get_split_bodies()
-	var/list/data = list("bodies" = list())
+		for(var/mob/living/carbon/human/body as anything in shared_bodies)
+			if(!body || QDELETED(body) || !isjellyperson(body))
+				shared_bodies -= body
+				continue
 
-	for(var/mob/living/carbon/human/body as anything in shared_bodies)
-		if(!body || QDELETED(body) || !isjellyperson(body))
-			shared_bodies -= body
-			continue
+			var/occupied = (body == H) ? "owner" : ((body.mind?.active) ? "stranger" : "available")
+			var/stat = "error"
+			switch(body.stat)
+				if(STABLE)
+					stat = "Stable"
+				if(SOFT_CRIT, HARD_CRIT)
+					stat = "Critical"
+				if(DEAD)
+					stat = "Dead"
 
-		var/occupied = (body == H) ? "owner" : ((body.mind?.active) ? "stranger" : "available")
-		var/stat = "error"
-		switch(body.stat)
-			if(STABLE)
-				stat = "Stable"
-			if(SOFT_CRIT, HARD_CRIT)
-				stat = "Critical"
-			if(DEAD)
-				stat = "Dead"
+			var/button = "disabled"
+			if(occupied == "owner")
+				button = "selected"
+			else if(occupied == "stranger")
+				button = "danger"
+			else if(can_swap(body))
+				button = null
 
-		var/button = "disabled"
-		if(occupied == "owner")
-			button = "selected"
-		else if(occupied == "stranger")
-			button = "danger"
-		else if(can_swap(body))
-			button = null
-
-		data["bodies"] += list(list(
-			"htmlcolor" = body.dna.features[FEATURE_MUTANT_COLOR],
-			"area" = get_area_name(body, TRUE),
-			"status" = stat,
-			"exoticblood" = body.get_blood_volume(),
-			"name" = body.name,
-			"ref" = "[REF(body)]",
-			"occupied" = occupied,
-			"swap_button_state" = button,
-			"swappable" = (occupied == "available") && can_swap(body),
-		))
+			data["bodies"] += list(list(
+				"htmlcolor" = body.dna.features[FEATURE_MUTANT_COLOR],
+				"area" = get_area_name(body, TRUE),
+				"status" = stat,
+				"exoticblood" = body.get_blood_volume(),
+				"name" = body.name,
+				"ref" = "[REF(body)]",
+				"occupied" = occupied,
+				"swap_button_state" = button,
+				"swappable" = (occupied == "available") && can_swap(body),
+			))
 
 	return data
 
