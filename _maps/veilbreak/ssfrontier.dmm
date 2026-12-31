@@ -368,16 +368,20 @@
 /turf/open/floor/carpet/black,
 /area/station/security/detectives_office)
 "ald" = (
-/obj/machinery/portable_atmospherics/canister/air,
-/obj/effect/turf_decal/bot,
-/obj/structure/railing{
+/obj/machinery/airalarm/directional/north,
+/obj/machinery/camera/directional/north{
+	c_tag = "Teleporter"
+	},
+/obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
-/obj/structure/railing{
-	dir = 8
+/obj/effect/turf_decal/stripes/white/line{
+	color = "#52B4E9";
+	name = "blue line";
+	dir = 4
 	},
-/turf/open/floor/iron/dark/smooth_large,
-/area/station/command/eva)
+/turf/open/floor/iron/dark,
+/area/station/command/teleporter)
 "alA" = (
 /obj/effect/turf_decal/siding/wideplating_new/dark{
 	dir = 8
@@ -641,6 +645,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 5
 	},
+/obj/machinery/bluespace_beacon,
 /turf/open/floor/wood,
 /area/station/service/library)
 "asV" = (
@@ -4210,6 +4215,10 @@
 	},
 /turf/open/floor/carpet/royalblue,
 /area/station/command/bridge)
+"cla" = (
+/obj/machinery/teleport/station,
+/turf/open/floor/plating/reinforced,
+/area/station/command/teleporter)
 "clf" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
@@ -5036,6 +5045,7 @@
 /obj/structure/cable,
 /obj/effect/landmark/navigate_destination,
 /obj/effect/turf_decal/delivery,
+/obj/machinery/bluespace_beacon,
 /turf/open/floor/iron,
 /area/station/commons/dorms)
 "cDi" = (
@@ -5053,16 +5063,10 @@
 /turf/open/floor/iron/dark,
 /area/station/commons/dorms/room3)
 "cDn" = (
-/obj/machinery/portable_atmospherics/canister/oxygen,
-/obj/effect/turf_decal/bot,
-/obj/structure/railing{
-	dir = 4
-	},
-/obj/structure/railing{
-	dir = 8
-	},
-/turf/open/floor/iron/dark/smooth_large,
-/area/station/command/eva)
+/obj/structure/cable,
+/obj/machinery/power/apc/auto_name/directional/north,
+/turf/open/floor/iron/dark,
+/area/station/command/teleporter)
 "cDw" = (
 /obj/structure/table/reinforced,
 /obj/item/storage/box/monkeycubes{
@@ -6327,28 +6331,8 @@
 /turf/open/floor/iron,
 /area/station/commons/dorms)
 "diW" = (
-/obj/effect/turf_decal/box/white{
-	color = "#ff780a"
-	},
-/obj/effect/turf_decal/bot_white{
-	color = "#ff780a"
-	},
-/obj/machinery/suit_storage_unit/standard_unit{
-	name = "refurbished suit storage unit";
-	helmet_type = /obj/item/clothing/head/helmet/space/ntrauma;
-	suit_type = /obj/item/clothing/suit/space/pirate/silverscale
-	},
-/obj/structure/railing/corner{
-	dir = 1;
-	pixel_y = -32
-	},
-/obj/structure/railing/corner{
-	dir = 4;
-	pixel_y = -32
-	},
-/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
-/turf/open/floor/iron/dark,
-/area/station/command/eva)
+/turf/closed/wall/r_wall,
+/area/station/command/teleporter)
 "djc" = (
 /obj/machinery/door/airlock/research{
 	name = "Xenobiology Lab"
@@ -7732,6 +7716,16 @@
 	},
 /turf/open/floor/iron/dark,
 /area/station/engineering/atmos)
+"dTY" = (
+/obj/structure/railing{
+	dir = 1
+	},
+/obj/effect/turf_decal/box/blue,
+/obj/effect/turf_decal/bot_blue,
+/obj/structure/closet/crate,
+/obj/item/crowbar,
+/turf/open/floor/iron/dark,
+/area/station/command/teleporter)
 "dUd" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2{
@@ -7790,6 +7784,7 @@
 /obj/machinery/holopad/secure{
 	pixel_x = 1
 	},
+/obj/machinery/bluespace_beacon,
 /turf/open/floor/wood,
 /area/station/hallway/primary/central)
 "dVX" = (
@@ -8591,6 +8586,20 @@
 /obj/effect/spawner/liquids_spawner,
 /turf/open/floor/iron/pool/cobble,
 /area/station/common/pool/sauna)
+"euw" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
+	dir = 8
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/obj/effect/turf_decal/stripes/white/line{
+	color = "#52B4E9";
+	name = "blue line";
+	dir = 4
+	},
+/turf/open/floor/iron/dark,
+/area/station/command/teleporter)
 "euz" = (
 /obj/structure/curtain,
 /obj/effect/turf_decal/siding/blue/corner{
@@ -9232,20 +9241,11 @@
 /turf/open/floor/iron/dark,
 /area/station/engineering/atmos)
 "eKj" = (
-/obj/machinery/portable_atmospherics/canister/nitrogen,
-/obj/effect/turf_decal/bot,
-/obj/structure/railing{
+/obj/structure/railing/corner{
 	dir = 4
 	},
-/obj/structure/railing{
-	dir = 8
-	},
-/obj/item/toy/figure/ninja{
-	pixel_x = -1;
-	pixel_y = 10
-	},
-/turf/open/floor/iron/dark/smooth_large,
-/area/station/command/eva)
+/turf/open/floor/iron/dark,
+/area/station/command/teleporter)
 "eKy" = (
 /obj/effect/turf_decal/siding/wood,
 /obj/structure/table/wood,
@@ -20320,6 +20320,15 @@
 	},
 /turf/open/floor/iron/white,
 /area/station/medical/virology)
+"ktu" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2{
+	dir = 8
+	},
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
+/obj/structure/cable,
+/obj/machinery/bluespace_beacon,
+/turf/open/floor/iron,
+/area/station/science/research)
 "ktL" = (
 /obj/structure/bed/double,
 /obj/item/bedsheet/hop/double,
@@ -20555,6 +20564,10 @@
 /obj/structure/closet/secure_closet/atmospherics,
 /turf/open/floor/iron/dark,
 /area/station/maintenance/disposal/incinerator)
+"kBf" = (
+/obj/machinery/teleport/hub,
+/turf/open/floor/plating/reinforced,
+/area/station/command/teleporter)
 "kBp" = (
 /obj/structure/fake_stairs/directional,
 /obj/structure/railing{
@@ -22896,28 +22909,17 @@
 /turf/open/floor/carpet/purple,
 /area/station/commons/dorms/room3)
 "lBY" = (
-/obj/effect/turf_decal/box/white{
-	color = "#ff780a"
+/obj/machinery/bluespace_beacon,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
 	},
-/obj/effect/turf_decal/bot_white{
-	color = "#ff780a"
+/obj/effect/turf_decal/stripes/white/line{
+	color = "#52B4E9";
+	name = "blue line";
+	dir = 4
 	},
-/obj/machinery/suit_storage_unit/standard_unit{
-	name = "refurbished suit storage unit";
-	helmet_type = /obj/item/clothing/head/helmet/space/ntrauma;
-	suit_type = /obj/item/clothing/suit/space/pirate/silverscale
-	},
-/obj/structure/railing/corner{
-	dir = 1;
-	pixel_y = -32
-	},
-/obj/structure/railing/corner{
-	dir = 4;
-	pixel_y = -32
-	},
-/obj/machinery/light/floor,
 /turf/open/floor/iron/dark,
-/area/station/command/eva)
+/area/station/command/teleporter)
 "lCc" = (
 /obj/machinery/vending/cigarette,
 /obj/effect/turf_decal/siding/wideplating_new/dark{
@@ -23451,6 +23453,14 @@
 	},
 /turf/open/floor/iron,
 /area/station/security/range)
+"lQU" = (
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2{
+	dir = 8
+	},
+/turf/open/floor/iron/dark,
+/area/station/command/teleporter)
 "lRa" = (
 /obj/structure/cable,
 /obj/effect/turf_decal/siding/wideplating_new/dark{
@@ -23715,6 +23725,13 @@
 /obj/effect/spawner/random/vending/snackvend,
 /turf/open/floor/iron/dark,
 /area/station/hallway/primary/central)
+"lXp" = (
+/obj/machinery/computer/teleporter{
+	dir = 8
+	},
+/obj/machinery/light/directional/east,
+/turf/open/floor/plating/reinforced,
+/area/station/command/teleporter)
 "lXr" = (
 /obj/structure/disposalpipe/segment{
 	dir = 4
@@ -26911,6 +26928,20 @@
 /obj/structure/extinguisher_cabinet/directional/west,
 /turf/open/floor/iron/white,
 /area/station/medical/pharmacy)
+"nwC" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
+	dir = 8
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/obj/effect/turf_decal/stripes/white/line{
+	color = "#52B4E9";
+	name = "blue line";
+	dir = 4
+	},
+/turf/open/floor/iron/dark,
+/area/station/command/teleporter)
 "nwQ" = (
 /obj/effect/turf_decal/siding/wideplating_new/dark{
 	dir = 8
@@ -29046,6 +29077,19 @@
 	},
 /turf/open/floor/plating,
 /area/station/maintenance/fore)
+"oyu" = (
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2{
+	dir = 8
+	},
+/obj/machinery/door/airlock/command{
+	name = "Teleport Access"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/command/teleporter,
+/obj/effect/landmark/navigate_destination,
+/turf/open/floor/iron/dark,
+/area/station/command/teleporter)
 "oyD" = (
 /obj/structure/chair/sofa/right/brown{
 	dir = 1
@@ -30615,6 +30659,15 @@
 	},
 /turf/open/floor/iron/white,
 /area/station/medical/storage)
+"pjf" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2{
+	dir = 8
+	},
+/obj/machinery/bluespace_beacon,
+/turf/open/floor/iron,
+/area/station/medical/medbay/lobby)
 "pjx" = (
 /obj/structure/table/glass,
 /obj/item/storage/medkit/o2{
@@ -31517,6 +31570,7 @@
 /area/station/service/library)
 "pDH" = (
 /obj/machinery/airalarm/directional/north,
+/obj/machinery/atmospherics/components/unary/vent_pump/on/layer4,
 /turf/open/floor/iron/dark,
 /area/station/command/eva)
 "pDO" = (
@@ -38935,6 +38989,11 @@
 	},
 /turf/open/floor/iron/dark,
 /area/station/engineering/atmos)
+"tjW" = (
+/obj/structure/table,
+/obj/item/beacon,
+/turf/open/floor/iron/dark,
+/area/station/command/teleporter)
 "tkf" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2{
 	dir = 8
@@ -43301,6 +43360,11 @@
 "vlS" = (
 /turf/open/floor/iron/dark,
 /area/station/science/ordnance/storage)
+"vmb" = (
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
+/turf/open/floor/iron/dark,
+/area/station/command/teleporter)
 "vmq" = (
 /obj/structure/lattice,
 /turf/open/space/basic,
@@ -85436,7 +85500,7 @@ pmo
 rmN
 iBK
 wSS
-vQj
+pjf
 xSr
 lSq
 mhy
@@ -87537,7 +87601,7 @@ lKa
 krO
 qlx
 qMT
-qlx
+ktu
 qMT
 kGF
 kVW
@@ -88254,7 +88318,7 @@ oDF
 lyA
 oxr
 oxr
-oDF
+oxr
 oxr
 oxr
 qsR
@@ -88508,13 +88572,13 @@ rGY
 rGY
 qWW
 oxr
-rGY
-eKj
-oxr
 diW
-ooE
-oxr
-qsR
+diW
+diW
+diW
+diW
+diW
+diW
 rXA
 nyj
 cBr
@@ -88765,13 +88829,13 @@ xvv
 rGY
 rGY
 vRE
-rGY
+diW
 cDn
-qCz
-oDF
-oxr
-oxr
-qsR
+vmb
+vmb
+lQU
+lQU
+oyu
 kJH
 vAJ
 oiL
@@ -89022,13 +89086,13 @@ xvv
 xvv
 rGY
 rGY
-rGY
+diW
 ald
-oxr
+nwC
 lBY
-ooE
-oxr
-qsR
+euw
+eKj
+diW
 lKh
 jTr
 hnX
@@ -89279,13 +89343,13 @@ xvv
 xvv
 xvv
 rGY
-rGY
-oxr
-oxr
-oxr
-oxr
-oxr
-rGY
+diW
+kBf
+cla
+lXp
+tjW
+dTY
+diW
 lKh
 kTC
 hnX
