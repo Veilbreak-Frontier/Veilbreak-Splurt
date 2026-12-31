@@ -29,14 +29,17 @@ type PersonalNotebookData = {
   allow_guest_notes: boolean;
   current_page: number;
   max_page_length: number;
+  focus_page: boolean;
   pages: NotebookPage[];
 };
 
 const COVER_OPTIONS = [
-  { id: 'album', label: 'Classic', color: '#8c6239' },
-  { id: 'album_blue', label: 'Navy', color: '#3b6ea5' },
-  { id: 'album_red', label: 'Crimson', color: '#a53b3b' },
-  { id: 'album_green', label: 'Forest', color: '#3b7a4b' },
+  { id: 'book', label: 'Classic' },
+  { id: 'book1', label: 'Crimson' },
+  { id: 'book2', label: 'Navy' },
+  { id: 'book3', label: 'Forest' },
+  { id: 'book4', label: 'Gold' },
+  { id: 'book5', label: 'Violet' },
 ];
 
 export const PersonalNotebook = () => {
@@ -49,6 +52,7 @@ export const PersonalNotebook = () => {
     allow_guest_notes,
     current_page,
     max_page_length,
+    focus_page,
     pages = [],
   } = data;
 
@@ -80,6 +84,12 @@ export const PersonalNotebook = () => {
   useEffect(() => {
     setBookTitleDraft(title);
   }, [title]);
+
+  useEffect(() => {
+    if (focus_page) {
+      setMode('edit');
+    }
+  }, [focus_page]);
 
   const handleSave = () => {
     act('save_page', {
@@ -152,7 +162,7 @@ export const PersonalNotebook = () => {
                         Cover Style
                       </Box>
                       <Stack>
-                        {COVER_OPTIONS.map((opt) => (
+                        {COVER_OPTIONS.map((opt, idx) => (
                           <Stack.Item key={opt.id} grow>
                             <Button
                               fluid
@@ -163,15 +173,7 @@ export const PersonalNotebook = () => {
                                 act('set_cover', { style: opt.id })
                               }
                             >
-                              <Box
-                                inline
-                                width="10px"
-                                height="10px"
-                                style={{
-                                  backgroundColor: opt.color,
-                                  borderRadius: '2px',
-                                }}
-                              />
+                              {idx + 1}
                             </Button>
                           </Stack.Item>
                         ))}
@@ -237,95 +239,94 @@ export const PersonalNotebook = () => {
                   </Stack>
                 )
               }
-              buttons={
-                <Stack>
-                  {is_owner && (
-                    <>
-                      <Stack.Item>
-                        <Button
-                          icon="arrow-up"
-                          tooltip="Move Page Up"
-                          disabled={safeIndex <= 1}
-                          onClick={() =>
-                            act('move_page', { index: safeIndex, dir: -1 })
-                          }
-                        />
-                      </Stack.Item>
-                      <Stack.Item>
-                        <Button
-                          icon="arrow-down"
-                          tooltip="Move Page Down"
-                          disabled={safeIndex >= pages.length}
-                          onClick={() =>
-                            act('move_page', { index: safeIndex, dir: 1 })
-                          }
-                        />
-                      </Stack.Item>
-                    </>
-                  )}
-                  <Stack.Item>
-                    <Button
-                      icon="copy"
-                      tooltip="Copy this page onto a loose sheet of paper"
-                      onClick={() =>
-                        act('tear_out_page', { index: safeIndex })
-                      }
-                    >
-                      Copy to Paper
-                    </Button>
-                  </Stack.Item>
-                  {canEditActive && mode === 'read' && (
+            >
+              <Stack mb={1}>
+                {is_owner && (
+                  <>
                     <Stack.Item>
                       <Button
-                        icon="edit"
-                        color="good"
-                        onClick={() => setMode('edit')}
-                      >
-                        Edit
-                      </Button>
-                    </Stack.Item>
-                  )}
-                  {canEditActive && mode === 'edit' && (
-                    <>
-                      <Stack.Item>
-                        <Button
-                          icon="save"
-                          color="good"
-                          onClick={handleSave}
-                        >
-                          Save
-                        </Button>
-                      </Stack.Item>
-                      <Stack.Item>
-                        <Button
-                          icon="times"
-                          onClick={() => {
-                            setDraftTitle(activePage.title);
-                            setDraftContent(activePage.content);
-                            setMode('read');
-                            setShowPreview(false);
-                          }}
-                        >
-                          Cancel
-                        </Button>
-                      </Stack.Item>
-                    </>
-                  )}
-                  {is_owner && (
-                    <Stack.Item>
-                      <Button.Confirm
-                        icon="trash"
-                        color="bad"
-                        tooltip="Clear or Delete Page"
+                        icon="arrow-up"
+                        tooltip="Move Page Up"
+                        disabled={safeIndex <= 1}
                         onClick={() =>
-                          act('delete_page', { index: safeIndex })
+                          act('move_page', { index: safeIndex, dir: -1 })
                         }
                       />
                     </Stack.Item>
-                  )}
-                </Stack>
-              }
-            >
+                    <Stack.Item>
+                      <Button
+                        icon="arrow-down"
+                        tooltip="Move Page Down"
+                        disabled={safeIndex >= pages.length}
+                        onClick={() =>
+                          act('move_page', { index: safeIndex, dir: 1 })
+                        }
+                      />
+                    </Stack.Item>
+                  </>
+                )}
+                <Stack.Item>
+                  <Button
+                    icon="copy"
+                    tooltip="Copy this page onto a loose sheet of paper"
+                    onClick={() =>
+                      act('tear_out_page', { index: safeIndex })
+                    }
+                  >
+                    Copy to Paper
+                  </Button>
+                </Stack.Item>
+                {canEditActive && mode === 'read' && (
+                  <Stack.Item>
+                    <Button
+                      icon="edit"
+                      color="good"
+                      onClick={() => setMode('edit')}
+                    >
+                      Edit
+                    </Button>
+                  </Stack.Item>
+                )}
+                {canEditActive && mode === 'edit' && (
+                  <>
+                    <Stack.Item>
+                      <Button
+                        icon="save"
+                        color="good"
+                        onClick={handleSave}
+                      >
+                        Save
+                      </Button>
+                    </Stack.Item>
+                    <Stack.Item>
+                      <Button
+                        icon="times"
+                        onClick={() => {
+                          setDraftTitle(activePage.title);
+                          setDraftContent(activePage.content);
+                          setMode('read');
+                          setShowPreview(false);
+                        }}
+                      >
+                        Cancel
+                      </Button>
+                    </Stack.Item>
+                  </>
+                )}
+                {is_owner && (
+                  <Stack.Item>
+                    <Button.Confirm
+                      icon="trash"
+                      color="bad"
+                      tooltip="Clear or Delete Page"
+                      onClick={() =>
+                        act('delete_page', { index: safeIndex })
+                      }
+                    />
+                  </Stack.Item>
+                )}
+              </Stack>
+              <Divider />
               {!is_owner && (
                 <NoticeBox info mb={1}>
                   Viewing {owner_name}&apos;s persistent journal.
@@ -407,8 +408,7 @@ export const PersonalNotebook = () => {
                   <Stack.Item grow>
                     {showPreview ? (
                       <Section
-                        minHeight="280px"
-                        maxHeight="400px"
+                        fill
                         style={{ overflowY: 'auto' }}
                         fontSize="14px"
                         lineHeight="1.6"
@@ -425,11 +425,10 @@ export const PersonalNotebook = () => {
                     ) : (
                       <TextArea
                         fluid
-                        height="300px"
+                        height="100%"
                         placeholder="Write your notes here..."
                         value={draftContent}
                         maxLength={max_page_length}
-                        onInput={(_, val) => setDraftContent(val)}
                         onChange={(val) => setDraftContent(val)}
                       />
                     )}
@@ -466,3 +465,5 @@ export const PersonalNotebook = () => {
     </Window>
   );
 };
+
+export { PersonalNotebook as 'Veilbreak/PersonalNotebook' };
