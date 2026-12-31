@@ -3,6 +3,15 @@
 
 #define MAX_NOTEBOOK_PAGE_LEN 8000
 
+var/global/list/persistent_notebook_cover_colors = list(
+	"book" = "#8c6239",
+	"book1" = "#a53b3b",
+	"book2" = "#3b6ea5",
+	"book3" = "#3b7a4b",
+	"book4" = "#c9a227",
+	"book5" = "#7a4b8c",
+)
+
 /datum/loadout_item/pocket_items/persistent_notebook
 	name = "Personal Notebook"
 	item_path = /obj/item/persistent_notebook
@@ -18,24 +27,41 @@
 /obj/item/persistent_notebook
 	name = "personal notebook"
 	desc = "A sturdy bound journal whose pages stay with you from shift to shift."
-	icon = 'icons/obj/art/camera.dmi'
-	icon_state = "album"
-	inhand_icon_state = "album"
+	icon = 'icons/obj/service/library.dmi'
+	icon_state = "book"
+	worn_icon_state = "book"
+	inhand_icon_state = "scrapbook"
 	lefthand_file = 'icons/mob/inhands/items/books_lefthand.dmi'
 	righthand_file = 'icons/mob/inhands/items/books_righthand.dmi'
-	w_class = WEIGHT_CLASS_SMALL
+	w_class = WEIGHT_CLASS_NORMAL
 	resistance_flags = FLAMMABLE
+	drop_sound = 'sound/items/handling/book_drop.ogg'
+	pickup_sound = 'sound/items/handling/book_pickup.ogg'
 	var/owner_ckey
 	var/owner_name
 	var/save_path
-	var/cover_style = "album"
+	var/cover_style = "book"
+	var/cover_color
 	var/allow_guest_notes = FALSE
 	var/current_page = 1
 	var/list/pages = list()
+	var/focus_page = FALSE
 
 /obj/item/persistent_notebook/Initialize(mapload)
 	. = ..()
+	refresh_cover()
 	ensure_default_page()
+
+/obj/item/persistent_notebook/proc/refresh_cover()
+	icon_state = cover_style
+	if(!(icon_state in icon_states(icon)))
+		icon_state = initial(icon_state)
+	cut_overlays()
+	if(cover_color)
+		var/mutable_appearance/MA = mutable_appearance(icon, icon_state)
+		MA.color = cover_color
+		MA.appearance_flags = RESET_COLOR
+		add_overlay(MA)
 
 /obj/item/persistent_notebook/proc/ensure_default_page()
 	if(!length(pages))
@@ -90,9 +116,10 @@
 
 	if(!custom_title && istext(saved["title"]) && length(saved["title"]))
 		name = saved["title"]
-	if(istext(saved["cover_style"]) && (saved["cover_style"] in list("album", "album_blue", "album_red", "album_green")))
+	if(istext(saved["cover_style"]) && (saved["cover_style"] in list("book", "book1", "book2", "book3", "book4", "book5")))
 		cover_style = saved["cover_style"]
-		icon_state = cover_style
+	cover_color = persistent_notebook_cover_colors[cover_style]
+	refresh_cover()
 	allow_guest_notes = !!saved["allow_guest_notes"]
 
 	var/list/loaded_pages = list()
@@ -119,6 +146,7 @@
 		"owner_name" = owner_name,
 		"title" = name,
 		"cover_style" = cover_style,
+		"cover_color" = cover_color,
 		"allow_guest_notes" = allow_guest_notes,
 		"pages" = pages,
 	)
@@ -134,6 +162,19 @@
 		bind_to_owner(user)
 	ui_interact(user)
 
+/obj/item/persistent_notebook/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	. = ..()
+	if(!istype(tool))
+		return
+	var/list/writing_details = tool.get_writing_implement_details()
+	if(!writing_details || (writing_details["interaction_mode"] != MODE_WRITING))
+		return
+	if(!owner_ckey && ishuman(user) && user.ckey)
+		bind_to_owner(user)
+	focus_page = TRUE
+	ui_interact(user)
+	return ITEM_INTERACT_SUCCESS
+
 /obj/item/persistent_notebook/ui_state(mob/user)
 	return GLOB.hands_state
 
@@ -142,6 +183,7 @@
 	if(!ui)
 		ui = new(user, src, "Veilbreak/PersonalNotebook", name)
 		ui.open()
+		focus_page = FALSE
 
 /obj/item/persistent_notebook/ui_data(mob/user)
 	ensure_default_page()
@@ -154,6 +196,7 @@
 		"allow_guest_notes" = allow_guest_notes,
 		"current_page" = current_page,
 		"max_page_length" = MAX_NOTEBOOK_PAGE_LEN,
+		"focus_page" = focus_page,
 		"pages" = pages,
 	)
 
@@ -251,10 +294,11 @@
 			if(!is_owner)
 				return FALSE
 			var/style = params["style"]
-			if(!(style in list("album", "album_blue", "album_red", "album_green")))
+			if(!(style in list("book", "book1", "book2", "book3", "book4", "book5")))
 				return FALSE
 			cover_style = style
-			icon_state = cover_style
+			cover_color = persistent_notebook_cover_colors[cover_style]
+			refresh_cover()
 			save_to_persistence()
 			return TRUE
 
