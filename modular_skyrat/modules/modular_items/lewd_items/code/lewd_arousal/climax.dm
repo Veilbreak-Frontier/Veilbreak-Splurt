@@ -39,8 +39,7 @@
 		visible_message(span_purple("[src] strains, but can't finish."), span_purple("You can't climax—you're locked by your owner."))
 		return FALSE
 	//SPLURT ADDITION END
-	refractory_period = REALTIMEOFDAY + 30 SECONDS
-
+	//VEILBREAK EDIT START - Only set refractory_period after early-return guards pass so blocked climaxes do not trigger sexual exhaustion
 	#ifndef TESTING
 	if(has_status_effect(/datum/status_effect/climax_cooldown) || !(client?.prefs?.read_preference(/datum/preference/toggle/erp) || nonhuman_bypass_self))
 		return
@@ -50,6 +49,9 @@
 		visible_message(span_purple("[src] twitches, trying to cum, but with no result."), \
 			span_purple("You can't have an orgasm!"))
 		return TRUE
+
+	refractory_period = REALTIMEOFDAY + 30 SECONDS
+	//VEILBREAK EDIT END
 
 	// Reduce pop-ups and make it slightly more frictionless (lewd).
 	var/climax_choice = has_penis() ? CLIMAX_PENIS : CLIMAX_VAGINA

@@ -42,4 +42,4 @@
 /datum/status_effect/climax_cooldown/on_apply()
 	. = ..()
 	if(. && !QDELETED(owner) && HAS_TRAIT(owner, TRAIT_RAPID_RECOVERY))
-		duration = world.time + ((duration - world.time) * 0.5)
+		duration *= 0.5
