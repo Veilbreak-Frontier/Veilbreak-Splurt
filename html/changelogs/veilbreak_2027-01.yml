@@ -1,1 +1,7 @@
-{}
+2027-01-02:
+  nights-fury:
+  - bugfix: Fixed Rapid Recovery inflating the post-climax cooldown to roughly half
+      the round time, which broke automatic climax and kept resetting genital arousal
+      toggles after the first orgasm.
+  - bugfix: Fixed blocked climaxes still triggering sexual exhaustion without producing
+      any orgasm effects or fluids.
