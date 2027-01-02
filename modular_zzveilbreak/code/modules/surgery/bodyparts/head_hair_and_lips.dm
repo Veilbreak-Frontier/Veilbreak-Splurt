@@ -1,5 +1,8 @@
-// Overrides get_lips_overlays to offset the lipstick overlay by the owner's
-// height so it tracks where the average-height lips would be on scaled mobs.
+// Lipstick/lips overlay fixes:
+// - get_lips_overlays() offsets the lipstick overlay by the owner's height so it
+//   tracks where average-height lips would be on scaled mobs.
+// - apply_height_filter() seeds an empty filter list before deferring upstream,
+//   preventing "cannot execute .remove filter()" when appearance.filters is null.
 
 /obj/item/bodypart/head/get_lips_overlays(dropped)
 	. = ..()
@@ -8,3 +11,8 @@
 		for(var/image/lip_overlay as anything in .)
 			owner_human.apply_height(lip_overlay, UPPER_BODY)
 	return .
+
+/mob/living/carbon/human/apply_height_filter(image/appearance)
+	if(!length(appearance.filters))
+		appearance.filters = list()
+	return ..()
