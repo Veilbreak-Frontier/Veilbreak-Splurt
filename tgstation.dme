@@ -11714,6 +11714,7 @@
 #include "modular_zzveilbreak\code\modules\food_and_drinks\piecake_slicing.dm"
 #include "modular_zzveilbreak\code\modules\asset_cache\asset_json_fix.dm"
 #include "modular_zzveilbreak\modules\microfusion\_microfusion_defines.dm"
+#include "modular_zzveilbreak\code\modules\surgery\bodyparts\head_hair_and_lips.dm"
 #include "modular_zzveilbreak\modules\microfusion\cargo_stuff.dm"
 #include "modular_zzveilbreak\modules\microfusion\gun_types.dm"
 #include "modular_zzveilbreak\modules\microfusion\microfusion_cell.dm"
