@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><base href="../../"><link rel="stylesheet" href="dmdoc.css"><title>modular_zzveilbreak/modules/slime_rancher/readme.md - /tg/ Station 13</title></head><body><header><a href="index.html">/tg/ Station 13</a> - <a href="index.html#modules">Modules</a> - <a href="index.html#types">Types</a></header><main><h1>modular_zzveilbreak/modules/slime_rancher/readme.md <a href="https://github.com/Veilbreak-Frontier/Veilbreak-Splurt/blob/b75aa1d613cafa7f6990acae1c8a9734705431b9/modular_zzveilbreak/modules/slime_rancher/readme.md"><img src="git.png" width="16" height="16" title="modular_zzveilbreak/modules/slime_rancher/readme.md"></a></h1><table class="summary" cellspacing="0"><tr><td colspan="2"><p>https://github.com/Monkestation/Monkes-Paw/pull/7</p>
+<h2 id="slime-rancher">Slime Rancher</h2>
+<p>Module ID: SLIME_RANCHER</p>
+<h3 id="description">Description:</h3>
+<p>rips out slimecore xenobio and replaces it with the slime rancher loop i wrote for OculisStation.</p>
+<p>the short version:</p>
+<ul>
+<li>slimes live in pens. a pen is just four corner posts</li>
+<li>adult slimes turn the health they drain into extracts. feed them certain items (or let them drain certain critters) and they mutate instead</li>
+<li>the vacuum pack sucks up slimes to move them around, and turns critters into biomass. the biomass recycler turns that into monkey cubes and breeding pellets</li>
+<li>transformative extracts (made in the extract compressor) permanently change a slime <em>and</em> its babies. cat slimes, cleaner slimes, that kinda thing. max three per slime. cat slimes also hop over and harmlessly bounce off of people now and then</li>
+</ul>
+<p>the slime mob itself is just tg's basic slime, but with the AI rewritten in <code>code/slime_ai.dm</code>.</p>
+<p>slimecore isn't deleted btw, it's still on disk, just unticked. that way upstream merges still apply cleanly instead of exploding. <code>code/legacy_slimecore.dm</code> converts the old slimecore map objects so existing maps don't break.</p>
+<h3 id="tg-proc-file-changes">TG Proc/File Changes:</h3>
+<ul>
+<li><code>tgstation.dme</code>: unticked most of slimecore. no PAW EDIT markers here, bc Dream Maker rewrites the include block and would eat them anyways</li>
+<li>the unticked slimecore files under <code>monkestation/code/modules/slimecore/</code> each have a marker on line 1</li>
+<li><code>code/modules/unit_tests/linked_xenobio_pens.dm</code>: commented out (it tests slimecore's pen consoles, which are gone), and excluded in <code>tools/ticked_file_enforcement/schemas/unit_tests.json</code></li>
+<li>swapped slimecore API calls for the basic slime ones in:
+<ul>
+<li><code>code/modules/reagents/chemistry/recipes/slime_extracts.dm</code></li>
+<li><code>code/modules/research/xenobiology/xenobiology.dm</code></li>
+<li><code>code/modules/research/xenobiology/crossbreeding/</code> (<code>burning.dm</code>, <code>charged.dm</code>, <code>chilling.dm</code>, <code>regenerative.dm</code>, <code>_status_effects.dm</code>)</li>
+<li><code>code/modules/antagonists/abductor/equipment/glands/slime.dm</code></li>
+<li><code>code/game/objects/effects/anomalies/anomalies_pyroclastic.dm</code></li>
+<li><code>code/modules/mob_spawn/corpses/nonhuman_corpses.dm</code></li>
+</ul>
+</li>
+<li>yeeted slimecore items from:
+<ul>
+<li><code>code/game/objects/items/stacks/sheets/sheet_types.dm</code></li>
+<li><code>code/game/objects/items/robot/items/storage.dm</code></li>
+<li><code>monkestation/code/modules/cargo/crates/science.dm</code> (this one also gets the new compressor board and vacuum pack)</li>
+</ul>
+</li>
+<li><code>code/__HELPERS/paths/path.dm</code>: pen barriers count as directional blockers on the tile a path leaves from, so mobs don't try to path straight through a fence</li>
+<li><code>code/datums/components/orbiter.dm</code>: ending an orbit actually stops the spin animation, so a starborne weapon quits circling once it's picked up (upstream bug, nobody noticed bc ghosts restart their float animation right after)</li>
+<li><code>tgui/packages/tgui/styles/main.scss</code>: loads the slime rancher stylesheets</li>
+</ul>
+<h3 id="modular-overrides">Modular Overrides:</h3>
+<p>all under <code>z_modular_paw/master_files/code/</code>:</p>
+<ul>
+<li><code>__HELPERS/paths/path.dm</code></li>
+<li><code>datums/ai/monkey/monkey_behaviors.dm</code></li>
+<li><code>datums/ai/monkey/monkey_controller.dm</code></li>
+<li><code>game/objects/items/storage/bags.dm</code></li>
+<li><code>modules/food_and_drinks/machinery/smartfridge.dm</code></li>
+<li><code>modules/mob/living/basic/basic.dm</code></li>
+<li><code>modules/research/techweb/service_nodes.dm</code></li>
+<li><code>modules/research/xenobiology/crossbreeding/__corecross.dm</code></li>
+</ul>
+<h3 id="defines">Defines:</h3>
+<ul>
+<li><code>code/__DEFINES/~paw_defines/slime_rancher.dm</code></li>
+</ul>
+<h3 id="included-files-that-are-not-contained-in-this-module">Included files that are not contained in this module:</h3>
+<p>tgui stuff, bc tgui can't be modular. all under <code>tgui/packages/tgui/</code>:</p>
+<ul>
+<li><code>interfaces/SlimePen.tsx</code></li>
+<li><code>interfaces/SlimeRancherScanner.tsx</code></li>
+<li><code>interfaces/common/SlimeRancher.tsx</code></li>
+<li><code>styles/interfaces/SlimePen.scss</code></li>
+<li><code>styles/interfaces/SlimeRancherScanner.scss</code></li>
+<li><code>styles/themes/slime_rancher.scss</code></li>
+</ul>
+<p>and one map, bc map templates have to live under <code>_maps/</code>:</p>
+<ul>
+<li><code>_maps/templates/paw/warped_room.dmm</code> - the pocket room behind the rainbow warping rune</li>
+</ul>
+<h3 id="credits">Credits:</h3>
+<ul>
+<li>Absolucy - the original rework (<a href="https://github.com/OculisStation/OculisStation/pull/472">OculisStation PR #472</a>) and this port</li>
+<li>tgstation - the basic slime mob</li>
+<li>BeeStation and OculisStation - the warping crossbreeds and the warped room map</li>
+<li>sprites: see <code>icons/attributions.txt</code></li>
+</ul></td></tr></table></main><footer>tgstation.dme <a href="https://github.com/Veilbreak-Frontier/Veilbreak-Splurt/tree/b75aa1d613cafa7f6990acae1c8a9734705431b9">b75aa1d</a> (master) — <a href="https://github.com/SpaceManiac/SpacemanDMM/blob/master/crates/dmdoc/README.md">dmdoc 1.11.0</a></footer></body></html>
